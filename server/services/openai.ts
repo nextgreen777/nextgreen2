@@ -93,6 +93,84 @@ RESPONDA EM FORMATO JSON:
 Seja honesto, construtivo e educativo. Ajude o trader a crescer!
 `;
 
+  private chartValidationPrompt = `
+Você é um especialista em gráficos de trading. Analise esta imagem e determine se é um gráfico financeiro válido para análise de trading.
+
+RESPONDA APENAS EM FORMATO JSON:
+{
+  "isValidChart": true|false,
+  "reason": "Motivo específico - por que é ou não é um gráfico válido",
+  "chartType": "candlestick|line|bar|outros|none",
+  "hasTimeframe": true|false,
+  "hasPriceData": true|false
+}
+
+CRITÉRIOS PARA GRÁFICO VÁLIDO:
+✅ Tem eixo de tempo (horizontal)
+✅ Tem eixo de preço (vertical) 
+✅ Mostra dados de preço (candlesticks, linha, barras)
+✅ É claramente um gráfico financeiro/trading
+✅ Tem escala de preços visível
+
+❌ REJEITAR SE:
+- Não é um gráfico financeiro
+- É texto, foto pessoal, meme, etc
+- Gráfico muito borrado ou ilegível
+- Não tem dados de preço visíveis
+- É screenshot de outra coisa
+`;
+
+  async validateChartImage(imageBase64: string): Promise<{isValid: boolean, reason: string}> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: this.chartValidationPrompt
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Analise se esta é uma imagem de gráfico de trading válida:"
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${imageBase64}`
+                }
+              }
+            ]
+          }
+        ],
+        max_tokens: 500,
+        temperature: 0.1
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) {
+        return { isValid: false, reason: "Não foi possível validar a imagem" };
+      }
+
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        return { isValid: false, reason: "Erro na validação da imagem" };
+      }
+
+      const validation = JSON.parse(jsonMatch[0]);
+      return {
+        isValid: validation.isValidChart,
+        reason: validation.reason || "Imagem analisada"
+      };
+
+    } catch (error) {
+      console.error("Chart validation error:", error);
+      return { isValid: false, reason: "Erro ao validar a imagem. Tente novamente." };
+    }
+  }
+
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing'): Promise<ChartAnalysisResult> {
     try {
       const timeframePrompt = tradingType === 'scalp' 

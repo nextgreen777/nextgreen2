@@ -76,9 +76,18 @@ export default function TradeReviews() {
       queryClient.invalidateQueries({ queryKey: ["/api/trade-reviews", user?.id] });
     },
     onError: (error: any) => {
+      let title = "Erro na Análise";
+      let description = error.message || "Erro ao analisar o trade. Tente novamente.";
+      
+      // Check if it's an image validation error
+      if (error.message?.includes("Imagem inválida")) {
+        title = "⚠️ Imagem Inválida";
+        description = "Esta não parece ser uma imagem de gráfico de trading. Por favor, envie apenas gráficos com dados de preço visíveis (candlesticks, linhas, barras).";
+      }
+      
       toast({
-        title: "Erro na Análise",
-        description: error.message || "Erro ao analisar o trade. Tente novamente.",
+        title,
+        description,
         variant: "destructive",
       });
     },
@@ -263,7 +272,7 @@ export default function TradeReviews() {
           isOpen={showAnalysisModal}
           onClose={() => setShowAnalysisModal(false)}
           analysis={analysisResult}
-          chartImage={chartPreview}
+          chartImage={chartPreview || undefined}
         />
       )}
     </div>
