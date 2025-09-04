@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { 
   LayoutDashboard, 
   TrendingUp, 
@@ -7,12 +8,15 @@ import {
   BookOpen, 
   CreditCard, 
   Settings, 
-  LogOut 
+  LogOut,
+  Menu,
+  X
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { LanguageSwitcher } from "./language-switcher";
+import { Button } from "@/components/ui/button";
 
 interface SidebarItem {
   id: string;
@@ -40,10 +44,33 @@ const getAccountTools = (t: (key: string) => string): SidebarItem[] => [
 
 export function Sidebar() {
   const [location, setLocation] = useLocation();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { logout } = useAuth();
   const { t } = useLanguage();
 
   const isActive = (path: string) => location === path;
+  
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setIsMobileMenuOpen(false);
+  }, [location]);
+  
+  // Close mobile menu when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      const sidebar = document.getElementById('mobile-sidebar');
+      const menuButton = document.getElementById('mobile-menu-button');
+      if (sidebar && !sidebar.contains(event.target as Node) && 
+          menuButton && !menuButton.contains(event.target as Node)) {
+        setIsMobileMenuOpen(false);
+      }
+    };
+
+    if (isMobileMenuOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isMobileMenuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -76,8 +103,8 @@ export function Sidebar() {
     </div>
   );
 
-  return (
-    <div className="w-64 surface-2 p-6 h-screen fixed left-0 top-0 overflow-y-auto custom-scrollbar">
+  const SidebarContent = () => (
+    <>
       <div className="flex items-center space-x-2 mb-8">
         <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
           ST
@@ -104,6 +131,40 @@ export function Sidebar() {
           {t("nav.logout")}
         </button>
       </div>
-    </div>
+    </>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block w-64 surface-2 p-6 h-screen fixed left-0 top-0 overflow-y-auto custom-scrollbar">
+        <SidebarContent />
+      </div>
+
+      {/* Mobile Menu Button */}
+      <Button
+        id="mobile-menu-button"
+        onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+        className="lg:hidden fixed top-4 left-4 z-50 bg-gray-800 hover:bg-gray-700 text-white p-2"
+        size="sm"
+      >
+        {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+      </Button>
+
+      {/* Mobile Sidebar Overlay */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-40 bg-black bg-opacity-50" />
+      )}
+
+      {/* Mobile Sidebar */}
+      <div
+        id="mobile-sidebar"
+        className={`lg:hidden w-64 surface-2 p-6 h-screen fixed left-0 top-0 overflow-y-auto custom-scrollbar z-50 transform transition-transform duration-300 ease-in-out ${
+          isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <SidebarContent />
+      </div>
+    </>
   );
 }

@@ -134,18 +134,18 @@ export default function Landing() {
               initial={{ opacity: 0, x: 50 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="relative"
+              className="relative mt-8 lg:mt-0"
             >
-              <Card className="p-6 shadow-lg border border-border">
+              <Card className="p-4 sm:p-6 shadow-lg border border-border">
                 <CardContent className="p-0">
-                  <div className="flex items-center justify-between mb-4">
-                    <h3 className="font-semibold" data-testid="text-analysis-title">BTC/USD Analysis</h3>
-                    <span className="bg-green-500 text-black px-2 py-1 rounded-md text-sm font-medium" data-testid="text-signal">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                    <h3 className="font-semibold text-sm sm:text-base" data-testid="text-analysis-title">BTC/USD Analysis</h3>
+                    <span className="bg-green-500 text-black px-2 py-1 rounded-md text-xs sm:text-sm font-medium self-start sm:self-auto" data-testid="text-signal">
                       BUY SIGNAL
                     </span>
                   </div>
                   {/* Simple chart visualization with SVG */}
-                  <svg width="100%" height="200" viewBox="0 0 400 200" className="mb-4">
+                  <svg width="100%" height="160" viewBox="0 0 400 160" className="mb-4 sm:h-[200px]">
                     <defs>
                       <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
                         <stop offset="0%" style={{ stopColor: "#7C3AED", stopOpacity: 0.3 }} />
@@ -156,28 +156,28 @@ export default function Landing() {
                       fill="none" 
                       stroke="#7C3AED" 
                       strokeWidth="2" 
-                      points="20,150 60,120 100,130 140,100 180,110 220,80 260,90 300,60 340,70 380,50"
+                      points="20,120 60,90 100,100 140,70 180,80 220,50 260,60 300,30 340,40 380,20"
                     />
                     <polygon 
                       fill="url(#chartGradient)" 
-                      points="20,150 60,120 100,130 140,100 180,110 220,80 260,90 300,60 340,70 380,50 380,180 20,180"
+                      points="20,120 60,90 100,100 140,70 180,80 220,50 260,60 300,30 340,40 380,20 380,140 20,140"
                     />
                     <line 
-                      x1="20" y1="110" x2="380" y2="110" 
+                      x1="20" y1="80" x2="380" y2="80" 
                       stroke="#ef4444" 
                       strokeWidth="1" 
                       strokeDasharray="5,5" 
                       opacity="0.7"
                     />
                     <line 
-                      x1="20" y1="160" x2="380" y2="160" 
+                      x1="20" y1="120" x2="380" y2="120" 
                       stroke="#22c55e" 
                       strokeWidth="1" 
                       strokeDasharray="5,5" 
                       opacity="0.7"
                     />
                   </svg>
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
                     <span className="text-primary font-medium" data-testid="text-confidence">87% Confidence</span>
                     <span className="text-gray-400" data-testid="text-pattern">Cup & Handle Pattern</span>
                   </div>

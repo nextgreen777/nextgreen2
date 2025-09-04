@@ -67,10 +67,10 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto bg-gray-900 border-gray-700">
+      <DialogContent className="max-w-[95vw] sm:max-w-4xl lg:max-w-6xl max-h-[95vh] overflow-y-auto bg-gray-900 border-gray-700 p-4 sm:p-6">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
-            <BarChart3 className="w-6 h-6 text-blue-400" />
+          <DialogTitle className="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+            <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400" />
             Análise de Trading - {analysis.timeframe}
           </DialogTitle>
         </DialogHeader>
@@ -79,12 +79,12 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           {/* Chart Preview */}
           {chartImage && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Gráfico com Linha de Entrada</h3>
+              <h3 className="text-base sm:text-lg font-semibold text-white">Gráfico com Linha de Entrada</h3>
               <div className="border border-gray-700 rounded-lg overflow-hidden relative group cursor-pointer" onClick={() => setShowImageModal(true)}>
                 <img 
                   src={chartImage} 
                   alt="Chart with Entry Line" 
-                  className="w-full h-auto max-h-[500px] object-contain bg-gray-800 transition-transform group-hover:scale-105"
+                  className="w-full h-auto max-h-[300px] sm:max-h-[400px] lg:max-h-[500px] object-contain bg-gray-800 transition-transform group-hover:scale-105"
                 />
                 <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
                   Linha de Entrada Processada

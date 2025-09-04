@@ -111,12 +111,12 @@ export default function ScalpTrading() {
     <div className="dashboard-bg text-white min-h-screen flex">
       <Sidebar />
       
-      <div className="flex-1 ml-64">
+      <div className="flex-1 lg:ml-64">
         {/* Topbar */}
-        <div className="surface-1 px-6 py-4 border-b border-gray-700">
+        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.scalpTrading")}</h1>
-            <div className="flex items-center space-x-4">
+            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-0" data-testid="text-page-title">{t("nav.scalpTrading")}</h1>
+            <div className="hidden lg:flex items-center space-x-4">
               <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
@@ -124,7 +124,7 @@ export default function ScalpTrading() {
         </div>
         
         {/* Main Content */}
-        <div className="p-6">
+        <div className="p-4 lg:p-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -135,14 +135,15 @@ export default function ScalpTrading() {
             <div className="grid lg:grid-cols-3 gap-6">
               <div className="lg:col-span-2">
                 {/* Chart Analysis */}
-                <Card className="border border-border p-6 mb-6">
+                <Card className="border border-border p-4 lg:p-6 mb-6">
                   <CardContent className="p-0">
-                    <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-xl font-semibold">{t("nav.scalpTrading")}</h2>
-                      <div className="flex space-x-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+                      <h2 className="text-lg lg:text-xl font-semibold">{t("nav.scalpTrading")}</h2>
+                      <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
                         <Button
                           variant={activeTab === "setup" ? "default" : "secondary"}
                           onClick={() => setActiveTab("setup")}
+                          className="w-full sm:w-auto"
                           data-testid="button-trade-setup"
                         >
                           {t("trading.tradeSetup")}
@@ -150,6 +151,7 @@ export default function ScalpTrading() {
                         <Button
                           variant={activeTab === "history" ? "default" : "secondary"}
                           onClick={() => setActiveTab("history")}
+                          className="w-full sm:w-auto"
                           data-testid="button-history"
                         >
                           {t("trading.history")}
