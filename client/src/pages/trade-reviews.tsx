@@ -60,7 +60,8 @@ export default function TradeReviews() {
       });
       
       if (!response.ok) {
-        throw new Error("Failed to analyze trade");
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.message || errorData.reason || "Failed to analyze trade");
       }
       
       return response.json();
@@ -79,10 +80,11 @@ export default function TradeReviews() {
       let title = "Erro na Análise";
       let description = error.message || "Erro ao analisar o trade. Tente novamente.";
       
-      // Check if it's an image validation error
-      if (error.message?.includes("Imagem inválida")) {
-        title = "⚠️ Imagem Inválida";
-        description = "Esta não parece ser uma imagem de gráfico de trading. Por favor, envie apenas gráficos com dados de preço visíveis (candlesticks, linhas, barras).";
+      // Check if it's an image validation error and show specific reason
+      if (error.message?.includes("Imagem inválida") || error.message?.includes("não parece ser")) {
+        title = "⚠️ Imagem Rejeitada";
+        // Use the specific error message from the API
+        description = error.message;
       }
       
       toast({
