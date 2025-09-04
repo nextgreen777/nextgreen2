@@ -90,30 +90,35 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
       let newPhase = 0;
       let phaseTimeElapsed = 0;
       
+      // Calculate which phase we should be in
       for (let i = 0; i < analysisPhases.length; i++) {
-        const nextAccumulatedTime = accumulatedTime + analysisPhases[i].duration;
+        const phaseEndTime = accumulatedTime + analysisPhases[i].duration;
         
-        if (elapsed >= accumulatedTime && elapsed < nextAccumulatedTime) {
+        if (elapsed < phaseEndTime) {
           newPhase = i;
           phaseTimeElapsed = elapsed - accumulatedTime;
           break;
         }
-        accumulatedTime = nextAccumulatedTime;
+        accumulatedTime += analysisPhases[i].duration;
       }
 
       // If we've gone past all phases, stay on the last one
-      if (elapsed >= accumulatedTime) {
+      if (newPhase >= analysisPhases.length) {
         newPhase = analysisPhases.length - 1;
         phaseTimeElapsed = analysisPhases[newPhase].duration;
       }
 
-      // Debug logs
-      console.log(`Análise - Fase: ${newPhase + 1}/5, Elapsed: ${elapsed.toFixed(1)}s, Progress: ${Math.round((phaseTimeElapsed / analysisPhases[newPhase].duration) * 100)}%`);
+      // Ensure we don't go beyond the array bounds
+      newPhase = Math.min(newPhase, analysisPhases.length - 1);
+      phaseTimeElapsed = Math.max(0, phaseTimeElapsed);
 
       setCurrentPhase(newPhase);
       
       // Calculate progress within current phase
       const currentPhaseDuration = analysisPhases[newPhase].duration;
+      
+      // Debug logs
+      console.log(`Análise - Fase: ${newPhase + 1}/5, Elapsed: ${elapsed.toFixed(1)}s, PhaseTime: ${phaseTimeElapsed.toFixed(1)}s, Progress: ${Math.round((phaseTimeElapsed / currentPhaseDuration) * 100)}%`);
       const progress = Math.min(100, (phaseTimeElapsed / currentPhaseDuration) * 100);
       setPhaseProgress(progress);
 
