@@ -206,31 +206,6 @@ export default function SwingTrading() {
               {/* Sidebar */}
               <div className="space-y-6">
                 {/* <RiskCalculator tradingType="swing" /> */}
-                
-                {/* Swing Trading Tips */}
-                <Card className="border border-border p-6">
-                  <CardContent className="p-0">
-                    <h3 className="text-lg font-semibold mb-4 flex items-center">
-                      <Map className="w-5 h-5 mr-2 text-primary" />
-                      {t("trading.swingTips")}
-                    </h3>
-                    
-                    <div className="space-y-4">
-                      {swingTips.map((tip, index) => (
-                        <div key={tip.number} className="flex items-start">
-                          <div className="w-6 h-6 bg-primary/20 rounded-full flex items-center justify-center mr-3 mt-0.5">
-                            <span className="text-xs font-bold text-primary">{tip.number}</span>
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium" data-testid={`text-tip-${index}`}>
-                              {tip.text}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
               </div>
             </div>
           </motion.div>
