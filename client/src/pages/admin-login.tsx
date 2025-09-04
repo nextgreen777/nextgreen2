@@ -72,7 +72,7 @@ export default function AdminLogin() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
-                  className="bg-surface-1 border-border text-white"
+                  className="border-border text-white bg-[#7c3bed]"
                   data-testid="input-admin-email"
                 />
               </div>
@@ -86,7 +86,7 @@ export default function AdminLogin() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
-                  className="bg-surface-1 border-border text-white"
+                  className="border-border text-white bg-[#7c3bed]"
                   data-testid="input-admin-password"
                 />
               </div>
