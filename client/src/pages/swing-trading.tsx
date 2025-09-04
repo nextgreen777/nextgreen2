@@ -205,7 +205,7 @@ export default function SwingTrading() {
               
               {/* Sidebar */}
               <div className="space-y-6">
-                <RiskCalculator tradingType="swing" />
+                {/* <RiskCalculator tradingType="swing" /> */}
                 
                 {/* Swing Trading Tips */}
                 <Card className="border border-border p-6">

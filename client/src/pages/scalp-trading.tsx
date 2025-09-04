@@ -205,7 +205,7 @@ export default function ScalpTrading() {
               
               {/* Sidebar */}
               <div className="space-y-6">
-                <RiskCalculator tradingType="scalp" />
+                {/* <RiskCalculator tradingType="scalp" /> */}
                 
                 {/* Scalping Tips */}
                 <Card className="border border-border p-6">
