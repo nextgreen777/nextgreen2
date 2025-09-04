@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { Users, BarChart3, UserCheck, UserX, Edit, Shield } from "lucide-react";
+import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut } from "lucide-react";
 
 interface User {
   id: string;
@@ -45,7 +45,7 @@ export default function AdminPanel() {
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", planId: "" });
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [, setLocation] = useLocation();
 
   // Proteção de rota - apenas admins
@@ -206,9 +206,23 @@ export default function AdminPanel() {
             <Shield className="w-8 h-8 text-primary" />
             <h1 className="text-3xl font-bold">Painel Administrativo</h1>
           </div>
-          <Badge variant="secondary" className="px-3 py-1">
-            {users.length} usuários
-          </Badge>
+          <div className="flex items-center space-x-4">
+            <Badge variant="secondary" className="px-3 py-1">
+              {users.length} usuários
+            </Badge>
+            <Button
+              variant="outline"
+              onClick={() => {
+                logout();
+                setLocation("/");
+              }}
+              className="flex items-center space-x-2 border-border hover:bg-secondary"
+              data-testid="button-admin-logout"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sair</span>
+            </Button>
+          </div>
         </div>
 
         {/* Stats Cards */}
