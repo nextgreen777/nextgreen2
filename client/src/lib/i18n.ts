@@ -242,6 +242,51 @@ export const translations: Translations = {
     pt: "Boa tarde",
     es: "Buenas tardes"
   },
+  "dashboard.swingTradingDesc": {
+    en: "Multi-day to multi-week opportunities",
+    pt: "Oportunidades de vários dias a semanas",
+    es: "Oportunidades de varios días a semanas"
+  },
+  "dashboard.scalpTradingDesc": {
+    en: "Ultra-short term trading opportunities",
+    pt: "Oportunidades de negociação de curtíssimo prazo",
+    es: "Oportunidades de trading ultra corto plazo"
+  },
+  "dashboard.swingActive": {
+    en: "72% active",
+    pt: "72% ativo",
+    es: "72% activo"
+  },
+  "dashboard.scalpActive": {
+    en: "1.9% active",
+    pt: "1.9% ativo",
+    es: "1.9% activo"
+  },
+  "dashboard.popular": {
+    en: "Popular",
+    pt: "Popular",
+    es: "Popular"
+  },
+  "dashboard.new": {
+    en: "New",
+    pt: "Novo",
+    es: "Nuevo"
+  },
+  "dashboard.technical": {
+    en: "Technical",
+    pt: "Técnico",
+    es: "Técnico"
+  },
+  "dashboard.fundamentals": {
+    en: "Fundamentals",
+    pt: "Fundamentos",
+    es: "Fundamentos"
+  },
+  "dashboard.analyzeCharts": {
+    en: "Analyze Charts",
+    pt: "Analisar Gráficos",
+    es: "Analizar Gráficos"
+  },
   "dashboard.commandCenter": {
     en: "Your trading command center",
     pt: "Seu centro de comando de trading",
@@ -273,6 +318,96 @@ export const translations: Translations = {
     en: "Add Trade",
     pt: "Adicionar Trade",
     es: "Agregar Trade"
+  },
+  "journal.trackAnalyze": {
+    en: "Track and analyze your trades to improve performance over time",
+    pt: "Acompanhe e analise seus trades para melhorar o desempenho ao longo do tempo",
+    es: "Rastrea y analiza tus operaciones para mejorar el rendimiento con el tiempo"
+  },
+  "journal.totalTrades": {
+    en: "Total Trades",
+    pt: "Total de Trades",
+    es: "Total de Operaciones"
+  },
+  "journal.winRate": {
+    en: "Win Rate",
+    pt: "Taxa de Acerto",
+    es: "Tasa de Acierto"
+  },
+  "journal.avgRR": {
+    en: "Avg R:R",
+    pt: "R:R Médio",
+    es: "R:R Promedio"
+  },
+  "journal.totalPnL": {
+    en: "Total P&L",
+    pt: "P&L Total",
+    es: "P&L Total"
+  },
+  "journal.recentTrades": {
+    en: "Recent Trades",
+    pt: "Trades Recentes",
+    es: "Operaciones Recientes"
+  },
+  "journal.addNewTrade": {
+    en: "Add New Trade",
+    pt: "Adicionar Novo Trade",
+    es: "Agregar Nueva Operación"
+  },
+  "journal.loadingTrades": {
+    en: "Loading trades...",
+    pt: "Carregando trades...",
+    es: "Cargando operaciones..."
+  },
+  "journal.noTradesYet": {
+    en: "No trades yet. Add your first trade to get started!",
+    pt: "Nenhum trade ainda. Adicione seu primeiro trade para começar!",
+    es: "Aún no hay operaciones. ¡Agrega tu primera operación para empezar!"
+  },
+  "journal.date": {
+    en: "Date",
+    pt: "Data",
+    es: "Fecha"
+  },
+  "journal.asset": {
+    en: "Asset",
+    pt: "Ativo",
+    es: "Activo"
+  },
+  "journal.type": {
+    en: "Type",
+    pt: "Tipo",
+    es: "Tipo"
+  },
+  "journal.setup": {
+    en: "Setup",
+    pt: "Setup",
+    es: "Configuración"
+  },
+  "journal.risk": {
+    en: "Risk",
+    pt: "Risco",
+    es: "Riesgo"
+  },
+  "journal.result": {
+    en: "Result",
+    pt: "Resultado",
+    es: "Resultado"
+  },
+  "journal.rr": {
+    en: "R:R",
+    pt: "R:R",
+    es: "R:R"
+  },
+  "journal.actions": {
+    en: "Actions",
+    pt: "Ações",
+    es: "Acciones"
+  },
+  "journal.delete": {
+    en: "Delete",
+    pt: "Excluir",
+    es: "Eliminar"
   },
 
   // Features

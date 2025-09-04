@@ -48,17 +48,17 @@ export default function Dashboard() {
   const tradingTools = [
     {
       title: t("nav.swingTrading"),
-      description: "Multi-day to multi-week opportunities",
+      description: t("dashboard.swingTradingDesc"),
       icon: TrendingUp,
-      badge: "72% active",
+      badge: t("dashboard.swingActive"),
       badgeColor: "bg-primary/20 text-primary",
       onClick: () => setLocation("/swing-trading")
     },
     {
       title: t("nav.scalpTrading"),
-      description: "Ultra-short term trading opportunities",
+      description: t("dashboard.scalpTradingDesc"),
       icon: Activity,
-      badge: "1.9% active",
+      badge: t("dashboard.scalpActive"),
       badgeColor: "bg-green-500/20 text-green-500",
       onClick: () => setLocation("/scalp-trading")
     }
@@ -67,25 +67,25 @@ export default function Dashboard() {
   const quickTools = [
     {
       title: t("nav.swingTrading"),
-      subtitle: "Popular",
+      subtitle: t("dashboard.popular"),
       icon: TrendingUp,
       onClick: () => setLocation("/swing-trading")
     },
     {
       title: t("nav.scalpTrading"),
-      subtitle: "New",
+      subtitle: t("dashboard.new"),
       icon: Activity,
       onClick: () => setLocation("/scalp-trading")
     },
     {
       title: t("dashboard.reviewTrades"),
-      subtitle: "Technical",
+      subtitle: t("dashboard.technical"),
       icon: Search,
       onClick: () => setLocation("/trade-reviews")
     },
     {
       title: t("dashboard.learningCenter"),
-      subtitle: "Fundamentals",
+      subtitle: t("dashboard.fundamentals"),
       icon: GraduationCap,
       onClick: () => setLocation("/learning")
     }
@@ -172,7 +172,7 @@ export default function Dashboard() {
                         className="w-full"
                         data-testid={`button-analyze-${tool.title.toLowerCase().replace(' ', '-')}`}
                       >
-                        Analyze {tool.title.split(' ')[0]} Charts
+                        {t("dashboard.analyzeCharts")}
                       </Button>
                     </CardContent>
                   </Card>
@@ -182,7 +182,7 @@ export default function Dashboard() {
             
             {/* Trading Tools */}
             <div className="mb-8">
-              <h3 className="text-xl font-semibold mb-6">Trading Tools</h3>
+              <h3 className="text-xl font-semibold mb-6">{t("dashboard.tradingTools")}</h3>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {quickTools.map((tool, index) => (
                   <motion.div
@@ -211,10 +211,10 @@ export default function Dashboard() {
             {/* Trading Community */}
             <div>
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-semibold">Trading Community</h3>
+                <h3 className="text-xl font-semibold">{t("dashboard.tradingCommunity")}</h3>
                 <span className="text-green-500 text-sm flex items-center">
                   <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                  901 traders online
+                  {t("dashboard.tradersOnline")}
                 </span>
               </div>
               
@@ -223,9 +223,9 @@ export default function Dashboard() {
                   <CardContent className="p-0">
                     <div className="flex items-center mb-4">
                       <TrendingUp className="w-5 h-5 text-primary mr-2" />
-                      <span className="font-medium">Weekly Analysis</span>
+                      <span className="font-medium">{t("dashboard.weeklyAnalysis")}</span>
                     </div>
-                    <p className="text-gray-400">Market sentiment is bullish with strong momentum</p>
+                    <p className="text-gray-400">{t("dashboard.marketSentiment")}</p>
                   </CardContent>
                 </Card>
                 
@@ -233,9 +233,9 @@ export default function Dashboard() {
                   <CardContent className="p-0">
                     <div className="flex items-center mb-4">
                       <BookOpen className="w-5 h-5 text-primary mr-2" />
-                      <span className="font-medium">New Content</span>
+                      <span className="font-medium">{t("dashboard.newContent")}</span>
                     </div>
-                    <p className="text-gray-400">Advanced pattern recognition guide now available</p>
+                    <p className="text-gray-400">{t("dashboard.patternGuide")}</p>
                   </CardContent>
                 </Card>
               </div>

@@ -47,15 +47,15 @@ export default function ScalpTrading() {
     },
     onSuccess: (data) => {
       toast({
-        title: "Analysis Complete!",
-        description: `Found ${data.pattern} pattern with ${data.confidence}% confidence.`,
+        title: t("trading.analysisComplete"),
+        description: t("trading.analysisResult"),
       });
       queryClient.invalidateQueries({ queryKey: ["/api/analyses", user.id] });
     },
     onError: () => {
       toast({
-        title: "Analysis Failed",
-        description: "Unable to analyze the chart. Please try again.",
+        title: t("trading.analysisFailed"),
+        description: t("trading.analysisError"),
         variant: "destructive",
       });
     },
@@ -70,15 +70,15 @@ export default function ScalpTrading() {
   const scalpTips = [
     {
       number: "1",
-      text: "Upload a chart to analyze setups for ultra-short term trades."
+      text: t("trading.scalpTip1")
     },
     {
       number: "2", 
-      text: "Scalp trades are typically held for seconds to minutes and focus on small, quick movements."
+      text: t("trading.scalpTip2")
     },
     {
       number: "3",
-      text: "Use 1-minute timeframes and focus on price movements."
+      text: t("trading.scalpTip3")
     }
   ];
 
@@ -113,39 +113,37 @@ export default function ScalpTrading() {
                 <Card className="border border-border p-6 mb-6">
                   <CardContent className="p-0">
                     <div className="flex items-center justify-between mb-6">
-                      <h2 className="text-xl font-semibold">Scalp Trading</h2>
+                      <h2 className="text-xl font-semibold">{t("nav.scalpTrading")}</h2>
                       <div className="flex space-x-2">
                         <Button
                           variant={activeTab === "setup" ? "default" : "secondary"}
                           onClick={() => setActiveTab("setup")}
                           data-testid="button-trade-setup"
                         >
-                          Trade Setup
+                          {t("trading.tradeSetup")}
                         </Button>
                         <Button
                           variant={activeTab === "history" ? "default" : "secondary"}
                           onClick={() => setActiveTab("history")}
                           data-testid="button-history"
                         >
-                          History
+                          {t("trading.history")}
                         </Button>
                       </div>
                     </div>
                     
                     <p className="text-gray-400 mb-6">
-                      Get immediate trade opportunities for quick, short-term profits
+                      {t("trading.scalpDescription")}
                     </p>
                     
                     {/* Chart Information */}
                     <div className="bg-secondary/50 rounded-lg p-4 mb-6">
                       <h3 className="font-semibold mb-2 flex items-center">
                         <Info className="w-4 h-4 mr-2 text-primary" />
-                        Chart Analysis Information
+                        {t("trading.chartAnalysisInfo")}
                       </h3>
                       <p className="text-sm text-gray-400">
-                        Our proprietary pattern recognition technology analyzes your trading charts to identify 
-                        key patterns and trading opportunities. For best results, upload clear images with 
-                        visible price action and indicators.
+                        {t("trading.chartAnalysisDesc")}
                       </p>
                     </div>
                     
@@ -160,7 +158,7 @@ export default function ScalpTrading() {
                     
                     {activeTab === "history" && (
                       <div className="text-center py-12">
-                        <p className="text-gray-400">No analysis history yet. Upload a chart to get started!</p>
+                        <p className="text-gray-400">{t("trading.noHistoryYet")}</p>
                       </div>
                     )}
                   </CardContent>
@@ -176,7 +174,7 @@ export default function ScalpTrading() {
                   <CardContent className="p-0">
                     <h3 className="text-lg font-semibold mb-4 flex items-center">
                       <Zap className="w-5 h-5 mr-2 text-primary" />
-                      Scalping Tips
+                      {t("trading.scalpTips")}
                     </h3>
                     
                     <div className="space-y-4">

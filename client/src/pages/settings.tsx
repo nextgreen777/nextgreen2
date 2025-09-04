@@ -107,18 +107,18 @@ export default function Settings() {
             transition={{ duration: 0.6 }}
           >
             <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">Settings</h2>
-              <p className="text-gray-400">Manage your account preferences and trading settings</p>
+              <h2 className="text-3xl font-bold mb-2">{t("nav.settings")}</h2>
+              <p className="text-gray-400">{t("settings.manageAccount")}</p>
             </div>
             
             {/* User Preferences */}
             <Card className="border border-border p-6 mb-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">User Preferences</h3>
+                <h3 className="text-xl font-semibold mb-6">{t("settings.userPreferences")}</h3>
                 
                 <div className="space-y-6">
                   <div>
-                    <Label htmlFor="language">Language</Label>
+                    <Label htmlFor="language">{t("settings.language")}</Label>
                     <Select 
                       value={settings.language} 
                       onValueChange={(value) => setSettings({ ...settings, language: value })}
@@ -135,7 +135,7 @@ export default function Settings() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="timezone">Timezone</Label>
+                    <Label htmlFor="timezone">{t("settings.timezone")}</Label>
                     <Select 
                       value={settings.timezone} 
                       onValueChange={(value) => setSettings({ ...settings, timezone: value })}
@@ -153,7 +153,7 @@ export default function Settings() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="currency">Display Currency</Label>
+                    <Label htmlFor="currency">{t("settings.displayCurrency")}</Label>
                     <Select 
                       value={settings.currency} 
                       onValueChange={(value) => setSettings({ ...settings, currency: value })}
@@ -175,11 +175,11 @@ export default function Settings() {
             {/* Trading Preferences */}
             <Card className="border border-border p-6 mb-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">Trading Preferences</h3>
+                <h3 className="text-xl font-semibold mb-6">{t("settings.tradingPreferences")}</h3>
                 
                 <div className="space-y-6">
                   <div>
-                    <Label htmlFor="default-risk">Default Risk Per Trade (%)</Label>
+                    <Label htmlFor="default-risk">{t("settings.defaultRisk")}</Label>
                     <Input
                       id="default-risk"
                       type="number"
@@ -192,7 +192,7 @@ export default function Settings() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="default-balance">Default Account Balance ($)</Label>
+                    <Label htmlFor="default-balance">{t("settings.defaultBalance")}</Label>
                     <Input
                       id="default-balance"
                       type="number"
@@ -204,7 +204,7 @@ export default function Settings() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="trading-style">Preferred Trading Style</Label>
+                    <Label htmlFor="trading-style">{t("settings.tradingStyle")}</Label>
                     <Select 
                       value={settings.tradingStyle} 
                       onValueChange={(value) => setSettings({ ...settings, tradingStyle: value })}
@@ -213,10 +213,10 @@ export default function Settings() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="swing">Swing Trading</SelectItem>
-                        <SelectItem value="scalp">Scalp Trading</SelectItem>
-                        <SelectItem value="day">Day Trading</SelectItem>
-                        <SelectItem value="position">Position Trading</SelectItem>
+                        <SelectItem value="swing">{t("nav.swingTrading")}</SelectItem>
+                        <SelectItem value="scalp">{t("nav.scalpTrading")}</SelectItem>
+                        <SelectItem value="day">{t("settings.dayTrading")}</SelectItem>
+                        <SelectItem value="position">{t("settings.positionTrading")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -224,7 +224,7 @@ export default function Settings() {
                 
                 <div className="mt-6">
                   <Button onClick={handleSaveSettings} data-testid="button-save-settings">
-                    Save Preferences
+                    {t("settings.savePreferences")}
                   </Button>
                 </div>
               </CardContent>
@@ -233,18 +233,18 @@ export default function Settings() {
             {/* Account Information */}
             <Card className="border border-border p-6 mb-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">Account Information</h3>
+                <h3 className="text-xl font-semibold mb-6">{t("settings.accountInfo")}</h3>
                 <div className="space-y-4">
                   <div>
-                    <div className="text-gray-400 text-sm">Account created</div>
+                    <div className="text-gray-400 text-sm">{t("settings.accountCreated")}</div>
                     <div className="font-semibold">March 2024</div>
                   </div>
                   <div>
-                    <div className="text-gray-400 text-sm">Email</div>
+                    <div className="text-gray-400 text-sm">{t("settings.email")}</div>
                     <div className="font-semibold">{user.email}</div>
                   </div>
                   <div>
-                    <div className="text-gray-400 text-sm">Name</div>
+                    <div className="text-gray-400 text-sm">{t("settings.name")}</div>
                     <div className="font-semibold">{user.name}</div>
                   </div>
                 </div>
@@ -254,9 +254,9 @@ export default function Settings() {
             {/* Usage Statistics */}
             <div className="grid md:grid-cols-3 gap-6 mb-8">
               {[
-                { title: "Charts Analyzed", value: "87", icon: BarChart3, color: "text-primary" },
-                { title: "Journal Entries", value: "43", icon: BookOpen, color: "text-primary" },
-                { title: "Lessons Completed", value: "12", icon: GraduationCap, color: "text-primary" }
+                { title: t("dashboard.tradesAnalyzed"), value: "87", icon: BarChart3, color: "text-primary" },
+                { title: t("settings.journalEntries"), value: "43", icon: BookOpen, color: "text-primary" },
+                { title: t("dashboard.lessonsCompleted"), value: "12", icon: GraduationCap, color: "text-primary" }
               ].map((stat, index) => (
                 <motion.div
                   key={stat.title}
@@ -276,7 +276,7 @@ export default function Settings() {
                         {stat.value}
                       </div>
                       <div className="text-sm text-gray-400" data-testid={`text-usage-limit-${index}`}>
-                        Current month
+                        {t("settings.currentMonth")}
                       </div>
                     </CardContent>
                   </Card>
@@ -287,14 +287,14 @@ export default function Settings() {
             {/* Data Management */}
             <Card className="border border-border p-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">Data Management</h3>
+                <h3 className="text-xl font-semibold mb-6">{t("settings.dataManagement")}</h3>
                 
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-medium">Clear Local Data</h4>
+                      <h4 className="font-medium">{t("settings.clearLocalData")}</h4>
                       <p className="text-sm text-gray-400">
-                        Remove all locally stored analysis history and journal entries
+                        {t("settings.clearDataDesc")}
                       </p>
                     </div>
                     <Button
@@ -302,15 +302,15 @@ export default function Settings() {
                       variant="destructive"
                       data-testid="button-clear-data"
                     >
-                      Clear Data
+                      {t("settings.clearData")}
                     </Button>
                   </div>
                   
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="font-medium">Export Data</h4>
+                      <h4 className="font-medium">{t("settings.exportData")}</h4>
                       <p className="text-sm text-gray-400">
-                        Download your trading data and analysis history
+                        {t("settings.exportDataDesc")}
                       </p>
                     </div>
                     <Button
@@ -318,7 +318,7 @@ export default function Settings() {
                       variant="outline"
                       data-testid="button-export-data"
                     >
-                      Export JSON
+                      {t("settings.exportJSON")}
                     </Button>
                   </div>
                 </div>

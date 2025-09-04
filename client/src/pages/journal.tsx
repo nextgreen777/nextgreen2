@@ -69,25 +69,25 @@ export default function Journal() {
 
   const journalStats = [
     {
-      title: "Total Trades",
+      title: t("journal.totalTrades"),
       value: stats.totalTrades.toString(),
       icon: BarChart3,
       color: "text-primary"
     },
     {
-      title: "Win Rate",
+      title: t("journal.winRate"),
       value: `${stats.winRate}%`,
       icon: Target,
       color: "text-green-500"
     },
     {
-      title: "Avg R:R",
+      title: t("journal.avgRR"),
       value: `${stats.avgRiskReward}:1`,
       icon: TrendingUp,
       color: "text-primary"
     },
     {
-      title: "Total P&L",
+      title: t("journal.totalPnL"),
       value: `$${stats.totalPnL}`,
       icon: DollarSign,
       color: parseFloat(stats.totalPnL) >= 0 ? "text-green-500" : "text-red-500"
@@ -126,8 +126,8 @@ export default function Journal() {
             transition={{ duration: 0.6 }}
           >
             <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">Trading Journal</h2>
-              <p className="text-gray-400">Track and analyze your trades to improve performance over time</p>
+              <h2 className="text-3xl font-bold mb-2">{t("nav.tradingJournal")}</h2>
+              <p className="text-gray-400">{t("journal.trackAnalyze")}</p>
             </div>
             
             {/* Journal Stats */}
@@ -171,37 +171,37 @@ export default function Journal() {
             <Card className="border border-border p-6">
               <CardContent className="p-0">
                 <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-semibold">Recent Trades</h3>
+                  <h3 className="text-xl font-semibold">{t("journal.recentTrades")}</h3>
                   <Button
                     variant="outline"
                     onClick={() => setShowForm(true)}
                     data-testid="button-add-new-trade"
                   >
-                    Add New Trade
+                    {t("journal.addNewTrade")}
                   </Button>
                 </div>
                 
                 {isLoading ? (
                   <div className="text-center py-12">
-                    <p className="text-gray-400">Loading trades...</p>
+                    <p className="text-gray-400">{t("journal.loadingTrades")}</p>
                   </div>
                 ) : trades.length === 0 ? (
                   <div className="text-center py-12">
-                    <p className="text-gray-400">No trades yet. Add your first trade to get started!</p>
+                    <p className="text-gray-400">{t("journal.noTradesYet")}</p>
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
                     <table className="w-full">
                       <thead>
                         <tr className="border-b border-gray-700">
-                          <th className="text-left py-3">Date</th>
-                          <th className="text-left py-3">Asset</th>
-                          <th className="text-left py-3">Type</th>
-                          <th className="text-left py-3">Setup</th>
-                          <th className="text-left py-3">Risk</th>
-                          <th className="text-left py-3">Result</th>
-                          <th className="text-left py-3">R:R</th>
-                          <th className="text-left py-3">Actions</th>
+                          <th className="text-left py-3">{t("journal.date")}</th>
+                          <th className="text-left py-3">{t("journal.asset")}</th>
+                          <th className="text-left py-3">{t("journal.type")}</th>
+                          <th className="text-left py-3">{t("journal.setup")}</th>
+                          <th className="text-left py-3">{t("journal.risk")}</th>
+                          <th className="text-left py-3">{t("journal.result")}</th>
+                          <th className="text-left py-3">{t("journal.rr")}</th>
+                          <th className="text-left py-3">{t("journal.actions")}</th>
                         </tr>
                       </thead>
                       <tbody className="text-gray-300">
@@ -243,7 +243,7 @@ export default function Journal() {
                                   onClick={() => deleteTradeJournal.mutate(trade.id)}
                                   data-testid={`button-delete-trade-${index}`}
                                 >
-                                  Delete
+                                  {t("journal.delete")}
                                 </Button>
                               </td>
                             </tr>

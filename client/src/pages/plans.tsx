@@ -20,21 +20,21 @@ export default function Plans() {
 
   const usageStats = [
     {
-      title: "Charts Analyzed",
+      title: t("dashboard.tradesAnalyzed"),
       value: "87",
       limit: "Unlimited",
       icon: BarChart3,
       color: "text-primary"
     },
     {
-      title: "Lessons Completed",
+      title: t("dashboard.lessonsCompleted"),
       value: "12",
       limit: "Unlimited",
       icon: GraduationCap,
       color: "text-primary"
     },
     {
-      title: "Journal Entries",
+      title: t("settings.journalEntries"),
       value: "43",
       limit: "Unlimited",
       icon: BookOpen,
@@ -66,8 +66,8 @@ export default function Plans() {
             transition={{ duration: 0.6 }}
           >
             <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">Subscription Plans</h2>
-              <p className="text-gray-400">Manage your subscription and billing</p>
+              <h2 className="text-3xl font-bold mb-2">{t("plans.subscriptionPlans")}</h2>
+              <p className="text-gray-400">{t("plans.manageSubscription")}</p>
             </div>
             
             {/* Current Plan */}
@@ -75,38 +75,38 @@ export default function Plans() {
               <CardContent className="p-0">
                 <div className="flex items-center justify-between mb-6">
                   <div>
-                    <h3 className="text-xl font-semibold">Current Plan</h3>
-                    <p className="text-gray-400">You are currently on the Pro plan</p>
+                    <h3 className="text-xl font-semibold">{t("plans.currentPlan")}</h3>
+                    <p className="text-gray-400">{t("plans.currentlyOnPro")}</p>
                   </div>
                   <div className="bg-primary/20 text-primary px-3 py-1 rounded-lg font-medium">
-                    Pro Plan
+                    {t("plans.proPlan")}
                   </div>
                 </div>
                 
                 <div className="grid md:grid-cols-3 gap-6 mb-6">
                   <div>
-                    <div className="text-gray-400 text-sm">Next billing date</div>
+                    <div className="text-gray-400 text-sm">{t("plans.nextBilling")}</div>
                     <div className="font-semibold" data-testid="text-billing-date">April 15, 2024</div>
                   </div>
                   <div>
-                    <div className="text-gray-400 text-sm">Amount</div>
+                    <div className="text-gray-400 text-sm">{t("plans.amount")}</div>
                     <div className="font-semibold" data-testid="text-billing-amount">$19.99/month</div>
                   </div>
                   <div>
-                    <div className="text-gray-400 text-sm">Status</div>
-                    <div className="font-semibold text-green-500" data-testid="text-subscription-status">Active</div>
+                    <div className="text-gray-400 text-sm">{t("plans.status")}</div>
+                    <div className="font-semibold text-green-500" data-testid="text-subscription-status">{t("plans.active")}</div>
                   </div>
                 </div>
                 
                 <div className="flex space-x-4">
                   <Button data-testid="button-upgrade-annual">
-                    Upgrade to Annual
+                    {t("plans.upgradeAnnual")}
                   </Button>
                   <Button 
                     variant="outline"
                     data-testid="button-cancel-subscription"
                   >
-                    Cancel Subscription
+                    {t("plans.cancelSubscription")}
                   </Button>
                 </div>
               </CardContent>
@@ -144,15 +144,15 @@ export default function Plans() {
             {/* Plan Features */}
             <Card className="border border-border p-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">Pro Plan Features</h3>
+                <h3 className="text-xl font-semibold mb-6">{t("plans.proPlanFeatures")}</h3>
                 
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-4">
                     {[
-                      "Unlimited AI chart analysis",
-                      "Swing & scalp trading patterns", 
-                      "Advanced risk management",
-                      "Trade journaling system"
+                      t("plans.feature1"),
+                      t("plans.feature2"), 
+                      t("plans.feature3"),
+                      t("plans.feature4")
                     ].map((feature, index) => (
                       <div key={feature} className="flex items-center">
                         <Check className="w-5 h-5 text-green-500 mr-3" />
@@ -162,10 +162,10 @@ export default function Plans() {
                   </div>
                   <div className="space-y-4">
                     {[
-                      "Learning center access",
-                      "Real-time market insights",
-                      "Position calculator", 
-                      "AI performance reviews"
+                      t("plans.feature5"),
+                      t("plans.feature6"),
+                      t("plans.feature7"), 
+                      t("plans.feature8")
                     ].map((feature, index) => (
                       <div key={feature} className="flex items-center">
                         <Check className="w-5 h-5 text-green-500 mr-3" />
