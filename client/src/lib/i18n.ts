@@ -7,7 +7,7 @@ interface Translations {
 }
 
 export const translations: Translations = {
-  // Navigation
+  // Navigation & Menu
   "nav.dashboard": {
     en: "Dashboard",
     pt: "Painel",
@@ -47,6 +47,36 @@ export const translations: Translations = {
     en: "Settings",
     pt: "Configurações", 
     es: "Configuración"
+  },
+  "nav.logout": {
+    en: "Logout",
+    pt: "Sair",
+    es: "Cerrar Sesión"
+  },
+  "nav.pricing": {
+    en: "Pricing",
+    pt: "Preços",
+    es: "Precios"
+  },
+  "nav.faq": {
+    en: "FAQ",
+    pt: "FAQ",
+    es: "FAQ"
+  },
+  "nav.tradingTools": {
+    en: "Trading Tools",
+    pt: "Ferramentas de Trading",
+    es: "Herramientas de Trading"
+  },
+  "nav.analysisLearning": {
+    en: "Analysis & Learning",
+    pt: "Análise e Aprendizado",
+    es: "Análisis y Aprendizaje"
+  },
+  "nav.account": {
+    en: "Account",
+    pt: "Conta",
+    es: "Cuenta"
   },
 
   // Landing Page
@@ -94,6 +124,52 @@ export const translations: Translations = {
     en: "View Pricing",
     pt: "Ver Preços",
     es: "Ver Precios"
+  },
+
+  "landing.trustedBy": {
+    en: "Trusted by traders from",
+    pt: "Confiado por traders de",
+    es: "Confiado por traders de"
+  },
+  "landing.uploadStep": {
+    en: "1. Upload Chart",
+    pt: "1. Enviar Gráfico",
+    es: "1. Subir Gráfico"
+  },
+  "landing.analysisStep": {
+    en: "2. AI Analysis",
+    pt: "2. Análise por IA",
+    es: "2. Análisis de IA"
+  },
+  "landing.tradePlanStep": {
+    en: "3. Trade Plan",
+    pt: "3. Plano de Trade",
+    es: "3. Plan de Trading"
+  },
+  "landing.uploadDesc": {
+    en: "Upload your trading chart screenshot or image from any platform",
+    pt: "Envie a captura de tela do seu gráfico de qualquer plataforma",
+    es: "Sube tu captura de pantalla del gráfico de cualquier plataforma"
+  },
+  "landing.analysisDesc": {
+    en: "Our AI analyzes patterns, levels, and market structure instantly",
+    pt: "Nossa IA analisa padrões, níveis e estrutura de mercado instantaneamente",
+    es: "Nuestra IA analiza patrones, niveles y estructura del mercado al instante"
+  },
+  "landing.tradePlanDesc": {
+    en: "Get actionable insights with entry, stop loss, and take profit levels",
+    pt: "Obtenha insights acionáveis com entrada, stop loss e níveis de take profit",
+    es: "Obtén insights accionables con entrada, stop loss y niveles de take profit"
+  },
+  "landing.featuresSubtitle": {
+    en: "Everything you need for successful trading analysis",
+    pt: "Tudo o que você precisa para análise de trading bem-sucedida",
+    es: "Todo lo que necesitas para un análisis de trading exitoso"
+  },
+  "landing.stepsSubtitle": {
+    en: "Simple, fast, and powerful chart analysis in three steps",
+    pt: "Análise de gráfico simples, rápida e poderosa em três passos",
+    es: "Análisis de gráficos simple, rápido y potente en tres pasos"
   },
 
   // Authentication
@@ -192,6 +268,199 @@ export const translations: Translations = {
     es: "Lecciones Completadas"
   },
 
+  // Features
+  "features.aiAnalysis": {
+    en: "AI Trade Analysis",
+    pt: "Análise de Trade com IA",
+    es: "Análisis de Trading con IA"
+  },
+  "features.aiAnalysisDesc": {
+    en: "Advanced pattern recognition and market structure analysis",
+    pt: "Reconhecimento avançado de padrões e análise de estrutura de mercado",
+    es: "Reconocimiento avanzado de patrones y análisis de estructura de mercado"
+  },
+  "features.swingTrading": {
+    en: "Swing Trading",
+    pt: "Swing Trading",
+    es: "Swing Trading"
+  },
+  "features.swingTradingDesc": {
+    en: "Multi-day to multi-week trading opportunities analysis",
+    pt: "Análise de oportunidades de negociação de vários dias a semanas",
+    es: "Análisis de oportunidades de trading de varios días a semanas"
+  },
+  "features.scalpTrading": {
+    en: "Scalp Trading",
+    pt: "Scalp Trading",
+    es: "Scalp Trading"
+  },
+  "features.scalpTradingDesc": {
+    en: "Ultra-short term trading opportunities for quick profits",
+    pt: "Oportunidades de negociação de curtíssimo prazo para lucros rápidos",
+    es: "Oportunidades de trading ultra corto plazo para ganancias rápidas"
+  },
+  "features.priceAction": {
+    en: "Price Action Analysis",
+    pt: "Análise de Price Action",
+    es: "Análisis de Price Action"
+  },
+  "features.priceActionDesc": {
+    en: "Deep analysis of price movements and market psychology",
+    pt: "Análise profunda dos movimentos de preços e psicologia do mercado",
+    es: "Análisis profundo de movimientos de precios y psicología del mercado"
+  },
+  "features.riskManagement": {
+    en: "Risk Management",
+    pt: "Gerenciamento de Risco",
+    es: "Gestión de Riesgo"
+  },
+  "features.riskManagementDesc": {
+    en: "Advanced position sizing and risk calculation tools",
+    pt: "Ferramentas avançadas de dimensionamento de posição e cálculo de risco",
+    es: "Herramientas avanzadas de dimensionamiento de posición y cálculo de riesgo"
+  },
+  "features.journaling": {
+    en: "Trade Journaling",
+    pt: "Diário de Trading",
+    es: "Diario de Trading"
+  },
+  "features.journalingDesc": {
+    en: "Track and analyze your trading performance over time",
+    pt: "Acompanhe e analise sua performance de trading ao longo do tempo",
+    es: "Rastrea y analiza tu rendimiento de trading a lo largo del tiempo"
+  },
+
+  // Pricing
+  "pricing.monthly": {
+    en: "Monthly",
+    pt: "Mensal",
+    es: "Mensual"
+  },
+  "pricing.annually": {
+    en: "Annually",
+    pt: "Anual",
+    es: "Anual"
+  },
+  "pricing.save": {
+    en: "Save 20%",
+    pt: "Economize 20%",
+    es: "Ahorra 20%"
+  },
+  "pricing.getStarted": {
+    en: "Get Started",
+    pt: "Começar",
+    es: "Empezar"
+  },
+  "pricing.popularPlan": {
+    en: "Most Popular",
+    pt: "Mais Popular",
+    es: "Más Popular"
+  },
+
+  // Buttons & Actions
+  "buttons.analyze": {
+    en: "Analyze",
+    pt: "Analisar",
+    es: "Analizar"
+  },
+  "buttons.upload": {
+    en: "Upload",
+    pt: "Enviar",
+    es: "Subir"
+  },
+  "buttons.calculate": {
+    en: "Calculate",
+    pt: "Calcular",
+    es: "Calcular"
+  },
+  "buttons.viewDetails": {
+    en: "View Details",
+    pt: "Ver Detalhes",
+    es: "Ver Detalles"
+  },
+  "buttons.exportJson": {
+    en: "Export JSON",
+    pt: "Exportar JSON",
+    es: "Exportar JSON"
+  },
+  "buttons.addTrade": {
+    en: "Add Trade",
+    pt: "Adicionar Trade",
+    es: "Agregar Trade"
+  },
+  "buttons.saveTrade": {
+    en: "Save Trade",
+    pt: "Salvar Trade",
+    es: "Guardar Trade"
+  },
+  "buttons.deleteTrade": {
+    en: "Delete Trade",
+    pt: "Excluir Trade",
+    es: "Eliminar Trade"
+  },
+
+  // Forms & Labels
+  "forms.asset": {
+    en: "Asset",
+    pt: "Ativo",
+    es: "Activo"
+  },
+  "forms.type": {
+    en: "Type",
+    pt: "Tipo",
+    es: "Tipo"
+  },
+  "forms.setup": {
+    en: "Setup",
+    pt: "Configuração",
+    es: "Configuración"
+  },
+  "forms.risk": {
+    en: "Risk",
+    pt: "Risco",
+    es: "Riesgo"
+  },
+  "forms.result": {
+    en: "Result",
+    pt: "Resultado",
+    es: "Resultado"
+  },
+  "forms.notes": {
+    en: "Notes",
+    pt: "Observações",
+    es: "Notas"
+  },
+  "forms.date": {
+    en: "Date",
+    pt: "Data",
+    es: "Fecha"
+  },
+  "forms.outcome": {
+    en: "Outcome",
+    pt: "Resultado",
+    es: "Resultado"
+  },
+  "forms.accountBalance": {
+    en: "Account Balance ($)",
+    pt: "Saldo da Conta ($)",
+    es: "Saldo de la Cuenta ($)"
+  },
+  "forms.riskPerTrade": {
+    en: "Risk Per Trade (%)",
+    pt: "Risco por Trade (%)",
+    es: "Riesgo por Trade (%)"
+  },
+  "forms.stopLoss": {
+    en: "Stop Loss (Points)",
+    pt: "Stop Loss (Pontos)",
+    es: "Stop Loss (Puntos)"
+  },
+  "forms.takeProfit": {
+    en: "Take Profit (Points)",
+    pt: "Take Profit (Pontos)",
+    es: "Take Profit (Puntos)"
+  },
+
   // Common
   "common.save": {
     en: "Save",
@@ -227,6 +496,152 @@ export const translations: Translations = {
     en: "Success",
     pt: "Sucesso",
     es: "Éxito"
+  },
+  "common.yes": {
+    en: "Yes",
+    pt: "Sim",
+    es: "Sí"
+  },
+  "common.no": {
+    en: "No",
+    pt: "Não",
+    es: "No"
+  },
+  "common.win": {
+    en: "Win",
+    pt: "Ganho",
+    es: "Ganancia"
+  },
+  "common.loss": {
+    en: "Loss",
+    pt: "Perda",
+    es: "Pérdida"
+  },
+  "common.breakeven": {
+    en: "Breakeven",
+    pt: "Empate",
+    es: "Empate"
+  },
+
+  // FAQ Questions
+  "faq.q1": {
+    en: "How accurate is the AI analysis?",
+    pt: "Quão precisa é a análise por IA?",
+    es: "¿Qué tan preciso es el análisis de IA?"
+  },
+  "faq.a1": {
+    en: "Our AI model has been trained on millions of chart patterns and achieves 85%+ accuracy in pattern recognition. However, all analysis should be combined with your own research and risk management.",
+    pt: "Nosso modelo de IA foi treinado em milhões de padrões de gráficos e atinge 85%+ de precisão no reconhecimento de padrões. No entanto, toda análise deve ser combinada com sua própria pesquisa e gerenciamento de risco.",
+    es: "Nuestro modelo de IA ha sido entrenado en millones de patrones de gráficos y logra una precisión del 85%+ en el reconocimiento de patrones. Sin embargo, todo análisis debe combinarse con tu propia investigación y gestión de riesgo."
+  },
+  "faq.q2": {
+    en: "Does it work for different trading styles?",
+    pt: "Funciona para diferentes estilos de trading?",
+    es: "¿Funciona para diferentes estilos de trading?"
+  },
+  "faq.a2": {
+    en: "Yes! ScreenTrade supports both swing trading (multi-day holds) and scalp trading (short-term moves). Our AI adapts its analysis based on the timeframe and style you specify.",
+    pt: "Sim! O ScreenTrade suporta tanto swing trading (posições de vários dias) quanto scalp trading (movimentos de curto prazo). Nossa IA adapta sua análise com base no timeframe e estilo que você especificar.",
+    es: "¡Sí! ScreenTrade soporta tanto swing trading (posiciones de varios días) como scalp trading (movimientos a corto plazo). Nuestra IA adapta su análisis según el marco temporal y estilo que especifiques."
+  },
+  "faq.q3": {
+    en: "What markets are supported?",
+    pt: "Quais mercados são suportados?",
+    es: "¿Qué mercados son compatibles?"
+  },
+  "faq.a3": {
+    en: "ScreenTrade works with all markets including stocks, forex, crypto, commodities, and indices. Our AI recognizes universal chart patterns across all asset classes.",
+    pt: "O ScreenTrade funciona com todos os mercados incluindo ações, forex, crypto, commodities e índices. Nossa IA reconhece padrões universais de gráficos em todas as classes de ativos.",
+    es: "ScreenTrade funciona con todos los mercados incluyendo acciones, forex, crypto, materias primas e índices. Nuestra IA reconoce patrones universales de gráficos en todas las clases de activos."
+  },
+
+  // Trading Pages
+  "trading.swingTrading": {
+    en: "Swing Trading",
+    pt: "Swing Trading",
+    es: "Swing Trading"
+  },
+  "trading.scalpTrading": {
+    en: "Scalp Trading", 
+    pt: "Scalp Trading",
+    es: "Scalp Trading"
+  },
+  "trading.notFinancialAdvice": {
+    en: "Important: Not Financial Advice",
+    pt: "Importante: Não é Consultoria Financeira",
+    es: "Importante: No es Asesoría Financiera"
+  },
+  "trading.preTradeSetup": {
+    en: "Pre-Trade Setup Calculator",
+    pt: "Calculadora de Configuração Pré-Trade",
+    es: "Calculadora de Configuración Pre-Trade"
+  },
+  "trading.chartAnalysisGuide": {
+    en: "Chart Analysis Guide",
+    pt: "Guia de Análise de Gráfico",
+    es: "Guía de Análisis de Gráfico"
+  },
+  "trading.tradeSetup": {
+    en: "Trade Setup",
+    pt: "Configuração de Trade",
+    es: "Configuración de Trade"
+  },
+  "trading.history": {
+    en: "History",
+    pt: "Histórico",
+    es: "Historial"
+  },
+  "trading.recommended": {
+    en: "Recommended",
+    pt: "Recomendado",
+    es: "Recomendado"
+  },
+
+  // Dashboard Specific
+  "dashboard.tradingCommandCenter": {
+    en: "Your trading command center",
+    pt: "Seu centro de comando de trading",
+    es: "Tu centro de comando de trading"
+  },
+  "dashboard.tradingTools": {
+    en: "Trading Tools",
+    pt: "Ferramentas de Trading",
+    es: "Herramientas de Trading"
+  },
+  "dashboard.journalEntries": {
+    en: "Journal Entries",
+    pt: "Entradas do Diário",
+    es: "Entradas del Diario"
+  },
+  "dashboard.learningCenter": {
+    en: "Learning Center",
+    pt: "Centro de Aprendizado",
+    es: "Centro de Aprendizaje"
+  },
+  "dashboard.reviewTrades": {
+    en: "Review Trades",
+    pt: "Revisar Trades",
+    es: "Revisar Trades"
+  },
+  "dashboard.tradingCommunity": {
+    en: "Trading Community",
+    pt: "Comunidade de Trading",
+    es: "Comunidad de Trading"
+  },
+  "dashboard.weeklyAnalysis": {
+    en: "Weekly Analysis",
+    pt: "Análise Semanal",
+    es: "Análisis Semanal"
+  },
+  "dashboard.newContent": {
+    en: "New Content",
+    pt: "Novo Conteúdo",
+    es: "Nuevo Contenido"
+  },
+  "dashboard.tradingTips": {
+    en: "Trading Tips",
+    pt: "Dicas de Trading",
+    es: "Consejos de Trading"
   }
 };
 

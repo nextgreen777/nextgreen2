@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
@@ -24,6 +25,7 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
   });
   const [isLoading, setIsLoading] = useState(false);
   const { login, register } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -76,13 +78,13 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
           
           <CardContent className="p-8">
             <h2 className="text-2xl font-bold mb-6 text-center">
-              {type === "login" ? "Welcome Back" : "Get Started"}
+              {type === "login" ? t("auth.welcomeBack") : t("auth.getStarted")}
             </h2>
             
             <form onSubmit={handleSubmit} className="space-y-4">
               {type === "signup" && (
                 <div>
-                  <Label htmlFor="name">Full Name</Label>
+                  <Label htmlFor="name">{t("auth.name")}</Label>
                   <Input
                     id="name"
                     type="text"
@@ -96,7 +98,7 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
               )}
               
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email">{t("auth.email")}</Label>
                 <Input
                   id="email"
                   type="email"
@@ -109,7 +111,7 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
               </div>
               
               <div>
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <Input
                   id="password"
                   type="password"
@@ -127,19 +129,19 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
                 disabled={isLoading}
                 data-testid="button-submit"
               >
-                {isLoading ? "Please wait..." : type === "login" ? "Sign In" : "Create Account"}
+                {isLoading ? t("common.loading") : type === "login" ? t("auth.login") : t("auth.signup")}
               </Button>
             </form>
             
             <p className="text-center text-gray-400 mt-4">
-              {type === "login" ? "Don't have an account? " : "Already have an account? "}
+              {type === "login" ? "" : ""}
               <button 
                 type="button"
                 onClick={() => onSwitch(type === "login" ? "signup" : "login")}
                 className="text-primary hover:underline"
                 data-testid="button-switch-mode"
               >
-                {type === "login" ? "Sign up" : "Sign in"}
+                {type === "login" ? t("auth.signup") : t("auth.login")}
               </button>
             </p>
           </CardContent>

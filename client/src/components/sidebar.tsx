@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { LanguageSwitcher } from "./language-switcher";
 
 interface SidebarItem {
@@ -20,26 +21,27 @@ interface SidebarItem {
   path: string;
 }
 
-const tradingTools: SidebarItem[] = [
-  { id: "dashboard", title: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
-  { id: "swing", title: "Swing Trading", icon: TrendingUp, path: "/swing-trading" },
-  { id: "scalp", title: "Scalp Trading", icon: Activity, path: "/scalp-trading" },
+const getTradingTools = (t: (key: string) => string): SidebarItem[] => [
+  { id: "dashboard", title: t("nav.dashboard"), icon: LayoutDashboard, path: "/dashboard" },
+  { id: "swing", title: t("nav.swingTrading"), icon: TrendingUp, path: "/swing-trading" },
+  { id: "scalp", title: t("nav.scalpTrading"), icon: Activity, path: "/scalp-trading" },
 ];
 
-const analysisTools: SidebarItem[] = [
-  { id: "reviews", title: "Trade Reviews", icon: Search, path: "/trade-reviews" },
-  { id: "learning", title: "Learning", icon: GraduationCap, path: "/learning" },
-  { id: "journal", title: "Journal", icon: BookOpen, path: "/journal" },
+const getAnalysisTools = (t: (key: string) => string): SidebarItem[] => [
+  { id: "reviews", title: t("nav.tradeReviews"), icon: Search, path: "/trade-reviews" },
+  { id: "learning", title: t("nav.learning"), icon: GraduationCap, path: "/learning" },
+  { id: "journal", title: t("nav.journal"), icon: BookOpen, path: "/journal" },
 ];
 
-const accountTools: SidebarItem[] = [
-  { id: "plans", title: "Plans", icon: CreditCard, path: "/plans" },
-  { id: "settings", title: "Settings", icon: Settings, path: "/settings" },
+const getAccountTools = (t: (key: string) => string): SidebarItem[] => [
+  { id: "plans", title: t("nav.plans"), icon: CreditCard, path: "/plans" },
+  { id: "settings", title: t("nav.settings"), icon: Settings, path: "/settings" },
 ];
 
 export function Sidebar() {
   const [location, setLocation] = useLocation();
   const { logout } = useAuth();
+  const { t } = useLanguage();
 
   const isActive = (path: string) => location === path;
 
@@ -84,9 +86,9 @@ export function Sidebar() {
       </div>
       
       <nav className="space-y-6">
-        <SidebarSection title="Trading Tools" items={tradingTools} />
-        <SidebarSection title="Analysis & Learning" items={analysisTools} />
-        <SidebarSection title="Account" items={accountTools} />
+        <SidebarSection title={t("nav.tradingTools")} items={getTradingTools(t)} />
+        <SidebarSection title={t("nav.analysisLearning")} items={getAnalysisTools(t)} />
+        <SidebarSection title={t("nav.account")} items={getAccountTools(t)} />
       </nav>
       
       <div className="mt-8 pt-6 border-t border-gray-700">
@@ -99,7 +101,7 @@ export function Sidebar() {
           data-testid="button-logout"
         >
           <LogOut className="w-4 h-4 mr-3" />
-          Logout
+          {t("nav.logout")}
         </button>
       </div>
     </div>

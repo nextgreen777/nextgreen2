@@ -45,33 +45,33 @@ export default function Landing() {
   const features = [
     {
       icon: Zap,
-      title: "AI Trade Analysis",
-      description: "Advanced pattern recognition and market structure analysis"
+      title: t("features.aiAnalysis"),
+      description: t("features.aiAnalysisDesc")
     },
     {
       icon: TrendingUp,
-      title: "Swing Trading",
-      description: "Multi-day to multi-week trading opportunities analysis"
+      title: t("features.swingTrading"),
+      description: t("features.swingTradingDesc")
     },
     {
       icon: Activity,
-      title: "Scalp Trading",
-      description: "Ultra-short term trading opportunities for quick profits"
+      title: t("features.scalpTrading"),
+      description: t("features.scalpTradingDesc")
     },
     {
       icon: BarChart3,
-      title: "Price Action Analysis",
-      description: "Deep analysis of price movements and market psychology"
+      title: t("features.priceAction"),
+      description: t("features.priceActionDesc")
     },
     {
       icon: Shield,
-      title: "Risk Management",
-      description: "Advanced position sizing and risk calculation tools"
+      title: t("features.riskManagement"),
+      description: t("features.riskManagementDesc")
     },
     {
       icon: BookOpen,
-      title: "Trade Journaling",
-      description: "Track and analyze your trading performance over time"
+      title: t("features.journaling"),
+      description: t("features.journalingDesc")
     }
   ];
 
@@ -191,7 +191,7 @@ export default function Landing() {
       {/* Trusted by Section */}
       <section className="px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-800">
         <div className="max-w-7xl mx-auto text-center">
-          <p className="text-gray-400 mb-8">Trusted by traders from</p>
+          <p className="text-gray-400 mb-8">{t("landing.trustedBy")}</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8 items-center opacity-60">
             <div className="text-center">
               <div className="text-2xl font-bold">USA</div>
@@ -220,14 +220,14 @@ export default function Landing() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.howItWorks")}</h2>
-            <p className="text-xl text-gray-300">Simple, fast, and powerful chart analysis in three steps</p>
+            <p className="text-xl text-gray-300">{t("landing.stepsSubtitle")}</p>
           </motion.div>
           
           <div className="grid md:grid-cols-3 gap-8">
             {[
-              { icon: Upload, title: "1. Upload Chart", description: "Upload your trading chart screenshot or image from any platform" },
-              { icon: Brain, title: "2. AI Analysis", description: "Our AI analyzes patterns, levels, and market structure instantly" },
-              { icon: Target, title: "3. Trade Plan", description: "Get actionable insights with entry, stop loss, and take profit levels" }
+              { icon: Upload, title: t("landing.uploadStep"), description: t("landing.uploadDesc") },
+              { icon: Brain, title: t("landing.analysisStep"), description: t("landing.analysisDesc") },
+              { icon: Target, title: t("landing.tradePlanStep"), description: t("landing.tradePlanDesc") }
             ].map((step, index) => (
               <motion.div
                 key={step.title}
@@ -259,7 +259,7 @@ export default function Landing() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.powerfulFeatures")}</h2>
-            <p className="text-xl text-gray-300">Everything you need for successful trading analysis</p>
+            <p className="text-xl text-gray-300">{t("landing.featuresSubtitle")}</p>
           </motion.div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">

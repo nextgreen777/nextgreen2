@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { LanguageSwitcher } from "./language-switcher";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 
 interface NavbarProps {
@@ -11,6 +12,7 @@ interface NavbarProps {
 export function Navbar({ onLogin, onSignup }: NavbarProps) {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   const handleDashboard = () => {
     if (user) {
@@ -32,10 +34,10 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
         
         <div className="hidden md:flex items-center space-x-8">
           <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">
-            Pricing
+            {t("nav.pricing")}
           </a>
           <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
-            FAQ
+            {t("nav.faq")}
           </a>
           {user ? (
             <Button 
@@ -43,7 +45,7 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
               variant="outline"
               data-testid="button-dashboard"
             >
-              Dashboard
+              {t("nav.dashboard")}
             </Button>
           ) : (
             <>
@@ -52,13 +54,13 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
                 className="text-gray-300 hover:text-white transition-colors"
                 data-testid="button-login"
               >
-                Login
+                {t("auth.login")}
               </button>
               <Button 
                 onClick={onSignup}
                 data-testid="button-signup"
               >
-                Sign Up
+                {t("auth.signup")}
               </Button>
             </>
           )}

@@ -77,13 +77,13 @@ export default function Dashboard() {
       onClick: () => setLocation("/scalp-trading")
     },
     {
-      title: "Review Trades",
+      title: t("dashboard.reviewTrades"),
       subtitle: "Technical",
       icon: Search,
       onClick: () => setLocation("/trade-reviews")
     },
     {
-      title: "Learning Center",
+      title: t("dashboard.learningCenter"),
       subtitle: "Fundamentals",
       icon: GraduationCap,
       onClick: () => setLocation("/learning")
@@ -98,7 +98,7 @@ export default function Dashboard() {
         {/* Topbar */}
         <div className="surface-1 px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Dashboard</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.dashboard")}</h1>
             <div className="flex items-center space-x-4">
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
@@ -114,9 +114,9 @@ export default function Dashboard() {
           >
             <div className="mb-8">
               <h2 className="text-3xl font-bold mb-2" data-testid="text-welcome">
-                Good afternoon, {user.name}!
+                {t("dashboard.goodAfternoon")}, {user.name}!
               </h2>
-              <p className="text-gray-400">Thursday, September 4 • Your trading command center</p>
+              <p className="text-gray-400">Thursday, September 4 • {t("dashboard.tradingCommandCenter")}</p>
             </div>
             
             {/* KPI Cards */}
