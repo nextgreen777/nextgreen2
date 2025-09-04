@@ -70,29 +70,35 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
       return;
     }
 
-    let totalTimeElapsed = 0;
-    let phaseTimeElapsed = 0;
+    // Initialize first phase immediately
+    setCurrentPhase(0);
+    setProcessingData(analysisPhases[0].dataPoints[0]);
+    setPhaseProgress(0);
+
     const startTime = Date.now();
 
     const interval = setInterval(() => {
       const elapsed = (Date.now() - startTime) / 1000;
-      totalTimeElapsed = elapsed;
       
       // Update overall time remaining
-      const remaining = Math.max(0, 30 - elapsed);
+      const totalDuration = analysisPhases.reduce((sum, phase) => sum + phase.duration, 0);
+      const remaining = Math.max(0, totalDuration - elapsed);
       setTimeRemaining(Math.ceil(remaining));
 
       // Find current phase based on elapsed time
       let accumulatedTime = 0;
       let newPhase = 0;
+      let phaseTimeElapsed = 0;
       
       for (let i = 0; i < analysisPhases.length; i++) {
-        if (elapsed >= accumulatedTime && elapsed < accumulatedTime + analysisPhases[i].duration) {
+        const nextAccumulatedTime = accumulatedTime + analysisPhases[i].duration;
+        
+        if (elapsed >= accumulatedTime && elapsed < nextAccumulatedTime) {
           newPhase = i;
           phaseTimeElapsed = elapsed - accumulatedTime;
           break;
         }
-        accumulatedTime += analysisPhases[i].duration;
+        accumulatedTime = nextAccumulatedTime;
       }
 
       // If we've gone past all phases, stay on the last one
@@ -110,18 +116,21 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
 
       // Update data points within current phase
       const currentPhaseData = analysisPhases[newPhase];
-      const dataPointIndex = Math.floor((phaseTimeElapsed / currentPhaseDuration) * currentPhaseData.dataPoints.length);
-      if (dataPointIndex < currentPhaseData.dataPoints.length) {
-        setCurrentDataPoint(dataPointIndex);
-        setProcessingData(currentPhaseData.dataPoints[dataPointIndex]);
+      const dataPointProgress = phaseTimeElapsed / currentPhaseDuration;
+      const dataPointIndex = Math.floor(dataPointProgress * currentPhaseData.dataPoints.length);
+      const validIndex = Math.min(Math.max(0, dataPointIndex), currentPhaseData.dataPoints.length - 1);
+      
+      if (currentPhaseData.dataPoints[validIndex]) {
+        setCurrentDataPoint(validIndex);
+        setProcessingData(currentPhaseData.dataPoints[validIndex]);
       }
 
       // Complete after all phases
-      if (elapsed >= 30) {
+      if (elapsed >= totalDuration) {
         clearInterval(interval);
         onComplete?.();
       }
-    }, 100);
+    }, 200); // Reduced frequency for smoother updates
 
     return () => clearInterval(interval);
   }, [isVisible, onComplete]);
@@ -194,9 +203,10 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
             </div>
           </div>
           <motion.p
-            key={processingData}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
+            key={`${currentPhase}-${processingData}`}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
             className="text-green-400 text-xs font-mono"
           >
             {processingData || "Iniciando análise..."}
