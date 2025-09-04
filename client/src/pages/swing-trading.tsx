@@ -58,7 +58,8 @@ export default function SwingTrading() {
       return response.json();
     },
     onSuccess: (data) => {
-      setAnalysisResult(data.analysis);
+      setAnalysisResult(data.analysis || data.analysisDetails);
+      setChartPreview(data.processedImage || chartPreview); // Use processed image if available
       setShowAnalysisModal(true);
       toast({
         title: "Análise Concluída",

@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth";
 import { adminRouter } from "./routes/admin";
 import { requireAuth, requireUserOwnership } from "./middleware";
 import { openaiService } from "./services/openai";
+import { imageProcessor } from "./services/imageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
 
 // Helper function to calculate risk/reward ratio
@@ -111,10 +112,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Analyze chart with OpenAI
       const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);
       
+      // Process image to add entry line
+      const processedImage = await imageProcessor.drawEntryLine(req.imageBase64, {
+        signal: aiAnalysis.signal,
+        entryZone: aiAnalysis.entryZone,
+        currentPrice: aiAnalysis.currentPrice,
+        confidence: aiAnalysis.signalConfidence
+      });
+      
       const analysisData = {
         userId: user.id, // Use authenticated user ID
         type: req.body.type || "swing",
-        chartUrl: `data:image/jpeg;base64,${req.imageBase64}`, // Store the base64 data
+        chartUrl: `data:image/png;base64,${processedImage}`, // Store processed image
         analysis: aiAnalysis,
         confidence: aiAnalysis.signalConfidence,
         pattern: aiAnalysis.pattern,
@@ -131,7 +140,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.status(201).json({
         ...analysis,
-        analysisDetails: aiAnalysis
+        analysisDetails: aiAnalysis,
+        processedImage: `data:image/png;base64,${processedImage}`
       });
     } catch (error: any) {
       console.error("Analysis error:", error);
