@@ -3,6 +3,7 @@ import { LayoutDashboard, TrendingUp, Activity, Search, GraduationCap, BookOpen 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -100,6 +101,7 @@ export default function Dashboard() {
           <div className="flex items-center justify-between">
             <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.dashboard")}</h1>
             <div className="flex items-center space-x-4">
+              <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>

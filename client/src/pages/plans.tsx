@@ -3,12 +3,15 @@ import { Check, BarChart3, GraduationCap, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 
 export default function Plans() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   if (!user) {
     setLocation("/");
@@ -47,8 +50,9 @@ export default function Plans() {
         {/* Topbar */}
         <div className="surface-1 px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Subscription Plans</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.plans")}</h1>
             <div className="flex items-center space-x-4">
+              <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>

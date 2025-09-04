@@ -268,6 +268,13 @@ export const translations: Translations = {
     es: "Lecciones Completadas"
   },
 
+  // Journal
+  "journal.addTrade": {
+    en: "Add Trade",
+    pt: "Adicionar Trade",
+    es: "Agregar Trade"
+  },
+
   // Features
   "features.aiAnalysis": {
     en: "AI Trade Analysis",

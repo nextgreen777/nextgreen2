@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "@/components/sidebar";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChartUpload } from "@/components/chart-upload";
 import { RiskCalculator } from "@/components/risk-calculator";
 import { FinancialDisclaimer } from "@/components/financial-disclaimer";
@@ -9,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Info, Zap } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -18,6 +20,7 @@ export default function ScalpTrading() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState("setup");
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -87,8 +90,9 @@ export default function ScalpTrading() {
         {/* Topbar */}
         <div className="surface-1 px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Scalp Trading</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.scalpTrading")}</h1>
             <div className="flex items-center space-x-4">
+              <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>
