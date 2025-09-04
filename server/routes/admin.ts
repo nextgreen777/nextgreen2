@@ -102,12 +102,13 @@ adminRouter.patch("/users/:userId/plan", async (req, res) => {
 adminRouter.patch("/users/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
-    const { name, email, phone } = req.body;
+    const { name, email, phone, planId } = req.body;
 
     const updateData: any = {};
     if (name !== undefined) updateData.name = name;
     if (email !== undefined) updateData.email = email;
     if (phone !== undefined) updateData.phone = phone;
+    if (planId !== undefined) updateData.planId = planId;
 
     const [updatedUser] = await db
       .update(users)

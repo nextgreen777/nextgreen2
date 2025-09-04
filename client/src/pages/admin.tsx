@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
@@ -29,13 +30,20 @@ interface AdminStats {
   adminUsers: number;
 }
 
+interface Plan {
+  id: string;
+  name: string;
+  price: string;
+}
+
 export default function AdminPanel() {
   const [users, setUsers] = useState<User[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
+  const [plans, setPlans] = useState<Plan[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "" });
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", planId: "" });
   const { toast } = useToast();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
@@ -92,13 +100,15 @@ export default function AdminPanel() {
     
     try {
       setLoading(true);
-      const [usersData, statsData] = await Promise.all([
+      const [usersData, statsData, plansData] = await Promise.all([
         apiRequest("/api/admin/users"),
         apiRequest("/api/admin/stats"),
+        apiRequest("/api/admin/plans"),
       ]);
 
       setUsers(usersData.users || []);
       setStats(statsData.stats || null);
+      setPlans(plansData.plans || []);
     } catch (error: any) {
       toast({
         title: "Erro",
@@ -110,7 +120,7 @@ export default function AdminPanel() {
     }
   };
 
-  const updateUser = async (userId: string, updateData: { name?: string; email?: string; phone?: string }) => {
+  const updateUser = async (userId: string, updateData: { name?: string; email?: string; phone?: string; planId?: string }) => {
     try {
       await apiRequest(`/api/admin/users/${userId}`, {
         method: "PATCH",
@@ -161,6 +171,7 @@ export default function AdminPanel() {
       name: user.name,
       email: user.email,
       phone: user.phone || "",
+      planId: user.planId || "",
     });
     setIsUserDialogOpen(true);
   };
@@ -311,46 +322,72 @@ export default function AdminPanel() {
 
         {/* Edit User Dialog */}
         <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-          <DialogContent className="bg-card border-border text-white">
+          <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-md">
             <DialogHeader>
-              <DialogTitle>Editar Usuário</DialogTitle>
+              <DialogTitle className="text-xl font-semibold text-white">Editar Usuário</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4">
+            <div className="space-y-4 mt-4">
               <div>
-                <Label htmlFor="name">Nome</Label>
+                <Label htmlFor="name" className="text-gray-200">Nome</Label>
                 <Input
                   id="name"
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="bg-surface-1 border-border text-white"
+                  className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
                 />
               </div>
               <div>
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-gray-200">Email</Label>
                 <Input
                   id="email"
                   type="email"
                   value={editForm.email}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="bg-surface-1 border-border text-white"
+                  className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
                 />
               </div>
               <div>
-                <Label htmlFor="phone">Telefone</Label>
+                <Label htmlFor="phone" className="text-gray-200">Telefone</Label>
                 <Input
                   id="phone"
                   type="tel"
                   value={editForm.phone}
                   onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                   placeholder="(xx) xxxxx-xxxx"
-                  className="bg-surface-1 border-border text-white"
+                  className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
                 />
               </div>
-              <div className="flex justify-end space-x-2">
-                <Button variant="outline" onClick={() => setIsUserDialogOpen(false)}>
+              <div>
+                <Label htmlFor="plan" className="text-gray-200">Plano</Label>
+                <Select value={editForm.planId} onValueChange={(value) => setEditForm({ ...editForm, planId: value })}>
+                  <SelectTrigger className="bg-gray-800 border-gray-600 text-white mt-1">
+                    <SelectValue placeholder="Selecione um plano" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-gray-800 border-gray-600">
+                    {plans.map((plan) => (
+                      <SelectItem 
+                        key={plan.id} 
+                        value={plan.id}
+                        className="text-white hover:bg-gray-700 focus:bg-gray-700"
+                      >
+                        {plan.name} - ${plan.price}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsUserDialogOpen(false)}
+                  className="border-gray-600 text-gray-300 hover:bg-gray-800"
+                >
                   Cancelar
                 </Button>
-                <Button onClick={handleUpdateUser}>
+                <Button 
+                  onClick={handleUpdateUser}
+                  className="bg-primary hover:bg-primary/90 text-white"
+                >
                   Salvar Alterações
                 </Button>
               </div>
