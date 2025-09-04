@@ -75,7 +75,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+        <div className="space-y-8">
           {/* Chart Preview */}
           {chartImage && (
             <div className="space-y-4">
