@@ -118,10 +118,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence: aiAnalysis.signalConfidence,
         pattern: aiAnalysis.pattern,
         recommendation: aiAnalysis.signal,
-        entryPrice: aiAnalysis.entryPrice || "",
-        stopLoss: aiAnalysis.stopLoss || "",
-        takeProfit: aiAnalysis.takeProfit || "",
-        riskReward: calculateRiskReward(aiAnalysis.entryPrice, aiAnalysis.stopLoss, aiAnalysis.takeProfit),
+        entryPrice: aiAnalysis.entryZone || "",
+        stopLoss: "",
+        takeProfit: "",
+        riskReward: "N/A",
         timeframe: aiAnalysis.timeframe
       };
 

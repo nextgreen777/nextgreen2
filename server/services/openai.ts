@@ -6,62 +6,53 @@ const openai = new OpenAI({
 });
 
 export interface ChartAnalysisResult {
-  pattern: string;
-  patternConfidence: number;
   signal: 'BUY' | 'SELL' | 'HOLD';
   signalConfidence: number;
-  entryPrice?: string;
-  stopLoss?: string;
-  takeProfit?: string;
+  entryZone: string;
+  currentPrice: string;
   timeframe: string;
-  riskLevel: 'LOW' | 'MEDIUM' | 'HIGH';
+  pattern: string;
   reasoning: string;
-  technicalIndicators: {
-    support?: string;
-    resistance?: string;
-    trend: 'BULLISH' | 'BEARISH' | 'SIDEWAYS';
-    volume?: string;
+  entryDetails: string;
+  marketTrend: 'BULLISH' | 'BEARISH' | 'SIDEWAYS';
+  keyLevels: {
+    support: string;
+    resistance: string;
   };
-  marketConditions: string;
-  recommendations: string[];
 }
 
 export class OpenAIAnalysisService {
   private tradingPrompt = `
-Você é um analista técnico experiente especializado em swing trading e scalp trading. 
-Analise esta imagem de gráfico financeiro e forneça uma análise técnica completa.
+Você é um analista técnico experiente em trading. Analise este gráfico e forneça APENAS informações sobre o PONTO DE ENTRADA.
 
-INSTRUÇÕES:
-1. Identifique padrões gráficos (triângulos, bandeiras, suporte/resistência, etc.)
-2. Determine o sinal de trading (BUY/SELL/HOLD)
-3. Sugira pontos de entrada, stop loss e take profit
-4. Avalie o nível de risco
-5. Identifique tendência e condições de mercado
-6. Forneça recomendações específicas
+FOQUE APENAS EM:
+1. Sinal de entrada (BUY/SELL/HOLD)
+2. Zona de entrada específica
+3. Padrão identificado
+4. Razão da entrada
+5. Timeframe
+6. Níveis de suporte e resistência
 
-RESPONDA EM FORMATO JSON com esta estrutura exata:
+NÃO inclua stop loss, take profit ou gestão de risco.
+
+RESPONDA EM FORMATO JSON:
 {
-  "pattern": "Nome do padrão identificado",
-  "patternConfidence": 85,
   "signal": "BUY|SELL|HOLD",
-  "signalConfidence": 80,
-  "entryPrice": "Preço de entrada sugerido",
-  "stopLoss": "Preço de stop loss",
-  "takeProfit": "Preço de take profit",
-  "timeframe": "Timeframe identificado",
-  "riskLevel": "LOW|MEDIUM|HIGH",
-  "reasoning": "Explicação detalhada da análise",
-  "technicalIndicators": {
-    "support": "Nível de suporte",
-    "resistance": "Nível de resistência", 
-    "trend": "BULLISH|BEARISH|SIDEWAYS",
-    "volume": "Análise de volume"
-  },
-  "marketConditions": "Condições atuais do mercado",
-  "recommendations": ["Recomendação 1", "Recomendação 2", "Recomendação 3"]
+  "signalConfidence": 85,
+  "entryZone": "Faixa de preço para entrada (ex: 1.3320-1.3340)",
+  "currentPrice": "Preço atual identificado",
+  "timeframe": "Timeframe do gráfico",
+  "pattern": "Padrão identificado",
+  "reasoning": "Por que entrar neste ponto específico",
+  "entryDetails": "Detalhes específicos da entrada - quando e como executar",
+  "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
+  "keyLevels": {
+    "support": "Nível de suporte próximo",
+    "resistance": "Nível de resistência próximo"
+  }
 }
 
-Seja preciso, específico e baseie-se apenas no que consegue ver no gráfico.
+Seja específico sobre o PONTO EXATO de entrada baseado no que vê no gráfico.
 `;
 
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing'): Promise<ChartAnalysisResult> {
@@ -117,18 +108,19 @@ Seja preciso, específico e baseie-se apenas no que consegue ver no gráfico.
       
       // Return fallback analysis if API fails
       return {
-        pattern: "Erro na análise",
-        patternConfidence: 0,
         signal: 'HOLD',
         signalConfidence: 0,
+        entryZone: "Análise indisponível",
+        currentPrice: "N/A",
         timeframe: "Desconhecido",
-        riskLevel: 'HIGH',
+        pattern: "Erro na análise",
         reasoning: "Não foi possível analisar o gráfico no momento. Tente novamente.",
-        technicalIndicators: {
-          trend: 'SIDEWAYS'
-        },
-        marketConditions: "Análise indisponível",
-        recommendations: ["Tente enviar o gráfico novamente", "Verifique se a imagem está clara"]
+        entryDetails: "Tente enviar o gráfico novamente com melhor qualidade.",
+        marketTrend: 'SIDEWAYS',
+        keyLevels: {
+          support: "N/A",
+          resistance: "N/A"
+        }
       };
     }
   }

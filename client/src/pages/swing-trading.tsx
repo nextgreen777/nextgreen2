@@ -6,6 +6,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChartUpload } from "@/components/chart-upload";
 import { RiskCalculator } from "@/components/risk-calculator";
 import { FinancialDisclaimer } from "@/components/financial-disclaimer";
+import { AnalysisModal } from "@/components/analysis-modal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Info, Map } from "lucide-react";
@@ -19,6 +20,9 @@ export default function SwingTrading() {
   const [, setLocation] = useLocation();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [activeTab, setActiveTab] = useState("setup");
+  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+  const [chartPreview, setChartPreview] = useState<string | null>(null);
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
@@ -33,29 +37,36 @@ export default function SwingTrading() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append("image", file);
+      formData.append("userId", user.id);
+      formData.append("type", "swing");
       
-      // In a real app, you'd upload the file and get a URL
-      const mockImageUrl = URL.createObjectURL(file);
-      
-      const response = await apiRequest("POST", "/api/analyses", {
-        userId: user.id,
-        type: "swing",
-        imageUrl: mockImageUrl,
+      const response = await fetch("/api/analyses", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+        },
+        body: formData,
       });
+      
+      if (!response.ok) {
+        throw new Error("Failed to analyze chart");
+      }
       
       return response.json();
     },
     onSuccess: (data) => {
+      setAnalysisResult(data.analysis);
+      setShowAnalysisModal(true);
       toast({
-        title: t("trading.analysisComplete"),
-        description: t("trading.analysisResult"),
+        title: "Análise Concluída",
+        description: "Sua análise de gráfico está pronta!",
       });
       queryClient.invalidateQueries({ queryKey: ["/api/analyses", user.id] });
     },
-    onError: () => {
+    onError: (error: any) => {
       toast({
-        title: t("trading.analysisFailed"),
-        description: t("trading.analysisError"),
+        title: "Erro na Análise",
+        description: error.message || "Erro ao analisar o gráfico. Tente novamente.",
         variant: "destructive",
       });
     },
@@ -65,6 +76,16 @@ export default function SwingTrading() {
     if (selectedFile) {
       analysisMutation.mutate(selectedFile);
     }
+  };
+
+  const handleFileSelect = (file: File) => {
+    setSelectedFile(file);
+    // Create preview for the modal
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setChartPreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const swingTips = [
@@ -150,7 +171,7 @@ export default function SwingTrading() {
                     {/* Chart Upload */}
                     {activeTab === "setup" && (
                       <ChartUpload
-                        onFileSelect={setSelectedFile}
+                        onFileSelect={handleFileSelect}
                         onAnalyze={handleAnalyze}
                         isAnalyzing={analysisMutation.isPending}
                       />
@@ -198,6 +219,16 @@ export default function SwingTrading() {
           </motion.div>
         </div>
       </div>
+
+      {/* Analysis Modal */}
+      {analysisResult && (
+        <AnalysisModal
+          isOpen={showAnalysisModal}
+          onClose={() => setShowAnalysisModal(false)}
+          analysis={analysisResult}
+          chartImage={chartPreview || undefined}
+        />
+      )}
     </div>
   );
 }
