@@ -55,6 +55,44 @@ RESPONDA EM FORMATO JSON:
 Seja específico sobre o PONTO EXATO de entrada baseado no que vê no gráfico.
 `;
 
+  private tradeReviewPrompt = `
+Você é um mentor de trading experiente analisando o trade de um aluno. Analise este gráfico junto com a descrição do trade para dar feedback educativo detalhado.
+
+FOQUE EM ANÁLISE EDUCATIVA:
+1. O que o trader fez CERTO (pontos positivos)
+2. O que o trader fez ERRADO (áreas de melhoria)  
+3. Sugestões específicas para melhorar
+4. Análise do timing e execução
+5. Gestão de risco aplicada
+6. Padrões identificados corretamente/incorretamente
+
+RESPONDA EM FORMATO JSON:
+{
+  "signal": "BUY|SELL|HOLD",
+  "signalConfidence": 85,
+  "entryZone": "Zona de entrada analisada",
+  "currentPrice": "Preço identificado",
+  "timeframe": "Timeframe do gráfico",
+  "pattern": "Padrão identificado",
+  "reasoning": "Análise detalhada do que foi feito certo e errado no trade",
+  "entryDetails": "Feedback específico sobre a execução da entrada",
+  "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
+  "keyLevels": {
+    "support": "Nível de suporte",
+    "resistance": "Nível de resistência"
+  },
+  "educationalFeedback": {
+    "positivePoints": ["Ponto 1 que fez certo", "Ponto 2 que fez certo"],
+    "improvementAreas": ["Área 1 para melhorar", "Área 2 para melhorar"],
+    "suggestions": ["Sugestão 1", "Sugestão 2"],
+    "overallGrade": "A|B|C|D|F",
+    "nextSteps": "Próximos passos para melhorar como trader"
+  }
+}
+
+Seja honesto, construtivo e educativo. Ajude o trader a crescer!
+`;
+
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing'): Promise<ChartAnalysisResult> {
     try {
       const timeframePrompt = tradingType === 'scalp' 
@@ -132,6 +170,68 @@ Seja específico sobre o PONTO EXATO de entrada baseado no que vê no gráfico.
     } catch (error) {
       console.error("Chave OpenAI inválida:", error);
       return false;
+    }
+  }
+
+  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeType: string, outcome: string): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
+    try {
+      const contextPrompt = `
+CONTEXTO DO TRADE:
+- Descrição: ${tradeDescription}
+- Tipo: ${tradeType}
+- Resultado: ${outcome}
+
+Use essas informações para dar feedback educativo específico sobre este trade.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // Using GPT-4 Vision for image analysis
+        messages: [
+          {
+            role: "system",
+            content: this.tradeReviewPrompt + "\n\n" + contextPrompt
+          },
+          {
+            role: "user",
+            content: [
+              {
+                type: "text",
+                text: "Analise este gráfico e o trade descrito, dando feedback educativo detalhado:"
+              },
+              {
+                type: "image_url",
+                image_url: {
+                  url: `data:image/jpeg;base64,${imageBase64}`
+                }
+              }
+            ]
+          }
+        ],
+        max_tokens: 2000,
+        temperature: 0.7
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) {
+        throw new Error("No analysis content received from OpenAI");
+      }
+
+      // Extract JSON from the response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error("No valid JSON found in OpenAI response");
+      }
+
+      const analysis = JSON.parse(jsonMatch[0]);
+      
+      // Validate required fields
+      if (!analysis.signal || !analysis.reasoning) {
+        throw new Error("Invalid analysis structure received");
+      }
+
+      return analysis;
+    } catch (error) {
+      console.error("OpenAI trade review analysis error:", error);
+      throw new Error(`Failed to analyze trade: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
 }

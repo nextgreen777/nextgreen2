@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Search, UserCheck, TrendingUp, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { FinancialDisclaimer } from "@/components/financial-disclaimer";
 import { ChartUpload } from "@/components/chart-upload";
+import { AnalysisModal } from "@/components/analysis-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -26,11 +28,61 @@ export default function TradeReviews() {
   const [tradeType, setTradeType] = useState("swing");
   const [outcome, setOutcome] = useState("win");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+  const [chartPreview, setChartPreview] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   if (!user) {
     setLocation("/");
     return null;
   }
+
+  const analysisMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append("chart", file);
+      formData.append("type", "trade-review");
+      formData.append("tradeDescription", tradeDescription);
+      formData.append("tradeType", tradeType);
+      formData.append("outcome", outcome);
+      
+      // Get auth token from localStorage
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      const token = savedAuth ? JSON.parse(savedAuth).token : null;
+      
+      const response = await fetch("/api/trade-review", {
+        method: "POST",
+        headers: {
+          ...(token && { "Authorization": `Bearer ${token}` }),
+        },
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        throw new Error("Failed to analyze trade");
+      }
+      
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setAnalysisResult(data.analysis || data.analysisDetails);
+      setChartPreview(data.processedImage || chartPreview);
+      setShowAnalysisModal(true);
+      toast({
+        title: "Análise de Trade Concluída",
+        description: "Sua análise educativa está pronta!",
+      });
+      queryClient.invalidateQueries({ queryKey: ["/api/trade-reviews", user?.id] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Erro na Análise",
+        description: error.message || "Erro ao analisar o trade. Tente novamente.",
+        variant: "destructive",
+      });
+    },
+  });
 
   const handleAnalyzeTrade = async () => {
     if (!selectedFile || !tradeDescription) {
@@ -42,16 +94,17 @@ export default function TradeReviews() {
       return;
     }
 
-    setIsAnalyzing(true);
-    
-    // Simulate analysis delay
-    setTimeout(() => {
-      setIsAnalyzing(false);
-      toast({
-        title: t("tradeReview.analysisComplete"),
-        description: t("tradeReview.analysisCompletedDesc"),
-      });
-    }, 3000);
+    analysisMutation.mutate(selectedFile);
+  };
+
+  const handleFileSelect = (file: File) => {
+    setSelectedFile(file);
+    // Create preview for the modal
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setChartPreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const analysisFeatures = [
@@ -118,7 +171,7 @@ export default function TradeReviews() {
                 <div className="grid lg:grid-cols-2 gap-6">
                   <div>
                     <h4 className="font-medium mb-4">{t("tradeReview.uploadImage")}</h4>
-                    <ChartUpload onFileSelect={setSelectedFile} />
+                    <ChartUpload onFileSelect={handleFileSelect} />
                   </div>
                   
                   <div>
@@ -166,10 +219,10 @@ export default function TradeReviews() {
                 <div className="flex justify-end mt-6">
                   <Button
                     onClick={handleAnalyzeTrade}
-                    disabled={isAnalyzing || !selectedFile || !tradeDescription}
+                    disabled={analysisMutation.isPending || !selectedFile || !tradeDescription}
                     data-testid="button-analyze-trade"
                   >
-                    {isAnalyzing ? t("tradeReview.analyzing") : t("tradeReview.analyzeMyTrade")}
+                    {analysisMutation.isPending ? t("tradeReview.analyzing") : t("tradeReview.analyzeMyTrade")}
                   </Button>
                 </div>
               </CardContent>
@@ -203,6 +256,16 @@ export default function TradeReviews() {
           </motion.div>
         </div>
       </div>
+
+      {/* Analysis Modal */}
+      {analysisResult && (
+        <AnalysisModal
+          isOpen={showAnalysisModal}
+          onClose={() => setShowAnalysisModal(false)}
+          analysis={analysisResult}
+          chartImage={chartPreview}
+        />
+      )}
     </div>
   );
 }

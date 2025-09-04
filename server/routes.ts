@@ -75,6 +75,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Trade Review Analysis endpoint - educative feedback for completed trades
+  app.post("/api/trade-review", requireAuth, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
+    try {
+      if (!req.imageBase64) {
+        return res.status(400).json({ message: "Chart image is required" });
+      }
+
+      const user = req.user;
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const { tradeDescription, tradeType, outcome } = req.body;
+      if (!tradeDescription) {
+        return res.status(400).json({ message: "Trade description is required" });
+      }
+      
+      // Analyze trade with educational feedback
+      const analysisDetails = await openaiService.analyzeTradeReview(
+        req.imageBase64, 
+        tradeDescription, 
+        tradeType || "swing", 
+        outcome || "win"
+      );
+      
+      res.json({
+        success: true,
+        analysis: analysisDetails,
+        analysisDetails,
+        processedImage: `data:image/png;base64,${req.imageBase64}` // Return original for now
+      });
+      
+    } catch (error) {
+      console.error("Trade review analysis error:", error);
+      res.status(500).json({ 
+        message: "Failed to analyze trade", 
+        error: error instanceof Error ? error.message : "Unknown error" 
+      });
+    }
+  });
+
   app.post("/api/analyses", requireAuth, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
@@ -126,7 +167,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence: aiAnalysis.signalConfidence,
         pattern: aiAnalysis.pattern,
         entryDetails: aiAnalysis.entryDetails,
-        trend: aiAnalysis.trend
+        trend: aiAnalysis.marketTrend
       });
       
       console.log("Image processed successfully, length:", processedImage.length);
