@@ -37,20 +37,22 @@ NÃO inclua stop loss, take profit ou gestão de risco.
 
 RESPONDA EM FORMATO JSON:
 {
-  "signal": "BUY|SELL|HOLD",
+  "signal": "BUY|SELL",
   "signalConfidence": 85,
   "entryZone": "Faixa de preço para entrada (ex: 1.3320-1.3340)",
   "currentPrice": "Preço atual identificado",
   "timeframe": "Timeframe do gráfico",
   "pattern": "Padrão identificado",
-  "reasoning": "Por que entrar neste ponto específico",
-  "entryDetails": "Detalhes específicos da entrada - quando e como executar",
+  "reasoning": "Por que entrar neste ponto específico - COMPRA ou VENDA",
+  "entryDetails": "Detalhes específicos da entrada - quando e como executar a COMPRA ou VENDA",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
     "support": "Nível de suporte próximo",
     "resistance": "Nível de resistência próximo"
   }
 }
+
+IMPORTANTE: SEMPRE especifique BUY (compra) ou SELL (venda). Nunca retorne HOLD.
 
 Seja específico sobre o PONTO EXATO de entrada baseado no que vê no gráfico.
 `;
@@ -68,14 +70,14 @@ FOQUE EM ANÁLISE EDUCATIVA:
 
 RESPONDA EM FORMATO JSON:
 {
-  "signal": "BUY|SELL|HOLD",
+  "signal": "BUY|SELL",
   "signalConfidence": 85,
   "entryZone": "Zona de entrada analisada",
   "currentPrice": "Preço identificado",
   "timeframe": "Timeframe do gráfico",
   "pattern": "Padrão identificado",
-  "reasoning": "Análise detalhada do que foi feito certo e errado no trade",
-  "entryDetails": "Feedback específico sobre a execução da entrada",
+  "reasoning": "Análise detalhada do que foi feito certo e errado no trade - especifique se foi COMPRA ou VENDA",
+  "entryDetails": "Feedback específico sobre a execução da entrada - COMPRA ou VENDA",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
     "support": "Nível de suporte",
@@ -89,6 +91,8 @@ RESPONDA EM FORMATO JSON:
     "nextSteps": "Próximos passos para melhorar como trader"
   }
 }
+
+IMPORTANTE: SEMPRE especifique BUY (compra) ou SELL (venda). Analise o gráfico e determine a melhor direção de entrada.
 
 Seja honesto, construtivo e educativo. Ajude o trader a crescer!
 `;
@@ -224,7 +228,7 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
       
       // Return fallback analysis if API fails
       return {
-        signal: 'HOLD',
+        signal: 'BUY',
         signalConfidence: 0,
         entryZone: "Análise indisponível",
         currentPrice: "N/A",
