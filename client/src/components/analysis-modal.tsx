@@ -136,6 +136,10 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                   <span className="text-gray-400">Preço Atual:</span>
                   <div className="font-mono text-white font-bold">{analysis.currentPrice}</div>
                 </div>
+                <div>
+                  <span className="text-gray-400">Timeframe:</span>
+                  <div className="font-mono text-blue-400 font-bold">{analysis.timeframe}</div>
+                </div>
               </div>
 
               <div className="pt-2 border-t border-gray-700">
