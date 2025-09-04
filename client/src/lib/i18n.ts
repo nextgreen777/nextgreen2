@@ -943,6 +943,11 @@ export const translations: Translations = {
     pt: "Quinta-feira, 4 de Setembro", 
     es: "Jueves, 4 de Septiembre"
   },
+  "dashboard.tradersOnline": {
+    en: "Traders Online",
+    pt: "Traders Online",
+    es: "Traders En Línea"
+  },
 
   // Settings additional translations  
   "settings.accountCreatedDate": {
