@@ -2,15 +2,17 @@ import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/hooks/use-language";
 import { LEARNING_TOPICS } from "@/lib/constants";
 
 export function LearningTopics() {
   const { toast } = useToast();
+  const { t } = useLanguage();
 
-  const handleLearnTopic = (topicTitle: string) => {
+  const handleLearnTopic = (titleKey: string) => {
     toast({
-      title: "Starting Lesson",
-      description: `Opening lesson: ${topicTitle}`,
+      title: t("learning.startingLesson"),
+      description: `${t("learning.openingLesson")}: ${t(titleKey)}`,
     });
   };
 
@@ -27,28 +29,28 @@ export function LearningTopics() {
             <CardContent className="p-0">
               <div className="flex items-center justify-between mb-4">
                 <h4 className="font-semibold" data-testid={`text-topic-title-${index}`}>
-                  {topic.title}
+                  {t(topic.titleKey)}
                 </h4>
                 <div className="flex items-center space-x-2">
-                  {topic.difficulty && (
+                  {topic.difficultyKey && (
                     <span className={`px-2 py-1 rounded-md text-sm ${topic.color}`}>
-                      {topic.difficulty}
+                      {t(topic.difficultyKey)}
                     </span>
                   )}
                   <span className="bg-secondary text-gray-300 px-2 py-1 rounded-md text-sm">
-                    {topic.category}
+                    {t(topic.categoryKey)}
                   </span>
                 </div>
               </div>
               <p className="text-gray-400 text-sm mb-4" data-testid={`text-topic-description-${index}`}>
-                {topic.description}
+                {t(topic.descriptionKey)}
               </p>
               <Button
-                onClick={() => handleLearnTopic(topic.title)}
+                onClick={() => handleLearnTopic(topic.titleKey)}
                 size="sm"
                 data-testid={`button-learn-topic-${index}`}
               >
-                Learn This Topic
+                {t("learning.learnThisTopic")}
               </Button>
             </CardContent>
           </Card>

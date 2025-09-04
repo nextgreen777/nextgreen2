@@ -33,82 +33,82 @@ export const CURRENCIES = [
 export const LEARNING_TOPICS = [
   {
     id: "technical-analysis",
-    title: "Introduction to Technical Analysis",
-    description: "Learn the fundamentals of chart patterns, indicators, and technical analysis principles for trading.",
-    category: "Technical",
-    difficulty: "Popular",
+    titleKey: "learning.topic.technicalAnalysis",
+    descriptionKey: "learning.desc.technicalAnalysis",
+    categoryKey: "learning.category.technical",
+    difficultyKey: "learning.difficulty.popular",
     color: "bg-primary/20 text-primary"
   },
   {
     id: "candlestick-patterns",
-    title: "Candlestick Patterns Mastery", 
-    description: "Comprehensive guide to identifying and trading based on candlestick patterns.",
-    category: "Technical",
-    difficulty: "",
+    titleKey: "learning.topic.candlestickPatterns", 
+    descriptionKey: "learning.desc.candlestickPatterns",
+    categoryKey: "learning.category.technical",
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   },
   {
     id: "risk-management",
-    title: "Risk Management Strategies",
-    description: "Essential risk management principles to protect your capital and maximize returns.",
-    category: "Fundamentals", 
-    difficulty: "Popular",
+    titleKey: "learning.topic.riskManagement",
+    descriptionKey: "learning.desc.riskManagement",
+    categoryKey: "learning.category.fundamentals", 
+    difficultyKey: "learning.difficulty.popular",
     color: "bg-primary/20 text-primary"
   },
   {
     id: "trading-psychology",
-    title: "Trading Psychology: Mastering Your Mind",
-    description: "Overcome emotional trading and develop a disciplined trading mindset.",
-    category: "Psychology",
-    difficulty: "Popular", 
+    titleKey: "learning.topic.tradingPsychology",
+    descriptionKey: "learning.desc.tradingPsychology",
+    categoryKey: "learning.category.psychology",
+    difficultyKey: "learning.difficulty.popular", 
     color: "bg-primary/20 text-primary"
   },
   {
     id: "support-resistance",
-    title: "Support and Resistance Trading Strategies",
-    description: "Learn to identify and trade using support and resistance levels effectively.",
-    category: "Technical",
-    difficulty: "",
+    titleKey: "learning.topic.supportResistance",
+    descriptionKey: "learning.desc.supportResistance",
+    categoryKey: "learning.category.technical",
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   },
   {
     id: "moving-averages",
-    title: "Moving Averages: Complete Trading Guide",
-    description: "Master moving averages and learn powerful trading strategies using these indicators.",
-    category: "Technical", 
-    difficulty: "",
+    titleKey: "learning.topic.movingAverages",
+    descriptionKey: "learning.desc.movingAverages",
+    categoryKey: "learning.category.technical", 
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   },
   {
     id: "market-cycles",
-    title: "Understanding Market Cycles",
-    description: "Learn to identify and profit from market cycles in any financial market.",
-    category: "Fundamentals",
-    difficulty: "",
+    titleKey: "learning.topic.marketCycles",
+    descriptionKey: "learning.desc.marketCycles",
+    categoryKey: "learning.category.fundamentals",
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   },
   {
     id: "volume-analysis",
-    title: "Volume Analysis for Traders",
-    description: "How to use volume to confirm trends, reversals, and potential market moves.",
-    category: "Technical",
-    difficulty: "",
+    titleKey: "learning.topic.volumeAnalysis",
+    descriptionKey: "learning.desc.volumeAnalysis",
+    categoryKey: "learning.category.technical",
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   },
   {
     id: "trading-plan",
-    title: "Developing a Profitable Trading Plan", 
-    description: "Step-by-step guide to creating and following a successful trading plan.",
-    category: "Fundamentals",
-    difficulty: "",
+    titleKey: "learning.topic.tradingPlan", 
+    descriptionKey: "learning.desc.tradingPlan",
+    categoryKey: "learning.category.fundamentals",
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   },
   {
     id: "price-action",
-    title: "Advanced Price Action Patterns",
-    description: "Master high-probability patterns that signal high-probability trades.",
-    category: "Technical",
-    difficulty: "",
+    titleKey: "learning.topic.priceAction",
+    descriptionKey: "learning.desc.priceAction",
+    categoryKey: "learning.category.technical",
+    difficultyKey: "",
     color: "bg-secondary text-gray-300"
   }
 ];

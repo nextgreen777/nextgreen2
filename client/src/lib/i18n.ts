@@ -1286,6 +1286,144 @@ export const translations: Translations = {
     pt: "Categorias",
     es: "Categorías"
   },
+  "learning.learnThisTopic": {
+    en: "Learn This Topic",
+    pt: "Aprender Este Tópico",
+    es: "Aprender Este Tema"
+  },
+  "learning.startingLesson": {
+    en: "Starting Lesson",
+    pt: "Iniciando Lição",
+    es: "Iniciando Lección"
+  },
+  "learning.openingLesson": {
+    en: "Opening lesson",
+    pt: "Abrindo lição",
+    es: "Abriendo lección"
+  },
+  // Learning Topics - Categories
+  "learning.category.technical": {
+    en: "Technical",
+    pt: "Técnico",
+    es: "Técnico"
+  },
+  "learning.category.fundamentals": {
+    en: "Fundamentals",
+    pt: "Fundamentos",
+    es: "Fundamentos"
+  },
+  "learning.category.psychology": {
+    en: "Psychology",
+    pt: "Psicologia",
+    es: "Psicología"
+  },
+  "learning.difficulty.popular": {
+    en: "Popular",
+    pt: "Popular",
+    es: "Popular"
+  },
+  // Learning Topics - Titles
+  "learning.topic.technicalAnalysis": {
+    en: "Introduction to Technical Analysis",
+    pt: "Introdução à Análise Técnica",
+    es: "Introducción al Análisis Técnico"
+  },
+  "learning.topic.candlestickPatterns": {
+    en: "Candlestick Patterns Mastery",
+    pt: "Domínio dos Padrões de Candlestick",
+    es: "Dominio de Patrones de Velas"
+  },
+  "learning.topic.riskManagement": {
+    en: "Risk Management Strategies",
+    pt: "Estratégias de Gestão de Risco",
+    es: "Estrategias de Gestión de Riesgo"
+  },
+  "learning.topic.tradingPsychology": {
+    en: "Trading Psychology: Mastering Your Mind",
+    pt: "Psicologia do Trading: Dominando Sua Mente",
+    es: "Psicología del Trading: Dominando Tu Mente"
+  },
+  "learning.topic.supportResistance": {
+    en: "Support and Resistance Trading Strategies",
+    pt: "Estratégias de Trading com Suporte e Resistência",
+    es: "Estrategias de Trading con Soporte y Resistencia"
+  },
+  "learning.topic.movingAverages": {
+    en: "Moving Averages: Complete Trading Guide",
+    pt: "Médias Móveis: Guia Completo de Trading",
+    es: "Medias Móviles: Guía Completa de Trading"
+  },
+  "learning.topic.marketCycles": {
+    en: "Understanding Market Cycles",
+    pt: "Entendendo os Ciclos de Mercado",
+    es: "Entendiendo los Ciclos del Mercado"
+  },
+  "learning.topic.volumeAnalysis": {
+    en: "Volume Analysis for Traders",
+    pt: "Análise de Volume para Traders",
+    es: "Análisis de Volumen para Traders"
+  },
+  "learning.topic.tradingPlan": {
+    en: "Developing a Profitable Trading Plan",
+    pt: "Desenvolvendo um Plano de Trading Lucrativo",
+    es: "Desarrollando un Plan de Trading Rentable"
+  },
+  "learning.topic.priceAction": {
+    en: "Advanced Price Action Patterns",
+    pt: "Padrões Avançados de Price Action",
+    es: "Patrones Avanzados de Acción del Precio"
+  },
+  // Learning Topics - Descriptions
+  "learning.desc.technicalAnalysis": {
+    en: "Learn the fundamentals of chart patterns, indicators, and technical analysis principles for trading.",
+    pt: "Aprenda os fundamentos dos padrões de gráficos, indicadores e princípios de análise técnica para trading.",
+    es: "Aprende los fundamentos de patrones de gráficos, indicadores y principios de análisis técnico para trading."
+  },
+  "learning.desc.candlestickPatterns": {
+    en: "Comprehensive guide to identifying and trading based on candlestick patterns.",
+    pt: "Guia abrangente para identificar e negociar com base em padrões de candlestick.",
+    es: "Guía completa para identificar y operar basándose en patrones de velas."
+  },
+  "learning.desc.riskManagement": {
+    en: "Essential risk management principles to protect your capital and maximize returns.",
+    pt: "Princípios essenciais de gestão de risco para proteger seu capital e maximizar retornos.",
+    es: "Principios esenciales de gestión de riesgo para proteger tu capital y maximizar retornos."
+  },
+  "learning.desc.tradingPsychology": {
+    en: "Overcome emotional trading and develop a disciplined trading mindset.",
+    pt: "Supere o trading emocional e desenvolva uma mentalidade disciplinada de trading.",
+    es: "Supera el trading emocional y desarrolla una mentalidad disciplinada de trading."
+  },
+  "learning.desc.supportResistance": {
+    en: "Learn to identify and trade using support and resistance levels effectively.",
+    pt: "Aprenda a identificar e negociar usando níveis de suporte e resistência efetivamente.",
+    es: "Aprende a identificar y operar usando niveles de soporte y resistencia efectivamente."
+  },
+  "learning.desc.movingAverages": {
+    en: "Master moving averages and learn powerful trading strategies using these indicators.",
+    pt: "Domine as médias móveis e aprenda estratégias poderosas de trading usando esses indicadores.",
+    es: "Domina las medias móviles y aprende estrategias poderosas de trading usando estos indicadores."
+  },
+  "learning.desc.marketCycles": {
+    en: "Learn to identify and profit from market cycles in any financial market.",
+    pt: "Aprenda a identificar e lucrar com ciclos de mercado em qualquer mercado financeiro.",
+    es: "Aprende a identificar y obtener ganancias de los ciclos del mercado en cualquier mercado financiero."
+  },
+  "learning.desc.volumeAnalysis": {
+    en: "How to use volume to confirm trends, reversals, and potential market moves.",
+    pt: "Como usar volume para confirmar tendências, reversões e potenciais movimentos do mercado.",
+    es: "Cómo usar el volumen para confirmar tendencias, reversiones y movimientos potenciales del mercado."
+  },
+  "learning.desc.tradingPlan": {
+    en: "Step-by-step guide to creating and following a successful trading plan.",
+    pt: "Guia passo a passo para criar e seguir um plano de trading bem-sucedido.",
+    es: "Guía paso a paso para crear y seguir un plan de trading exitoso."
+  },
+  "learning.desc.priceAction": {
+    en: "Master high-probability patterns that signal high-probability trades.",
+    pt: "Domine padrões de alta probabilidade que sinalizam negociações de alta probabilidade.",
+    es: "Domina patrones de alta probabilidad que señalan operaciones de alta probabilidad."
+  },
 
   // Not Found page
   "notFound.title": {
