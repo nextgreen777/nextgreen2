@@ -11,10 +11,6 @@ import { useLocation } from "wouter";
 
 interface FinancialSettings {
   balance: number;
-  riskPerTrade: number;
-  stopLossDaily: number;
-  stopGainDaily: number;
-  winRate: number;
 }
 
 interface ProjectionData {
@@ -28,14 +24,18 @@ export default function FinancialManager() {
   const [, setLocation] = useLocation();
   const [selectedPeriod, setSelectedPeriod] = useState("1 Ano");
   
-  // Estados dos inputs
+  // Estados dos inputs - apenas saldo editável
   const [settings, setSettings] = useState<FinancialSettings>({
-    balance: 10000,
-    riskPerTrade: 2,
-    stopLossDaily: 6,
-    stopGainDaily: 10,
-    winRate: 70
+    balance: 10000
   });
+
+  // Configurações automáticas fixas para opções binárias
+  const autoConfig = {
+    riskPerTrade: 2, // 2% do saldo
+    stopLossDaily: 6, // 6% do saldo
+    stopGainDaily: 10, // 10% do saldo
+    winRate: 70 // 70% de taxa de acerto
+  };
 
   // Carregar dados do localStorage
   useEffect(() => {
@@ -55,17 +55,17 @@ export default function FinancialManager() {
     localStorage.setItem("screenTrade:financialSettings", JSON.stringify(settings));
   }, [settings]);
 
-  // Cálculos automáticos
+  // Cálculos automáticos baseados no saldo
   const calculations = {
-    riskPerOperation: (settings.balance * settings.riskPerTrade) / 100,
-    maxTradesPerDay: Math.floor(settings.balance / ((settings.balance * settings.riskPerTrade) / 100)),
-    stopLossAmount: (settings.balance * settings.stopLossDaily) / 100,
-    stopGainAmount: (settings.balance * settings.stopGainDaily) / 100,
+    riskPerOperation: (settings.balance * autoConfig.riskPerTrade) / 100,
+    maxTradesPerDay: Math.floor(settings.balance / ((settings.balance * autoConfig.riskPerTrade) / 100)),
+    stopLossAmount: (settings.balance * autoConfig.stopLossDaily) / 100,
+    stopGainAmount: (settings.balance * autoConfig.stopGainDaily) / 100,
     
     // Projeções de lucro
     dailyProfitProjection: function() {
       const avgTradesPerDay = Math.min(this.maxTradesPerDay, 10); // Limite realista
-      const winTrades = avgTradesPerDay * (settings.winRate / 100);
+      const winTrades = avgTradesPerDay * (autoConfig.winRate / 100);
       const lossTrades = avgTradesPerDay - winTrades;
       const winAmount = winTrades * this.riskPerOperation * 0.8; // 80% de retorno típico
       const lossAmount = lossTrades * this.riskPerOperation;
@@ -125,21 +125,14 @@ export default function FinancialManager() {
 
   const projectionData = generateProjectionData();
 
-  const handleInputChange = (field: keyof FinancialSettings, value: string) => {
+  const handleBalanceChange = (value: string) => {
     const numValue = parseFloat(value) || 0;
-    setSettings(prev => ({
-      ...prev,
-      [field]: numValue
-    }));
+    setSettings({ balance: numValue });
   };
 
   const resetPlan = () => {
     const defaultSettings: FinancialSettings = {
-      balance: 10000,
-      riskPerTrade: 2,
-      stopLossDaily: 6,
-      stopGainDaily: 10,
-      winRate: 70
+      balance: 10000
     };
     setSettings(defaultSettings);
     localStorage.removeItem("screenTrade:financialSettings");
@@ -182,68 +175,51 @@ export default function FinancialManager() {
                 <CardTitle className="text-white">Configurações</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Campo editável - Saldo da Conta */}
                 <div>
                   <Label htmlFor="balance" className="text-gray-300">Saldo da Conta (R$)</Label>
                   <Input
                     id="balance"
                     type="number"
-                    value={settings.balance}
-                    onChange={(e) => handleInputChange('balance', e.target.value)}
+                    value={settings.balance || ''}
+                    onChange={(e) => handleBalanceChange(e.target.value)}
                     className="bg-surface-1 border-border text-white"
                     placeholder="10000"
                   />
                 </div>
 
-                <div>
-                  <Label htmlFor="riskPerTrade" className="text-gray-300">Risco por Trade (%)</Label>
-                  <Input
-                    id="riskPerTrade"
-                    type="number"
-                    step="0.1"
-                    value={settings.riskPerTrade}
-                    onChange={(e) => handleInputChange('riskPerTrade', e.target.value)}
-                    className="bg-surface-1 border-border text-white"
-                    placeholder="2"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="stopLossDaily" className="text-gray-300">Stop Loss Diário (%)</Label>
-                  <Input
-                    id="stopLossDaily"
-                    type="number"
-                    step="0.1"
-                    value={settings.stopLossDaily}
-                    onChange={(e) => handleInputChange('stopLossDaily', e.target.value)}
-                    className="bg-surface-1 border-border text-white"
-                    placeholder="6"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="stopGainDaily" className="text-gray-300">Stop Gain Diário (%)</Label>
-                  <Input
-                    id="stopGainDaily"
-                    type="number"
-                    step="0.1"
-                    value={settings.stopGainDaily}
-                    onChange={(e) => handleInputChange('stopGainDaily', e.target.value)}
-                    className="bg-surface-1 border-border text-white"
-                    placeholder="10"
-                  />
-                </div>
-
-                <div>
-                  <Label htmlFor="winRate" className="text-gray-300">Taxa de Acerto (%)</Label>
-                  <Input
-                    id="winRate"
-                    type="number"
-                    step="1"
-                    value={settings.winRate}
-                    onChange={(e) => handleInputChange('winRate', e.target.value)}
-                    className="bg-surface-1 border-border text-white"
-                    placeholder="70"
-                  />
+                {/* Campos automáticos - apenas visualização */}
+                <div className="space-y-3 pt-4 border-t border-gray-700">
+                  <p className="text-sm text-gray-400 font-medium">📊 Configurações Automáticas</p>
+                  
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-gray-800 p-3 rounded-lg">
+                      <p className="text-xs text-gray-400">Risco por Trade</p>
+                      <p className="text-lg font-bold text-green-400">{autoConfig.riskPerTrade}%</p>
+                    </div>
+                    
+                    <div className="bg-gray-800 p-3 rounded-lg">
+                      <p className="text-xs text-gray-400">Taxa de Acerto</p>
+                      <p className="text-lg font-bold text-blue-400">{autoConfig.winRate}%</p>
+                    </div>
+                    
+                    <div className="bg-gray-800 p-3 rounded-lg">
+                      <p className="text-xs text-gray-400">Stop Loss</p>
+                      <p className="text-lg font-bold text-red-400">{autoConfig.stopLossDaily}%</p>
+                    </div>
+                    
+                    <div className="bg-gray-800 p-3 rounded-lg">
+                      <p className="text-xs text-gray-400">Stop Gain</p>
+                      <p className="text-lg font-bold text-green-400">{autoConfig.stopGainDaily}%</p>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-blue-900/20 border border-blue-500/30 p-3 rounded-lg">
+                    <p className="text-xs text-blue-300 mb-1">💡 Sistema Automático</p>
+                    <p className="text-xs text-gray-300">
+                      Todas as configurações são calculadas automaticamente com base no seu saldo para otimizar os resultados em opções binárias.
+                    </p>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -398,12 +374,16 @@ export default function FinancialManager() {
                         axisLine={false}
                         tickLine={false}
                         tickFormatter={(value) => {
+                          if (!settings.balance || settings.balance === 0) return '0%';
                           const percentage = ((value - settings.balance) / settings.balance * 100);
                           return `${percentage >= 0 ? '+' : ''}${percentage.toFixed(1)}%`;
                         }}
                       />
                       <Tooltip 
                         formatter={(value: number) => {
+                          if (!settings.balance || settings.balance === 0) {
+                            return [`R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`, 'Saldo'];
+                          }
                           const percentage = ((value - settings.balance) / settings.balance * 100);
                           return [
                             `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${percentage >= 0 ? '+' : ''}${percentage.toFixed(1)}%)`, 
