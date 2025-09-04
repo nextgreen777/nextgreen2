@@ -36,8 +36,7 @@ export default function SwingTrading() {
   const analysisMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append("image", file);
-      formData.append("userId", user.id);
+      formData.append("chart", file);
       formData.append("type", "swing");
       
       const response = await fetch("/api/analyses", {

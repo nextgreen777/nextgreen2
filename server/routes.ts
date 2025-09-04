@@ -80,8 +80,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Chart image is required" });
       }
 
-      // Check user's plan and analysis limit
-      const user = await storage.getUser(req.body.userId);
+      // Check user's plan and analysis limit - use authenticated user
+      const user = req.user; // User is already loaded by requireAuth middleware
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -112,7 +112,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);
       
       const analysisData = {
-        ...req.body,
+        userId: user.id, // Use authenticated user ID
+        type: req.body.type || "swing",
         chartUrl: `data:image/jpeg;base64,${req.imageBase64}`, // Store the base64 data
         analysis: aiAnalysis,
         confidence: aiAnalysis.signalConfidence,
