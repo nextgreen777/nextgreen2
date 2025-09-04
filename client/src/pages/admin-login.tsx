@@ -93,7 +93,7 @@ export default function AdminLogin() {
               
               <Button 
                 type="submit" 
-                className="w-full bg-primary hover:bg-primary/90"
+                className="w-full hover:bg-primary/90 bg-[#006e1f]"
                 disabled={isLoading}
                 data-testid="button-admin-login"
               >
