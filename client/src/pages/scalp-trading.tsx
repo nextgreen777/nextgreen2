@@ -39,10 +39,14 @@ export default function ScalpTrading() {
       formData.append("chart", file);
       formData.append("type", "scalp");
       
+      // Get auth token from localStorage
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      const token = savedAuth ? JSON.parse(savedAuth).token : null;
+      
       const response = await fetch("/api/analyses", {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          ...(token && { "Authorization": `Bearer ${token}` }),
         },
         body: formData,
       });
