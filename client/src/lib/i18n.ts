@@ -55,6 +55,31 @@ export const translations: Translations = {
     pt: "Negocie como um profissional, sem o guru",
     es: "Opera como un profesional, sin el gurú"
   },
+  "landing.howItWorks": {
+    en: "How It Works",
+    pt: "Como Funciona",
+    es: "Cómo Funciona"
+  },
+  "landing.powerfulFeatures": {
+    en: "Powerful Features",
+    pt: "Recursos Poderosos",
+    es: "Características Poderosas"
+  },
+  "landing.whatTradersSay": {
+    en: "What Traders Say",
+    pt: "O que os Traders Dizem",
+    es: "Lo que Dicen los Traders"
+  },
+  "landing.simplePricing": {
+    en: "Simple Pricing",
+    pt: "Preço Simples",
+    es: "Precios Simples"
+  },
+  "landing.faq": {
+    en: "Frequently Asked Questions",
+    pt: "Perguntas Frequentes",
+    es: "Preguntas Frecuentes"
+  },
   "landing.heroSubtitle": {
     en: "AI-powered chart analysis that delivers actionable trade plans. Upload your charts and get instant insights for better trading decisions.",
     pt: "Análise de gráficos com IA que oferece planos de negociação acionáveis. Envie seus gráficos e obtenha insights instantâneos para melhores decisões de trading.",

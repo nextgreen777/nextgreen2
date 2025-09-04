@@ -4,11 +4,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
 
   if (!user) {
     setLocation("/");
@@ -17,25 +19,25 @@ export default function Dashboard() {
 
   const kpiCards = [
     {
-      title: "Trades Analyzed",
+      title: t("dashboard.tradesAnalyzed"),
       value: "87",
       icon: LayoutDashboard,
       color: "text-primary"
     },
     {
-      title: "Win Rate",
+      title: t("dashboard.winRate"),
       value: "73%",
       icon: TrendingUp,
       color: "text-green-500"
     },
     {
-      title: "Profit Factor",
+      title: t("dashboard.profitFactor"),
       value: "2.4",
       icon: Activity,
       color: "text-primary"
     },
     {
-      title: "Lessons Completed",
+      title: t("dashboard.lessonsCompleted"),
       value: "12",
       icon: GraduationCap,
       color: "text-primary"
@@ -44,7 +46,7 @@ export default function Dashboard() {
 
   const tradingTools = [
     {
-      title: "Swing Trading",
+      title: t("nav.swingTrading"),
       description: "Multi-day to multi-week opportunities",
       icon: TrendingUp,
       badge: "72% active",
@@ -52,7 +54,7 @@ export default function Dashboard() {
       onClick: () => setLocation("/swing-trading")
     },
     {
-      title: "Scalp Trading",
+      title: t("nav.scalpTrading"),
       description: "Ultra-short term trading opportunities",
       icon: Activity,
       badge: "1.9% active",
@@ -63,13 +65,13 @@ export default function Dashboard() {
 
   const quickTools = [
     {
-      title: "Swing Trading",
+      title: t("nav.swingTrading"),
       subtitle: "Popular",
       icon: TrendingUp,
       onClick: () => setLocation("/swing-trading")
     },
     {
-      title: "Scalp Trading",
+      title: t("nav.scalpTrading"),
       subtitle: "New",
       icon: Activity,
       onClick: () => setLocation("/scalp-trading")

@@ -104,10 +104,10 @@ export default function Landing() {
               transition={{ duration: 0.8 }}
             >
               <h1 className="text-4xl md:text-6xl font-bold leading-tight mb-6">
-                Trade like a pro, <span className="text-primary">without the guru</span>
+                {t("landing.heroTitle")}
               </h1>
               <p className="text-xl text-gray-300 mb-8 leading-relaxed">
-                AI-powered chart analysis that delivers actionable trade plans. Upload your charts and get instant insights for better trading decisions.
+                {t("landing.heroSubtitle")}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
                 <Button 
@@ -116,7 +116,7 @@ export default function Landing() {
                   className="text-lg px-8 py-4"
                   data-testid="button-analyze-chart"
                 >
-                  Analyze a Chart
+                  {t("landing.analyzeChart")}
                 </Button>
                 <Button 
                   variant="outline" 
@@ -124,7 +124,7 @@ export default function Landing() {
                   className="text-lg px-8 py-4"
                   data-testid="button-view-pricing"
                 >
-                  View Pricing
+                  {t("landing.viewPricing")}
                 </Button>
               </div>
             </motion.div>
@@ -219,7 +219,7 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">How It Works</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.howItWorks")}</h2>
             <p className="text-xl text-gray-300">Simple, fast, and powerful chart analysis in three steps</p>
           </motion.div>
           
@@ -258,7 +258,7 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Powerful Features</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.powerfulFeatures")}</h2>
             <p className="text-xl text-gray-300">Everything you need for successful trading analysis</p>
           </motion.div>
           
@@ -296,7 +296,7 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">What Traders Say</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.whatTradersSay")}</h2>
           </motion.div>
           
           <div className="grid md:grid-cols-2 gap-8">
@@ -363,7 +363,7 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Simple Pricing</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.simplePricing")}</h2>
             <p className="text-xl text-gray-300">One plan, unlimited possibilities</p>
           </motion.div>
           
@@ -419,7 +419,7 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">Frequently Asked Questions</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.faq")}</h2>
           </motion.div>
           
           <div className="space-y-4">
