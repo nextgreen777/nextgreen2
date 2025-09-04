@@ -1318,6 +1318,63 @@ export const translations: Translations = {
     en: "Risk Amount",
     pt: "Valor do Risco",
     es: "Cantidad de Riesgo"
+  },
+
+  // Chart Upload
+  "chartUpload.selectImageFile": {
+    en: "Please select an image file",
+    pt: "Por favor, selecione um arquivo de imagem",
+    es: "Por favor, selecciona un archivo de imagen"
+  },
+  "chartUpload.fileSizeLimit": {
+    en: "File size must be less than 5MB",
+    pt: "O tamanho do arquivo deve ser menor que 5MB",
+    es: "El tamaño del archivo debe ser menor a 5MB"
+  },
+  "chartUpload.chartPreview": {
+    en: "Chart preview",
+    pt: "Visualização do gráfico",
+    es: "Vista previa del gráfico"
+  },
+  "chartUpload.title": {
+    en: "Upload Chart Image",
+    pt: "Fazer Upload da Imagem do Gráfico",
+    es: "Subir Imagen del Gráfico"
+  },
+  "chartUpload.dragDrop": {
+    en: "Drag & drop your trading chart screenshot here, or click to browse",
+    pt: "Arraste e solte sua captura de tela do gráfico de trading aqui, ou clique para navegar",
+    es: "Arrastra y suelta tu captura de pantalla del gráfico de trading aquí, o haz clic para explorar"
+  },
+  "chartUpload.selectImage": {
+    en: "Select Image",
+    pt: "Selecionar Imagem",
+    es: "Seleccionar Imagen"
+  },
+  "chartUpload.supportedFormats": {
+    en: "Supported formats: JPG, PNG, GIF • Max size: 5MB",
+    pt: "Formatos suportados: JPG, PNG, GIF • Tamanho máximo: 5MB",
+    es: "Formatos soportados: JPG, PNG, GIF • Tamaño máximo: 5MB"
+  },
+  "chartUpload.file": {
+    en: "File",
+    pt: "Arquivo",
+    es: "Archivo"
+  },
+  "chartUpload.size": {
+    en: "Size",
+    pt: "Tamanho",
+    es: "Tamaño"
+  },
+  "chartUpload.analyzing": {
+    en: "Analyzing...",
+    pt: "Analisando...",
+    es: "Analizando..."
+  },
+  "chartUpload.analyzeChart": {
+    en: "Analyze Chart",
+    pt: "Analisar Gráfico",
+    es: "Analizar Gráfico"
   }
 };
 

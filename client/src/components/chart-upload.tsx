@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { useLanguage } from "@/hooks/use-language";
 
 interface ChartUploadProps {
   onFileSelect: (file: File) => void;
@@ -10,6 +11,7 @@ interface ChartUploadProps {
 }
 
 export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: ChartUploadProps) {
+  const { t } = useLanguage();
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -39,13 +41,13 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
   const handleFileSelect = (file: File) => {
     // Validate file type
     if (!file.type.startsWith("image/")) {
-      alert("Please select an image file");
+      alert(t("chartUpload.selectImageFile"));
       return;
     }
 
     // Validate file size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
-      alert("File size must be less than 5MB");
+      alert(t("chartUpload.fileSizeLimit"));
       return;
     }
 
@@ -88,14 +90,14 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
             </button>
             <img
               src={preview}
-              alt="Chart preview"
+              alt={t("chartUpload.chartPreview")}
               className="w-full max-h-96 object-contain rounded-lg"
               data-testid="img-chart-preview"
             />
           </div>
           <div className="mt-4 text-sm text-gray-400">
-            <p data-testid="text-file-name">File: {selectedFile?.name}</p>
-            <p data-testid="text-file-size">Size: {((selectedFile?.size || 0) / 1024 / 1024).toFixed(2)}MB</p>
+            <p data-testid="text-file-name">{t("chartUpload.file")}: {selectedFile?.name}</p>
+            <p data-testid="text-file-size">{t("chartUpload.size")}: {((selectedFile?.size || 0) / 1024 / 1024).toFixed(2)}MB</p>
           </div>
           {onAnalyze && (
             <Button
@@ -104,7 +106,7 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
               disabled={isAnalyzing}
               data-testid="button-analyze-chart"
             >
-              {isAnalyzing ? "Analyzing..." : "Analyze Chart"}
+              {isAnalyzing ? t("chartUpload.analyzing") : t("chartUpload.analyzeChart")}
             </Button>
           )}
         </CardContent>
@@ -122,9 +124,9 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
       data-testid="upload-zone"
     >
       <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-      <h3 className="text-lg font-semibold mb-2">Upload Chart Image</h3>
+      <h3 className="text-lg font-semibold mb-2">{t("chartUpload.title")}</h3>
       <p className="text-gray-400 mb-4">
-        Drag & drop your trading chart screenshot here, or click to browse
+        {t("chartUpload.dragDrop")}
       </p>
       <input
         ref={fileInputRef}
@@ -138,10 +140,10 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
         onClick={() => fileInputRef.current?.click()}
         data-testid="button-select-image"
       >
-        Select Image
+        {t("chartUpload.selectImage")}
       </Button>
       <p className="text-xs text-gray-500 mt-2">
-        Supported formats: JPG, PNG, GIF • Max size: 5MB
+        {t("chartUpload.supportedFormats")}
       </p>
     </div>
   );
