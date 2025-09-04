@@ -2,53 +2,18 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserSchema, insertChartAnalysisSchema, insertTradeJournalSchema } from "@shared/schema";
+import { authRouter } from "./routes/auth";
+import { adminRouter } from "./routes/admin";
+import { requireAuth, requireUserOwnership } from "./middleware";
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Authentication routes
-  app.post("/api/auth/login", async (req, res) => {
-    try {
-      const { email, password } = req.body;
-      
-      const user = await storage.getUserByEmail(email);
-      if (!user) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
+  // Mount auth and admin routes
+  app.use("/api/auth", authRouter);
+  app.use("/api/admin", adminRouter);
+  // Legacy routes - keeping for backward compatibility but adding auth
 
-      // Simple password check (in production, use bcrypt)
-      if (user.password !== password) {
-        return res.status(401).json({ message: "Invalid credentials" });
-      }
-
-      // Don't send password in response
-      const { password: _, ...userResponse } = user;
-      res.json({ user: userResponse });
-    } catch (error) {
-      res.status(500).json({ message: "Login failed" });
-    }
-  });
-
-  app.post("/api/auth/register", async (req, res) => {
-    try {
-      const userData = insertUserSchema.parse(req.body);
-      
-      // Check if user already exists
-      const existingUser = await storage.getUserByEmail(userData.email);
-      if (existingUser) {
-        return res.status(400).json({ message: "User already exists" });
-      }
-
-      const user = await storage.createUser(userData);
-      
-      // Don't send password in response
-      const { password: _, ...userResponse } = user;
-      res.status(201).json({ user: userResponse });
-    } catch (error) {
-      res.status(400).json({ message: "Registration failed" });
-    }
-  });
-
-  // User routes
-  app.get("/api/user/:id", async (req, res) => {
+  // User routes (protected)
+  app.get("/api/user/:id", requireAuth, requireUserOwnership("id"), async (req, res) => {
     try {
       const user = await storage.getUser(req.params.id);
       if (!user) {
@@ -62,7 +27,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/user/:id", async (req, res) => {
+  app.patch("/api/user/:id", requireAuth, requireUserOwnership("id"), async (req, res) => {
     try {
       const updates = req.body;
       const user = await storage.updateUser(req.params.id, updates);
@@ -78,8 +43,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Chart analysis routes
-  app.get("/api/analyses/:userId", async (req, res) => {
+  // Chart analysis routes (protected)
+  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
     try {
       const analyses = await storage.getChartAnalyses(req.params.userId);
       res.json(analyses);
@@ -88,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/analyses", async (req, res) => {
+  app.post("/api/analyses", requireAuth, async (req, res) => {
     try {
       // Mock AI analysis for demo purposes
       const analysisTypes = {
@@ -140,8 +105,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Trade journal routes
-  app.get("/api/journal/:userId", async (req, res) => {
+  // Trade journal routes (protected)
+  app.get("/api/journal/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
     try {
       const entries = await storage.getTradeJournals(req.params.userId);
       res.json(entries);
@@ -150,7 +115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/journal", async (req, res) => {
+  app.post("/api/journal", requireAuth, async (req, res) => {
     try {
       const entryData = insertTradeJournalSchema.parse(req.body);
       const entry = await storage.createTradeJournal(entryData);
@@ -160,7 +125,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/journal/:id", async (req, res) => {
+  app.patch("/api/journal/:id", requireAuth, async (req, res) => {
     try {
       const updates = req.body;
       const entry = await storage.updateTradeJournal(req.params.id, updates);
@@ -175,7 +140,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/journal/:id", async (req, res) => {
+  app.delete("/api/journal/:id", requireAuth, async (req, res) => {
     try {
       const success = await storage.deleteTradeJournal(req.params.id);
       
@@ -189,8 +154,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Learning progress routes
-  app.get("/api/learning/:userId", async (req, res) => {
+  // Learning progress routes (protected)
+  app.get("/api/learning/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
     try {
       const progress = await storage.getLearningProgress(req.params.userId);
       res.json(progress);
@@ -199,7 +164,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/learning/complete", async (req, res) => {
+  app.post("/api/learning/complete", requireAuth, async (req, res) => {
     try {
       const { userId, topicId, completed } = req.body;
       const progress = await storage.updateLearningProgress(userId, topicId, completed);
@@ -209,14 +174,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // File upload simulation (in production, use proper file storage)
-  app.post("/api/upload", async (req, res) => {
+  // File upload simulation (protected)
+  app.post("/api/upload", requireAuth, async (req, res) => {
     try {
       // Mock file upload - return a simulated URL
       const mockUrl = `https://screentrade-charts.example.com/${Date.now()}-chart.png`;
       res.json({ url: mockUrl });
     } catch (error) {
       res.status(500).json({ message: "Failed to upload file" });
+    }
+  });
+
+  // Seed database route (for development - no auth required)
+  app.post("/api/seed", async (req, res) => {
+    try {
+      const { seedDatabase } = await import("./seeds");
+      const result = await seedDatabase();
+      res.json({ 
+        message: "Database seeded successfully",
+        data: result
+      });
+    } catch (error: any) {
+      console.error("Seeding error:", error);
+      res.status(500).json({ error: error.message });
     }
   });
 

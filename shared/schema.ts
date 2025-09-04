@@ -1,19 +1,53 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, integer, decimal, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer, decimal, boolean, jsonb, pgEnum } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+// Enums
+export const userRoleEnum = pgEnum("user_role", ["USER", "ADMIN"]);
+
+// Plans table
+export const plans = pgTable("plans", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  price: decimal("price", { precision: 10, scale: 2 }).notNull(),
+  features: jsonb("features"), // JSON array of features
+  createdAt: timestamp("created_at").defaultNow(),
+});
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
-  password: text("password").notNull(),
+  passwordHash: text("password_hash").notNull(), // Changed from password to passwordHash
+  role: userRoleEnum("role").default("USER").notNull(),
+  planId: varchar("plan_id").references(() => plans.id),
   language: text("language").default("en"),
   timezone: text("timezone").default("UTC-5"),
   currency: text("currency").default("USD"),
   defaultRisk: decimal("default_risk", { precision: 5, scale: 2 }).default("1.25"),
   defaultBalance: decimal("default_balance", { precision: 12, scale: 2 }).default("10000"),
   tradingStyle: text("trading_style").default("swing"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Sessions table
+export const sessions = pgTable("sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  token: text("token").notNull().unique(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Analysis table (generic data analysis for any user feature)
+export const analyses = pgTable("analyses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  input: jsonb("input").notNull(), // Input data/parameters
+  result: jsonb("result"), // Analysis results
+  type: text("type").notNull(), // 'chart', 'risk', 'trade', etc.
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -58,7 +92,22 @@ export const learningProgress = pgTable("learning_progress", {
 });
 
 // Insert Schemas
+export const insertPlanSchema = createInsertSchema(plans).omit({
+  id: true,
+  createdAt: true,
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertSessionSchema = createInsertSchema(sessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAnalysisSchema = createInsertSchema(analyses).omit({
   id: true,
   createdAt: true,
 });
@@ -79,8 +128,14 @@ export const insertLearningProgressSchema = createInsertSchema(learningProgress)
 });
 
 // Types
+export type Plan = typeof plans.$inferSelect;
+export type InsertPlan = z.infer<typeof insertPlanSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
+export type Session = typeof sessions.$inferSelect;
+export type InsertSession = z.infer<typeof insertSessionSchema>;
+export type Analysis = typeof analyses.$inferSelect;
+export type InsertAnalysis = z.infer<typeof insertAnalysisSchema>;
 export type ChartAnalysis = typeof chartAnalyses.$inferSelect;
 export type InsertChartAnalysis = z.infer<typeof insertChartAnalysisSchema>;
 export type TradeJournal = typeof tradeJournal.$inferSelect;
