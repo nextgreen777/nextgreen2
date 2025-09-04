@@ -642,6 +642,157 @@ export const translations: Translations = {
     en: "Trading Tips",
     pt: "Dicas de Trading",
     es: "Consejos de Trading"
+  },
+
+  // Testimonials
+  "testimonials.quote1": {
+    en: "ScreenTrade's AI analysis has improved my win rate by 30%. The pattern recognition is incredibly accurate and saves me hours of manual analysis.",
+    pt: "A análise por IA do ScreenTrade melhorou minha taxa de acerto em 30%. O reconhecimento de padrões é incrivelmente preciso e me economiza horas de análise manual.",
+    es: "El análisis de IA de ScreenTrade ha mejorado mi tasa de acierto en un 30%. El reconocimiento de patrones es increíblemente preciso y me ahorra horas de análisis manual."
+  },
+  "testimonials.quote2": {
+    en: "The risk management tools are game-changing. I never enter a trade without using ScreenTrade's position calculator first.",
+    pt: "As ferramentas de gerenciamento de risco são revolucionárias. Nunca entro em um trade sem usar primeiro a calculadora de posição do ScreenTrade.",
+    es: "Las herramientas de gestión de riesgo son revolucionarias. Nunca entro en una operación sin usar primero la calculadora de posición de ScreenTrade."
+  },
+  "testimonials.name1": {
+    en: "Marcus Johnson",
+    pt: "Marcus Johnson",
+    es: "Marcus Johnson"
+  },
+  "testimonials.role1": {
+    en: "Day Trader",
+    pt: "Day Trader",
+    es: "Day Trader"
+  },
+  "testimonials.name2": {
+    en: "Sarah Chen",
+    pt: "Sarah Chen",
+    es: "Sarah Chen"
+  },
+  "testimonials.role2": {
+    en: "Swing Trader",
+    pt: "Swing Trader",
+    es: "Swing Trader"
+  },
+  "testimonials.verified": {
+    en: "Verified",
+    pt: "Verificado",
+    es: "Verificado"
+  },
+
+  // Pricing Section
+  "pricing.onePlan": {
+    en: "One plan, unlimited possibilities",
+    pt: "Um plano, possibilidades ilimitadas",
+    es: "Un plan, posibilidades ilimitadas"
+  },
+  "pricing.proPlan": {
+    en: "Pro Plan",
+    pt: "Plano Pro",
+    es: "Plan Pro"
+  },
+  "pricing.perMonth": {
+    en: "/month",
+    pt: "/mês",
+    es: "/mes"
+  },
+  "pricing.tradeAsAPro": {
+    en: "Everything you need to trade like a pro",
+    pt: "Tudo o que você precisa para negociar como um profissional",
+    es: "Todo lo que necesitas para operar como un profesional"
+  },
+  "pricing.startFreeTrial": {
+    en: "Start Free Trial",
+    pt: "Iniciar Teste Grátis",
+    es: "Iniciar Prueba Gratis"
+  },
+  "pricing.feature1": {
+    en: "Unlimited AI chart analysis",
+    pt: "Análise ilimitada de gráficos por IA",
+    es: "Análisis ilimitado de gráficos con IA"
+  },
+  "pricing.feature2": {
+    en: "Swing & scalp trading patterns",
+    pt: "Padrões de swing e scalp trading",
+    es: "Patrones de swing y scalp trading"
+  },
+  "pricing.feature3": {
+    en: "Advanced risk management",
+    pt: "Gerenciamento de risco avançado",
+    es: "Gestión de riesgo avanzada"
+  },
+  "pricing.feature4": {
+    en: "Trade journaling system",
+    pt: "Sistema de diário de trading",
+    es: "Sistema de diario de trading"
+  },
+  "pricing.feature5": {
+    en: "Learning center access",
+    pt: "Acesso ao centro de aprendizado",
+    es: "Acceso al centro de aprendizaje"
+  },
+  "pricing.feature6": {
+    en: "Real-time market insights",
+    pt: "Insights de mercado em tempo real",
+    es: "Insights de mercado en tiempo real"
+  },
+  "pricing.feature7": {
+    en: "Position calculator",
+    pt: "Calculadora de posição",
+    es: "Calculadora de posición"
+  },
+  "pricing.feature8": {
+    en: "AI performance reviews",
+    pt: "Avaliações de performance por IA",
+    es: "Evaluaciones de rendimiento con IA"
+  },
+
+  // Footer
+  "footer.tagline": {
+    en: "AI mentorship. No gurus—just data.",
+    pt: "Mentoria por IA. Sem gurus—apenas dados.",
+    es: "Mentoría con IA. Sin gurús—solo datos."
+  },
+  "footer.links": {
+    en: "Links",
+    pt: "Links",
+    es: "Enlaces"
+  },
+  "footer.home": {
+    en: "Home",
+    pt: "Início",
+    es: "Inicio"
+  },
+  "footer.dashboard": {
+    en: "Dashboard",
+    pt: "Painel",
+    es: "Panel"
+  },
+  "footer.terms": {
+    en: "Terms",
+    pt: "Termos",
+    es: "Términos"
+  },
+  "footer.privacy": {
+    en: "Privacy",
+    pt: "Privacidade",
+    es: "Privacidad"
+  },
+  "footer.connect": {
+    en: "Connect",
+    pt: "Conecte-se",
+    es: "Conectar"
+  },
+  "footer.language": {
+    en: "Language",
+    pt: "Idioma",
+    es: "Idioma"
+  },
+  "footer.copyright": {
+    en: "© 2024 ScreenTrade AI. All rights reserved.",
+    pt: "© 2024 ScreenTrade AI. Todos os direitos reservados.",
+    es: "© 2024 ScreenTrade AI. Todos los derechos reservados."
   }
 };
 

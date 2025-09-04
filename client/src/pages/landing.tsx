@@ -77,16 +77,16 @@ export default function Landing() {
 
   const faqs = [
     {
-      question: "How accurate is the AI analysis?",
-      answer: "Our AI model has been trained on millions of chart patterns and achieves 85%+ accuracy in pattern recognition. However, all analysis should be combined with your own research and risk management."
+      question: t("faq.q1"),
+      answer: t("faq.a1")
     },
     {
-      question: "Does it work for different trading styles?",
-      answer: "Yes! ScreenTrade supports both swing trading (multi-day holds) and scalp trading (short-term moves). Our AI adapts its analysis based on the timeframe and style you specify."
+      question: t("faq.q2"),
+      answer: t("faq.a2")
     },
     {
-      question: "What markets are supported?",
-      answer: "ScreenTrade works with all markets including stocks, forex, crypto, commodities, and indices. Our AI recognizes universal chart patterns across all asset classes."
+      question: t("faq.q3"),
+      answer: t("faq.a3")
     }
   ];
 
@@ -302,16 +302,16 @@ export default function Landing() {
           <div className="grid md:grid-cols-2 gap-8">
             {[
               {
-                name: "Marcus Johnson",
-                role: "Day Trader",
+                name: t("testimonials.name1"),
+                role: t("testimonials.role1"),
                 image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400",
-                quote: "ScreenTrade's AI analysis has improved my win rate by 30%. The pattern recognition is incredibly accurate and saves me hours of manual analysis."
+                quote: t("testimonials.quote1")
               },
               {
-                name: "Sarah Chen",
-                role: "Swing Trader",
+                name: t("testimonials.name2"),
+                role: t("testimonials.role2"),
                 image: "https://images.unsplash.com/photo-1494790108755-2616b612b950?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400",
-                quote: "The risk management tools are game-changing. I never enter a trade without using ScreenTrade's position calculator first."
+                quote: t("testimonials.quote2")
               }
             ].map((testimonial, index) => (
               <motion.div
@@ -339,7 +339,7 @@ export default function Landing() {
                         </div>
                       </div>
                       <div className="ml-auto bg-green-500 text-black px-2 py-1 rounded-md text-xs font-medium">
-                        Verified
+                        {t("testimonials.verified")}
                       </div>
                     </div>
                     <p className="text-gray-300 italic" data-testid={`text-testimonial-quote-${index}`}>
@@ -364,30 +364,30 @@ export default function Landing() {
             className="text-center mb-16"
           >
             <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.simplePricing")}</h2>
-            <p className="text-xl text-gray-300">One plan, unlimited possibilities</p>
+            <p className="text-xl text-gray-300">{t("pricing.onePlan")}</p>
           </motion.div>
           
           <div className="max-w-lg mx-auto">
             <Card className="p-8 bg-secondary border border-border relative">
               <CardContent className="p-0">
                 <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold mb-2">Pro Plan</h3>
+                  <h3 className="text-2xl font-bold mb-2">{t("pricing.proPlan")}</h3>
                   <div className="text-4xl font-bold text-primary mb-2">
-                    $19.99<span className="text-lg text-gray-400">/month</span>
+                    $19.99<span className="text-lg text-gray-400">{t("pricing.perMonth")}</span>
                   </div>
-                  <p className="text-gray-400">Everything you need to trade like a pro</p>
+                  <p className="text-gray-400">{t("pricing.tradeAsAPro")}</p>
                 </div>
                 
                 <ul className="space-y-4 mb-8">
                   {[
-                    "Unlimited AI chart analysis",
-                    "Swing & scalp trading patterns",
-                    "Advanced risk management",
-                    "Trade journaling system",
-                    "Learning center access",
-                    "Real-time market insights",
-                    "Position calculator",
-                    "AI performance reviews"
+                    t("pricing.feature1"),
+                    t("pricing.feature2"),
+                    t("pricing.feature3"),
+                    t("pricing.feature4"),
+                    t("pricing.feature5"),
+                    t("pricing.feature6"),
+                    t("pricing.feature7"),
+                    t("pricing.feature8")
                   ].map((feature, index) => (
                     <li key={feature} className="flex items-center">
                       <Check className="w-5 h-5 text-green-500 mr-3" />
@@ -401,7 +401,7 @@ export default function Landing() {
                   className="w-full py-3"
                   data-testid="button-start-trial"
                 >
-                  Start Free Trial
+                  {t("pricing.startFreeTrial")}
                 </Button>
               </CardContent>
             </Card>
@@ -461,21 +461,21 @@ export default function Landing() {
                 </div>
                 <span className="text-xl font-bold">ScreenTrade</span>
               </div>
-              <p className="text-gray-400">AI mentorship. No gurus—just data.</p>
+              <p className="text-gray-400">{t("footer.tagline")}</p>
             </div>
             
             <div>
-              <h4 className="font-semibold mb-4">Links</h4>
+              <h4 className="font-semibold mb-4">{t("footer.links")}</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">Home</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Dashboard</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Terms</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">Privacy</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t("footer.home")}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t("footer.dashboard")}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t("footer.terms")}</a></li>
+                <li><a href="#" className="hover:text-white transition-colors">{t("footer.privacy")}</a></li>
               </ul>
             </div>
             
             <div>
-              <h4 className="font-semibold mb-4">Connect</h4>
+              <h4 className="font-semibold mb-4">{t("footer.connect")}</h4>
               <div className="flex space-x-4">
                 <a href="#" className="text-gray-400 hover:text-white transition-colors">
                   <Twitter className="w-5 h-5" />
@@ -490,7 +490,7 @@ export default function Landing() {
             </div>
             
             <div>
-              <h4 className="font-semibold mb-4">Language</h4>
+              <h4 className="font-semibold mb-4">{t("footer.language")}</h4>
               <select className="bg-secondary text-white border border-border rounded-md px-3 py-2">
                 <option value="en">English</option>
                 <option value="pt">Português</option>
@@ -500,7 +500,7 @@ export default function Landing() {
           </div>
           
           <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 ScreenTrade AI. All rights reserved.</p>
+            <p>{t("footer.copyright")}</p>
           </div>
         </div>
       </footer>
