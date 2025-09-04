@@ -29,13 +29,49 @@ export default function FinancialManager() {
     balance: 10000
   });
 
-  // Configurações automáticas fixas para opções binárias
-  const autoConfig = {
-    riskPerTrade: 2, // 2% do saldo
-    stopLossDaily: 6, // 6% do saldo
-    stopGainDaily: 10, // 10% do saldo
-    winRate: 70 // 70% de taxa de acerto
+  // Configurações automáticas calculadas baseadas no saldo
+  const calculateAutoConfig = (balance: number) => {
+    // Lógica progressiva baseada no saldo da conta
+    let riskPerTrade = 2;
+    let stopLossDaily = 6;
+    let stopGainDaily = 10;
+    let winRate = 70;
+
+    if (balance <= 5000) {
+      // Conta pequena - conservador
+      riskPerTrade = 1.5;
+      stopLossDaily = 4;
+      stopGainDaily = 8;
+      winRate = 75; // Taxa maior por ser mais conservador
+    } else if (balance <= 15000) {
+      // Conta média - equilibrado
+      riskPerTrade = 2;
+      stopLossDaily = 6;
+      stopGainDaily = 10;
+      winRate = 70;
+    } else if (balance <= 50000) {
+      // Conta grande - moderadamente agressivo
+      riskPerTrade = 2.5;
+      stopLossDaily = 8;
+      stopGainDaily = 12;
+      winRate = 68;
+    } else {
+      // Conta muito grande - mais agressivo
+      riskPerTrade = 3;
+      stopLossDaily = 10;
+      stopGainDaily = 15;
+      winRate = 65;
+    }
+
+    return {
+      riskPerTrade,
+      stopLossDaily,
+      stopGainDaily,
+      winRate
+    };
   };
+
+  const autoConfig = calculateAutoConfig(settings.balance || 0);
 
   // Carregar dados do localStorage
   useEffect(() => {
@@ -193,32 +229,42 @@ export default function FinancialManager() {
                   <p className="text-sm text-gray-400 font-medium">📊 Configurações Automáticas</p>
                   
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="bg-gray-800 p-3 rounded-lg">
+                    <div className="bg-gray-800 p-3 rounded-lg border border-green-500/20">
                       <p className="text-xs text-gray-400">Risco por Trade</p>
                       <p className="text-lg font-bold text-green-400">{autoConfig.riskPerTrade}%</p>
+                      <p className="text-xs text-green-300">Projetado</p>
                     </div>
                     
-                    <div className="bg-gray-800 p-3 rounded-lg">
+                    <div className="bg-gray-800 p-3 rounded-lg border border-blue-500/20">
                       <p className="text-xs text-gray-400">Taxa de Acerto</p>
                       <p className="text-lg font-bold text-blue-400">{autoConfig.winRate}%</p>
+                      <p className="text-xs text-blue-300">Estimativa</p>
                     </div>
                     
-                    <div className="bg-gray-800 p-3 rounded-lg">
-                      <p className="text-xs text-gray-400">Stop Loss</p>
+                    <div className="bg-gray-800 p-3 rounded-lg border border-red-500/20">
+                      <p className="text-xs text-gray-400">Stop Loss Diário</p>
                       <p className="text-lg font-bold text-red-400">{autoConfig.stopLossDaily}%</p>
+                      <p className="text-xs text-red-300">Automático</p>
                     </div>
                     
-                    <div className="bg-gray-800 p-3 rounded-lg">
-                      <p className="text-xs text-gray-400">Stop Gain</p>
+                    <div className="bg-gray-800 p-3 rounded-lg border border-green-500/20">
+                      <p className="text-xs text-gray-400">Stop Gain Diário</p>
                       <p className="text-lg font-bold text-green-400">{autoConfig.stopGainDaily}%</p>
+                      <p className="text-xs text-green-300">Calculado</p>
                     </div>
                   </div>
                   
                   <div className="bg-blue-900/20 border border-blue-500/30 p-3 rounded-lg">
-                    <p className="text-xs text-blue-300 mb-1">💡 Sistema Automático</p>
-                    <p className="text-xs text-gray-300">
-                      Todas as configurações são calculadas automaticamente com base no seu saldo para otimizar os resultados em opções binárias.
+                    <p className="text-xs text-blue-300 mb-1">🎯 Sistema Inteligente</p>
+                    <p className="text-xs text-gray-300 mb-2">
+                      Os valores são calculados automaticamente baseados no seu saldo:
                     </p>
+                    <div className="text-xs text-gray-400 space-y-1">
+                      {settings.balance <= 5000 && <p>• Perfil Conservador (saldo até R$ 5.000)</p>}
+                      {settings.balance > 5000 && settings.balance <= 15000 && <p>• Perfil Equilibrado (saldo R$ 5.001 - R$ 15.000)</p>}
+                      {settings.balance > 15000 && settings.balance <= 50000 && <p>• Perfil Moderado (saldo R$ 15.001 - R$ 50.000)</p>}
+                      {settings.balance > 50000 && <p>• Perfil Agressivo (saldo acima de R$ 50.000)</p>}
+                    </div>
                   </div>
                 </div>
               </CardContent>
