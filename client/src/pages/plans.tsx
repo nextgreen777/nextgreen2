@@ -86,7 +86,7 @@ export default function Plans() {
                 <div className="grid md:grid-cols-3 gap-6 mb-6">
                   <div>
                     <div className="text-gray-400 text-sm">{t("plans.nextBilling")}</div>
-                    <div className="font-semibold" data-testid="text-billing-date">April 15, 2024</div>
+                    <div className="font-semibold" data-testid="text-billing-date">{t("plans.nextBillingDate")}</div>
                   </div>
                   <div>
                     <div className="text-gray-400 text-sm">{t("plans.amount")}</div>

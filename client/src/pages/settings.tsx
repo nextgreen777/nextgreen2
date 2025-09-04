@@ -144,10 +144,10 @@ export default function Settings() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="UTC-5">UTC-5 (Eastern Time)</SelectItem>
-                        <SelectItem value="UTC-8">UTC-8 (Pacific Time)</SelectItem>
-                        <SelectItem value="UTC+0">UTC+0 (Greenwich Mean Time)</SelectItem>
-                        <SelectItem value="UTC+1">UTC+1 (Central European Time)</SelectItem>
+                        <SelectItem value="UTC-5">{t("settings.easternTime")}</SelectItem>
+                        <SelectItem value="UTC-8">{t("settings.pacificTime")}</SelectItem>
+                        <SelectItem value="UTC+0">{t("settings.greenwich")}</SelectItem>
+                        <SelectItem value="UTC+1">{t("settings.centralEuropean")}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -237,7 +237,7 @@ export default function Settings() {
                 <div className="space-y-4">
                   <div>
                     <div className="text-gray-400 text-sm">{t("settings.accountCreated")}</div>
-                    <div className="font-semibold">March 2024</div>
+                    <div className="font-semibold">{t("settings.accountCreatedDate")}</div>
                   </div>
                   <div>
                     <div className="text-gray-400 text-sm">{t("settings.email")}</div>

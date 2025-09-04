@@ -118,7 +118,7 @@ export default function Dashboard() {
               <h2 className="text-3xl font-bold mb-2" data-testid="text-welcome">
                 {t("dashboard.goodAfternoon")}, {user.name}!
               </h2>
-              <p className="text-gray-400">Thursday, September 4 • {t("dashboard.tradingCommandCenter")}</p>
+              <p className="text-gray-400">{t("dashboard.currentDate")} • {t("dashboard.tradingCommandCenter")}</p>
             </div>
             
             {/* KPI Cards */}

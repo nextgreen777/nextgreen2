@@ -5,14 +5,17 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Sidebar } from "@/components/sidebar";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { LearningTopics } from "@/components/learning-topics";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 export default function LearningCenter() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [lessonQuery, setLessonQuery] = useState("");
   const [categoriesOpen, setCategoriesOpen] = useState(false);
@@ -25,23 +28,23 @@ export default function LearningCenter() {
   const handleCreateLesson = () => {
     if (!lessonQuery.trim()) {
       toast({
-        title: "Enter a topic",
-        description: "Please describe what you'd like to learn about.",
+        title: t("learning.enterTopic"),
+        description: t("learning.describeTopic"),
         variant: "destructive",
       });
       return;
     }
 
     toast({
-      title: "Creating Custom Lesson",
-      description: `Generating personalized lesson on: ${lessonQuery}`,
+      title: t("learning.creatingLesson"),
+      description: t("learning.generatingLesson"),
     });
 
     // Simulate lesson creation
     setTimeout(() => {
       toast({
-        title: "Lesson Ready!",
-        description: "Your personalized trading lesson has been created.",
+        title: t("learning.lessonReady"),
+        description: t("learning.lessonCreated"),
       });
     }, 2000);
   };
@@ -54,8 +57,9 @@ export default function LearningCenter() {
         {/* Topbar */}
         <div className="surface-1 px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Learning Center</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.learning")}</h1>
             <div className="flex items-center space-x-4">
+              <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>
@@ -69,9 +73,9 @@ export default function LearningCenter() {
             transition={{ duration: 0.6 }}
           >
             <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">Learning Center</h2>
+              <h2 className="text-3xl font-bold mb-2">{t("nav.learning")}</h2>
               <p className="text-gray-400">
-                Personalized trading education and resources to enhance your trading skills
+                {t("learning.description")}
               </p>
             </div>
             
@@ -83,16 +87,16 @@ export default function LearningCenter() {
                     <Bot className="w-6 h-6 text-primary" />
                   </div>
                   <div>
-                    <h3 className="text-xl font-semibold">AI Trading Mentor</h3>
+                    <h3 className="text-xl font-semibold">{t("learning.aiMentor")}</h3>
                     <p className="text-gray-400">
-                      Get a custom lesson on any trading topic - just ask what you want to learn
+                      {t("learning.mentorDesc")}
                     </p>
                   </div>
                 </div>
                 
                 <div className="flex gap-4">
                   <Input
-                    placeholder="E.g., How to identify trend reversals, or RSI indicator strategy"
+                    placeholder={t("learning.placeholderExample")}
                     value={lessonQuery}
                     onChange={(e) => setLessonQuery(e.target.value)}
                     className="flex-1"
@@ -102,7 +106,7 @@ export default function LearningCenter() {
                     onClick={handleCreateLesson}
                     data-testid="button-create-lesson"
                   >
-                    Create Lesson
+                    {t("learning.createLesson")}
                   </Button>
                 </div>
               </CardContent>
@@ -111,14 +115,14 @@ export default function LearningCenter() {
             {/* Browse Topics */}
             <div className="mb-8">
               <div className="flex items-center justify-between mb-6">
-                <h3 className="text-xl font-semibold">Browse Topics</h3>
+                <h3 className="text-xl font-semibold">{t("learning.browseTopics")}</h3>
                 <Button
                   variant="outline"
                   onClick={() => setCategoriesOpen(!categoriesOpen)}
                   className="flex items-center gap-2"
                   data-testid="button-categories"
                 >
-                  Categories
+                  {t("learning.categories")}
                   <ChevronDown className={`w-4 h-4 transition-transform ${categoriesOpen ? 'rotate-180' : ''}`} />
                 </Button>
               </div>

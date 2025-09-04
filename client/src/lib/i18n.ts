@@ -935,6 +935,238 @@ export const translations: Translations = {
     en: "© 2024 ScreenTrade AI. All rights reserved.",
     pt: "© 2024 ScreenTrade AI. Todos os direitos reservados.",
     es: "© 2024 ScreenTrade AI. Todos los derechos reservados."
+  },
+
+  // Additional dashboard translations
+  "dashboard.currentDate": {
+    en: "Thursday, September 4",
+    pt: "Quinta-feira, 4 de Setembro", 
+    es: "Jueves, 4 de Septiembre"
+  },
+
+  // Settings additional translations  
+  "settings.accountCreatedDate": {
+    en: "March 2024",
+    pt: "Março 2024",
+    es: "Marzo 2024"
+  },
+  "settings.easternTime": {
+    en: "UTC-5 (Eastern Time)",
+    pt: "UTC-5 (Horário do Leste)",
+    es: "UTC-5 (Hora del Este)"
+  },
+  "settings.pacificTime": {
+    en: "UTC-8 (Pacific Time)", 
+    pt: "UTC-8 (Horário do Pacífico)",
+    es: "UTC-8 (Hora del Pacífico)"
+  },
+  "settings.greenwich": {
+    en: "UTC+0 (Greenwich Mean Time)",
+    pt: "UTC+0 (Horário de Greenwich)",
+    es: "UTC+0 (Hora de Greenwich)"
+  },
+  "settings.centralEuropean": {
+    en: "UTC+1 (Central European Time)",
+    pt: "UTC+1 (Horário da Europa Central)",
+    es: "UTC+1 (Hora de Europa Central)"
+  },
+
+  // Plans additional translations
+  "plans.nextBillingDate": {
+    en: "April 15, 2024",
+    pt: "15 de Abril, 2024",
+    es: "15 de Abril, 2024"
+  },
+
+  // Trade Reviews
+  "tradeReview.missingInfo": {
+    en: "Missing Information",
+    pt: "Informações Faltando",
+    es: "Información Faltante"
+  },
+  "tradeReview.uploadAndDescribe": {
+    en: "Please upload a chart image and describe your trade.",
+    pt: "Por favor, faça upload de uma imagem do gráfico e descreva seu trade.",
+    es: "Por favor, sube una imagen del gráfico y describe tu operación."
+  },
+  "tradeReview.analysisComplete": {
+    en: "Trade Analysis Complete!",
+    pt: "Análise de Trade Completa!",
+    es: "¡Análisis de Operación Completo!"
+  },
+  "tradeReview.analysisCompletedDesc": {
+    en: "Your trade review has been analyzed. Check the insights below.",
+    pt: "Sua revisão de trade foi analisada. Confira os insights abaixo.",
+    es: "Tu revisión de operación ha sido analizada. Revisa los insights a continuación."
+  },
+  "tradeReview.patternRecognition": {
+    en: "Pattern Recognition",
+    pt: "Reconhecimento de Padrões",
+    es: "Reconocimiento de Patrones"
+  },
+  "tradeReview.identifyPatterns": {
+    en: "Identify chart patterns",
+    pt: "Identificar padrões de gráfico",
+    es: "Identificar patrones de gráfico"
+  },
+  "tradeReview.personalizedAdvice": {
+    en: "Personalized Advice",
+    pt: "Conselhos Personalizados",
+    es: "Consejos Personalizados"
+  },
+  "tradeReview.tailoredRecommendations": {
+    en: "Get tailored recommendations",
+    pt: "Obtenha recomendações personalizadas",
+    es: "Obtén recomendaciones personalizadas"
+  },
+  "tradeReview.riskAnalysis": {
+    en: "Risk Analysis",
+    pt: "Análise de Risco",
+    es: "Análisis de Riesgo"
+  },
+  "tradeReview.optimizeRisk": {
+    en: "Optimize your risk/reward",
+    pt: "Otimize seu risco/recompensa",
+    es: "Optimiza tu riesgo/recompensa"
+  },
+  "tradeReview.uploadDesc": {
+    en: "Upload your trade data or screenshots to get personalized feedback, performance metrics, and educational insights to improve your trading",
+    pt: "Faça upload dos seus dados de trade ou capturas de tela para obter feedback personalizado, métricas de desempenho e insights educacionais para melhorar seu trading",
+    es: "Sube tus datos de operación o capturas de pantalla para obtener feedback personalizado, métricas de rendimiento y insights educacionales para mejorar tu trading"
+  },
+  "tradeReview.tradeAnalysis": {
+    en: "Trade Analysis",
+    pt: "Análise de Trade",
+    es: "Análisis de Operación"
+  },
+  "tradeReview.submitDesc": {
+    en: "Submit your completed trade for AI-powered review and personalized improvement tips",
+    pt: "Envie seu trade completo para revisão com IA e dicas de melhoria personalizadas",
+    es: "Envía tu operación completa para revisión con IA y consejos de mejora personalizados"
+  },
+  "tradeReview.uploadImage": {
+    en: "Upload Trade Image",
+    pt: "Fazer Upload da Imagem do Trade",
+    es: "Subir Imagen de la Operación"
+  },
+  "tradeReview.describeTrade": {
+    en: "Describe Your Trade",
+    pt: "Descreva Seu Trade",
+    es: "Describe Tu Operación"
+  },
+  "tradeReview.placeholderDesc": {
+    en: "Tell us about your trade setup, what you were thinking, and what happened...",
+    pt: "Conte-nos sobre a configuração do seu trade, o que você estava pensando e o que aconteceu...",
+    es: "Cuéntanos sobre la configuración de tu operación, qué estabas pensando y qué pasó..."
+  },
+  "tradeReview.outcome": {
+    en: "Outcome",
+    pt: "Resultado",
+    es: "Resultado"
+  },
+  "tradeReview.win": {
+    en: "Win",
+    pt: "Ganho",
+    es: "Ganancia"
+  },
+  "tradeReview.loss": {
+    en: "Loss",
+    pt: "Perda",
+    es: "Pérdida"
+  },
+  "tradeReview.breakeven": {
+    en: "Break Even",
+    pt: "Empate",
+    es: "Punto de Equilibrio"
+  },
+  "tradeReview.analyzing": {
+    en: "Analyzing...",
+    pt: "Analisando...",
+    es: "Analizando..."
+  },
+  "tradeReview.analyzeMyTrade": {
+    en: "Analyze My Trade",
+    pt: "Analisar Meu Trade",
+    es: "Analizar Mi Operación"
+  },
+
+  // Learning Center
+  "learning.creatingLesson": {
+    en: "Creating Custom Lesson",
+    pt: "Criando Lição Personalizada",
+    es: "Creando Lección Personalizada"
+  },
+  "learning.lessonReady": {
+    en: "Lesson Ready!",
+    pt: "Lição Pronta!",
+    es: "¡Lección Lista!"
+  },
+  "learning.enterTopic": {
+    en: "Enter a topic",
+    pt: "Digite um tópico",
+    es: "Ingresa un tema"
+  },
+  "learning.describeTopic": {
+    en: "Please describe what you'd like to learn about.",
+    pt: "Por favor, descreva sobre o que gostaria de aprender.",
+    es: "Por favor, describe sobre qué te gustaría aprender."
+  },
+  "learning.generatingLesson": {
+    en: "Generating personalized lesson",
+    pt: "Gerando lição personalizada",
+    es: "Generando lección personalizada"
+  },
+  "learning.lessonCreated": {
+    en: "Your personalized trading lesson has been created.",
+    pt: "Sua lição de trading personalizada foi criada.",
+    es: "Tu lección de trading personalizada ha sido creada."
+  },
+  "learning.description": {
+    en: "Personalized trading education and resources to enhance your trading skills",
+    pt: "Educação de trading personalizada e recursos para aprimorar suas habilidades de trading",
+    es: "Educación de trading personalizada y recursos para mejorar tus habilidades de trading"
+  },
+  "learning.aiMentor": {
+    en: "AI Trading Mentor",
+    pt: "Mentor de Trading com IA",
+    es: "Mentor de Trading con IA"
+  },
+  "learning.mentorDesc": {
+    en: "Get a custom lesson on any trading topic - just ask what you want to learn",
+    pt: "Obtenha uma lição personalizada sobre qualquer tópico de trading - apenas pergunte o que deseja aprender",
+    es: "Obtén una lección personalizada sobre cualquier tema de trading - solo pregunta qué quieres aprender"
+  },
+  "learning.placeholderExample": {
+    en: "E.g., How to identify trend reversals, or RSI indicator strategy",
+    pt: "Ex.: Como identificar reversões de tendência, ou estratégia do indicador RSI",
+    es: "Ej.: Cómo identificar reversiones de tendencia, o estrategia del indicador RSI"
+  },
+  "learning.createLesson": {
+    en: "Create Lesson",
+    pt: "Criar Lição",
+    es: "Crear Lección"
+  },
+  "learning.browseTopics": {
+    en: "Browse Topics",
+    pt: "Navegar Tópicos",
+    es: "Explorar Temas"
+  },
+  "learning.categories": {
+    en: "Categories",
+    pt: "Categorias",
+    es: "Categorías"
+  },
+
+  // Not Found page
+  "notFound.title": {
+    en: "404 Page Not Found",
+    pt: "404 Página Não Encontrada",
+    es: "404 Página No Encontrada"
+  },
+  "notFound.description": {
+    en: "Did you forget to add the page to the router?",
+    pt: "Você esqueceu de adicionar a página ao roteador?",
+    es: "¿Olvidaste agregar la página al enrutador?"
   }
 };
 

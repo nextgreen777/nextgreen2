@@ -8,15 +8,18 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sidebar } from "@/components/sidebar";
+import { LanguageSwitcher } from "@/components/language-switcher";
 import { FinancialDisclaimer } from "@/components/financial-disclaimer";
 import { ChartUpload } from "@/components/chart-upload";
 import { useAuth } from "@/hooks/use-auth";
+import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 
 export default function TradeReviews() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
+  const { t } = useLanguage();
   const { toast } = useToast();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [tradeDescription, setTradeDescription] = useState("");
@@ -32,8 +35,8 @@ export default function TradeReviews() {
   const handleAnalyzeTrade = async () => {
     if (!selectedFile || !tradeDescription) {
       toast({
-        title: "Missing Information",
-        description: "Please upload a chart image and describe your trade.",
+        title: t("tradeReview.missingInfo"),
+        description: t("tradeReview.uploadAndDescribe"),
         variant: "destructive",
       });
       return;
@@ -45,8 +48,8 @@ export default function TradeReviews() {
     setTimeout(() => {
       setIsAnalyzing(false);
       toast({
-        title: "Trade Analysis Complete!",
-        description: "Your trade review has been analyzed. Check the insights below.",
+        title: t("tradeReview.analysisComplete"),
+        description: t("tradeReview.analysisCompletedDesc"),
       });
     }, 3000);
   };
@@ -54,18 +57,18 @@ export default function TradeReviews() {
   const analysisFeatures = [
     {
       icon: Search,
-      title: "Pattern Recognition",
-      description: "Identify chart patterns"
+      title: t("tradeReview.patternRecognition"),
+      description: t("tradeReview.identifyPatterns")
     },
     {
       icon: UserCheck,
-      title: "Personalized Advice",
-      description: "Get tailored recommendations"
+      title: t("tradeReview.personalizedAdvice"),
+      description: t("tradeReview.tailoredRecommendations")
     },
     {
       icon: TrendingUp,
-      title: "Risk Analysis",
-      description: "Optimize your risk/reward"
+      title: t("tradeReview.riskAnalysis"),
+      description: t("tradeReview.optimizeRisk")
     }
   ];
 
@@ -77,8 +80,9 @@ export default function TradeReviews() {
         {/* Topbar */}
         <div className="surface-1 px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">Trade Review & Analysis</h1>
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.tradeReviews")}</h1>
             <div className="flex items-center space-x-4">
+              <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>
@@ -92,10 +96,9 @@ export default function TradeReviews() {
             transition={{ duration: 0.6 }}
           >
             <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">Trade Review & Analysis</h2>
+              <h2 className="text-3xl font-bold mb-2">{t("nav.tradeReviews")}</h2>
               <p className="text-gray-400">
-                Upload your trade data or screenshots to get personalized feedback, performance metrics, 
-                and educational insights to improve your trading
+                {t("tradeReview.uploadDesc")}
               </p>
             </div>
             
@@ -106,23 +109,23 @@ export default function TradeReviews() {
               <CardContent className="p-0">
                 <h3 className="text-xl font-semibold mb-4 flex items-center">
                   <Search className="w-5 h-5 mr-2 text-primary" />
-                  Trade Analysis
+                  {t("tradeReview.tradeAnalysis")}
                 </h3>
                 <p className="text-gray-400 mb-6">
-                  Submit your completed trade for AI-powered review and personalized improvement tips
+                  {t("tradeReview.submitDesc")}
                 </p>
                 
                 <div className="grid lg:grid-cols-2 gap-6">
                   <div>
-                    <h4 className="font-medium mb-4">Upload Trade Image</h4>
+                    <h4 className="font-medium mb-4">{t("tradeReview.uploadImage")}</h4>
                     <ChartUpload onFileSelect={setSelectedFile} />
                   </div>
                   
                   <div>
-                    <h4 className="font-medium mb-4">Describe Your Trade</h4>
+                    <h4 className="font-medium mb-4">{t("tradeReview.describeTrade")}</h4>
                     <Textarea
                       rows={6}
-                      placeholder="Tell us about your trade setup, what you were thinking, and what happened..."
+                      placeholder={t("tradeReview.placeholderDesc")}
                       value={tradeDescription}
                       onChange={(e) => setTradeDescription(e.target.value)}
                       className="resize-none mb-4"
@@ -131,28 +134,28 @@ export default function TradeReviews() {
                     
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="trade-type">Trade Type</Label>
+                        <Label htmlFor="trade-type">{t("journal.type")}</Label>
                         <Select value={tradeType} onValueChange={setTradeType}>
                           <SelectTrigger data-testid="select-trade-type">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="swing">Swing Trade</SelectItem>
-                            <SelectItem value="scalp">Scalp Trade</SelectItem>
-                            <SelectItem value="day">Day Trade</SelectItem>
+                            <SelectItem value="swing">{t("nav.swingTrading")}</SelectItem>
+                            <SelectItem value="scalp">{t("nav.scalpTrading")}</SelectItem>
+                            <SelectItem value="day">{t("settings.dayTrading")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
-                        <Label htmlFor="outcome">Outcome</Label>
+                        <Label htmlFor="outcome">{t("tradeReview.outcome")}</Label>
                         <Select value={outcome} onValueChange={setOutcome}>
                           <SelectTrigger data-testid="select-outcome">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="win">Win</SelectItem>
-                            <SelectItem value="loss">Loss</SelectItem>
-                            <SelectItem value="breakeven">Break Even</SelectItem>
+                            <SelectItem value="win">{t("tradeReview.win")}</SelectItem>
+                            <SelectItem value="loss">{t("tradeReview.loss")}</SelectItem>
+                            <SelectItem value="breakeven">{t("tradeReview.breakeven")}</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -166,7 +169,7 @@ export default function TradeReviews() {
                     disabled={isAnalyzing || !selectedFile || !tradeDescription}
                     data-testid="button-analyze-trade"
                   >
-                    {isAnalyzing ? "Analyzing..." : "Analyze My Trade"}
+                    {isAnalyzing ? t("tradeReview.analyzing") : t("tradeReview.analyzeMyTrade")}
                   </Button>
                 </div>
               </CardContent>
