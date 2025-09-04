@@ -64,11 +64,18 @@ export default function ScalpTrading() {
       setAnalysisResult(data.analysis || data.analysisDetails);
       setChartPreview(data.processedImage || chartPreview); // Use processed image if available
       setShowAnalysisModal(true);
+      
+      // Switch to history tab and invalidate cache
+      setTimeout(() => {
+        setActiveTab("history");
+      }, 2000); // Show history after modal is closed
+      
       toast({
         title: "Análise Concluída",
-        description: "Sua análise de gráfico está pronta!",
+        description: "Sua análise foi salva no histórico!",
       });
-      queryClient.invalidateQueries({ queryKey: ["/api/analyses", user.id] });
+      queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user.id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
     },
     onError: (error: any) => {
       let title = "Erro na Análise";
