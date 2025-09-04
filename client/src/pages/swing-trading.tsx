@@ -124,9 +124,12 @@ export default function SwingTrading() {
       
       <div className="flex-1 lg:ml-64">
         {/* Topbar */}
-        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
+        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-0" data-testid="text-page-title">{t("nav.swingTrading")}</h1>
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold ml-10 sm:ml-12 lg:ml-0" data-testid="text-page-title">{t("nav.swingTrading")}</h1>
+            <div className="flex lg:hidden items-center space-x-2">
+              <LanguageSwitcher />
+            </div>
             <div className="hidden lg:flex items-center space-x-4">
               <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
@@ -135,26 +138,29 @@ export default function SwingTrading() {
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6">
+        <div className="p-3 sm:p-4 lg:p-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <FinancialDisclaimer />
+            <div className="mb-4 lg:mb-6">
+              <FinancialDisclaimer />
+            </div>
             
-            <div className="grid lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                {/* Chart Analysis */}
-                <Card className="border border-border p-4 lg:p-6 mb-6">
-                  <CardContent className="p-0">
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
-                      <h2 className="text-lg lg:text-xl font-semibold">{t("nav.swingTrading")}</h2>
-                      <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-2">
+            {/* Layout otimizado - sidebar removida pois está vazia */}
+            <div className="w-full max-w-6xl mx-auto">
+              {/* Chart Analysis */}
+              <Card className="border border-border">
+                <CardContent className="p-4 sm:p-6">
+                  <div className="flex flex-col space-y-4 mb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold">{t("nav.swingTrading")}</h2>
+                      <div className="flex flex-col xs:flex-row space-y-2 xs:space-y-0 xs:space-x-2">
                         <Button
                           variant={activeTab === "setup" ? "default" : "secondary"}
                           onClick={() => setActiveTab("setup")}
-                          className="w-full sm:w-auto"
+                          className="w-full xs:w-auto text-sm"
                           data-testid="button-trade-setup"
                         >
                           {t("trading.tradeSetup")}
@@ -162,7 +168,7 @@ export default function SwingTrading() {
                         <Button
                           variant={activeTab === "history" ? "default" : "secondary"}
                           onClick={() => setActiveTab("history")}
-                          className="w-full sm:w-auto"
+                          className="w-full xs:w-auto text-sm"
                           data-testid="button-history"
                         >
                           {t("trading.history")}
@@ -170,22 +176,24 @@ export default function SwingTrading() {
                       </div>
                     </div>
                     
-                    <p className="text-gray-400 mb-6">
+                    <p className="text-gray-400 text-sm sm:text-base">
                       {t("trading.swingDescription")}
                     </p>
-                    
-                    {/* Chart Information */}
-                    <div className="bg-secondary/50 rounded-lg p-4 mb-6">
-                      <h3 className="font-semibold mb-2 flex items-center">
-                        <Info className="w-4 h-4 mr-2 text-primary" />
-                        {t("trading.chartAnalysisInfo")}
-                      </h3>
-                      <p className="text-sm text-gray-400">
-                        {t("trading.chartAnalysisDesc")}
-                      </p>
-                    </div>
-                    
-                    {/* Chart Upload */}
+                  </div>
+                  
+                  {/* Chart Information */}
+                  <div className="bg-secondary/50 rounded-lg p-3 sm:p-4 mb-6">
+                    <h3 className="font-semibold mb-2 flex items-center text-sm sm:text-base">
+                      <Info className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
+                      {t("trading.chartAnalysisInfo")}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-gray-400">
+                      {t("trading.chartAnalysisDesc")}
+                    </p>
+                  </div>
+                  
+                  {/* Chart Upload */}
+                  <div className="w-full">
                     {activeTab === "setup" && (
                       <ChartUpload
                         onFileSelect={handleFileSelect}
@@ -195,18 +203,13 @@ export default function SwingTrading() {
                     )}
                     
                     {activeTab === "history" && (
-                      <div className="text-center py-12">
-                        <p className="text-gray-400">{t("trading.noHistoryYet")}</p>
+                      <div className="text-center py-8 sm:py-12">
+                        <p className="text-gray-400 text-sm sm:text-base">{t("trading.noHistoryYet")}</p>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              </div>
-              
-              {/* Sidebar */}
-              <div className="space-y-6">
-                {/* <RiskCalculator tradingType="swing" /> */}
-              </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </motion.div>
         </div>
