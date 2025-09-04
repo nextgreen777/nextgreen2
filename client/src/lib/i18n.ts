@@ -1241,6 +1241,83 @@ export const translations: Translations = {
     en: "All analysis provided is for educational and informational purposes only. Trading involves risk. Always conduct your own research and consider consulting a financial advisor before making investment decisions.",
     pt: "Todas as análises fornecidas são apenas para fins educacionais e informativos. Trading envolve risco. Sempre conduza sua própria pesquisa e considere consultar um consultor financeiro antes de tomar decisões de investimento.",
     es: "Todos los análisis proporcionados son solo para fines educativos e informativos. El trading involucra riesgo. Siempre realiza tu propia investigación y considera consultar a un asesor financiero antes de tomar decisiones de inversión."
+  },
+
+  // Risk Calculator
+  "riskCalc.title": {
+    en: "Pre-Trade Setup Calculator",
+    pt: "Calculadora de Configuração Pré-Trade",
+    es: "Calculadora de Configuración Pre-Operación"
+  },
+  "riskCalc.description": {
+    en: "Set your risk parameters for trade analysis",
+    pt: "Configure seus parâmetros de risco para análise de trade",
+    es: "Configura tus parámetros de riesgo para análisis de operación"
+  },
+  "riskCalc.accountBalance": {
+    en: "Account Balance ($)",
+    pt: "Saldo da Conta ($)",
+    es: "Saldo de la Cuenta ($)"
+  },
+  "riskCalc.riskPerTrade": {
+    en: "Risk Per Trade (%)",
+    pt: "Risco Por Trade (%)",
+    es: "Riesgo Por Operación (%)"
+  },
+  "riskCalc.recommended": {
+    en: "Recommended",
+    pt: "Recomendado",
+    es: "Recomendado"
+  },
+  "riskCalc.swingRecommended": {
+    en: "1.5% for 4-hour",
+    pt: "1,5% para 4 horas",
+    es: "1.5% para 4 horas"
+  },
+  "riskCalc.scalpRecommended": {
+    en: "0.25% for 1-min scalping",
+    pt: "0,25% para scalping de 1 min",
+    es: "0.25% para scalping de 1 min"
+  },
+  "riskCalc.stopLoss": {
+    en: "Stop Loss (Points)",
+    pt: "Stop Loss (Pontos)",
+    es: "Stop Loss (Puntos)"
+  },
+  "riskCalc.swingStopLoss": {
+    en: "15 points (1.5×ATR for 4-hour)",
+    pt: "15 pontos (1,5×ATR para 4 horas)",
+    es: "15 puntos (1.5×ATR para 4 horas)"
+  },
+  "riskCalc.scalpStopLoss": {
+    en: "5 points (0.5×ATR for 1-min)",
+    pt: "5 pontos (0,5×ATR para 1 min)",
+    es: "5 puntos (0.5×ATR para 1 min)"
+  },
+  "riskCalc.takeProfit": {
+    en: "Take Profit (Points)",
+    pt: "Take Profit (Pontos)",
+    es: "Take Profit (Puntos)"
+  },
+  "riskCalc.autoCalculated": {
+    en: "Auto-calculated at 2:1 risk-reward",
+    pt: "Auto-calculado em 2:1 risco-recompensa",
+    es: "Auto-calculado en 2:1 riesgo-recompensa"
+  },
+  "riskCalc.positionSize": {
+    en: "Position Size",
+    pt: "Tamanho da Posição",
+    es: "Tamaño de Posición"
+  },
+  "riskCalc.shares": {
+    en: "shares",
+    pt: "ações",
+    es: "acciones"
+  },
+  "riskCalc.riskAmount": {
+    en: "Risk Amount",
+    pt: "Valor do Risco",
+    es: "Cantidad de Riesgo"
   }
 };
 

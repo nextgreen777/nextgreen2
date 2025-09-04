@@ -3,12 +3,14 @@ import { Calculator } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
+import { useLanguage } from "@/hooks/use-language";
 
 interface RiskCalculatorProps {
   tradingType: "swing" | "scalp";
 }
 
 export function RiskCalculator({ tradingType }: RiskCalculatorProps) {
+  const { t } = useLanguage();
   const [accountBalance, setAccountBalance] = useState("10000");
   const [riskPerTrade, setRiskPerTrade] = useState(tradingType === "swing" ? "1.25" : "0.25");
   const [stopLoss, setStopLoss] = useState(tradingType === "swing" ? "15" : "5");
@@ -41,13 +43,13 @@ export function RiskCalculator({ tradingType }: RiskCalculatorProps) {
       <CardContent className="p-6">
         <h3 className="text-lg font-semibold mb-4 flex items-center">
           <Calculator className="w-5 h-5 mr-2 text-primary" />
-          Pre-Trade Setup Calculator
+          {t("riskCalc.title")}
         </h3>
-        <p className="text-sm text-gray-400 mb-6">Set your risk parameters for trade analysis</p>
+        <p className="text-sm text-gray-400 mb-6">{t("riskCalc.description")}</p>
         
         <div className="space-y-4">
           <div>
-            <Label htmlFor="balance">Account Balance ($)</Label>
+            <Label htmlFor="balance">{t("riskCalc.accountBalance")}</Label>
             <Input
               id="balance"
               type="number"
@@ -58,7 +60,7 @@ export function RiskCalculator({ tradingType }: RiskCalculatorProps) {
           </div>
           
           <div>
-            <Label htmlFor="risk">Risk Per Trade (%)</Label>
+            <Label htmlFor="risk">{t("riskCalc.riskPerTrade")}</Label>
             <Input
               id="risk"
               type="number"
@@ -68,12 +70,12 @@ export function RiskCalculator({ tradingType }: RiskCalculatorProps) {
               data-testid="input-risk-percent"
             />
             <p className="text-xs text-gray-400 mt-1">
-              Recommended: {tradingType === "swing" ? "1.5% for 4-hour" : "0.25% for 1-min scalping"}
+              {t("riskCalc.recommended")}: {tradingType === "swing" ? t("riskCalc.swingRecommended") : t("riskCalc.scalpRecommended")}
             </p>
           </div>
           
           <div>
-            <Label htmlFor="stopLoss">Stop Loss (Points)</Label>
+            <Label htmlFor="stopLoss">{t("riskCalc.stopLoss")}</Label>
             <Input
               id="stopLoss"
               type="number"
@@ -82,12 +84,12 @@ export function RiskCalculator({ tradingType }: RiskCalculatorProps) {
               data-testid="input-stop-loss"
             />
             <p className="text-xs text-gray-400 mt-1">
-              Recommended: {tradingType === "swing" ? "15 points (1.5×ATR for 4-hour)" : "5 points (0.5×ATR for 1-min)"}
+              {t("riskCalc.recommended")}: {tradingType === "swing" ? t("riskCalc.swingStopLoss") : t("riskCalc.scalpStopLoss")}
             </p>
           </div>
           
           <div>
-            <Label htmlFor="takeProfit">Take Profit (Points)</Label>
+            <Label htmlFor="takeProfit">{t("riskCalc.takeProfit")}</Label>
             <Input
               id="takeProfit"
               type="number"
@@ -95,19 +97,19 @@ export function RiskCalculator({ tradingType }: RiskCalculatorProps) {
               onChange={(e) => setTakeProfit(e.target.value)}
               data-testid="input-take-profit"
             />
-            <p className="text-xs text-gray-400 mt-1">Auto-calculated at 2:1 risk-reward</p>
+            <p className="text-xs text-gray-400 mt-1">{t("riskCalc.autoCalculated")}</p>
           </div>
         </div>
         
         <div className="mt-6 p-4 bg-secondary/50 rounded-lg">
           <div className="flex justify-between items-center">
-            <span className="text-sm text-gray-400">Position Size:</span>
+            <span className="text-sm text-gray-400">{t("riskCalc.positionSize")}:</span>
             <span className="font-medium" data-testid="text-position-size">
-              {positionSize} shares
+              {positionSize} {t("riskCalc.shares")}
             </span>
           </div>
           <div className="flex justify-between items-center mt-2">
-            <span className="text-sm text-gray-400">Risk Amount:</span>
+            <span className="text-sm text-gray-400">{t("riskCalc.riskAmount")}:</span>
             <span className="font-medium" data-testid="text-risk-amount">
               ${riskAmount}
             </span>
