@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -18,28 +19,34 @@ export default function Dashboard() {
     return null;
   }
 
+  // Fetch user statistics
+  const { data: statistics, isLoading: isLoadingStats } = useQuery({
+    queryKey: [`/api/statistics/${user.id}`],
+    enabled: !!user?.id
+  });
+
   const kpiCards = [
     {
       title: t("dashboard.tradesAnalyzed"),
-      value: "87",
+      value: isLoadingStats ? "..." : (statistics?.totalAnalyses || 0).toString(),
       icon: LayoutDashboard,
       color: "text-primary"
     },
     {
       title: t("dashboard.winRate"),
-      value: "73%",
+      value: isLoadingStats ? "..." : `${statistics?.winRate || 0}%`,
       icon: TrendingUp,
       color: "text-green-500"
     },
     {
       title: t("dashboard.profitFactor"),
-      value: "2.4",
+      value: isLoadingStats ? "..." : (statistics?.profitFactor || 0).toString(),
       icon: Activity,
       color: "text-primary"
     },
     {
       title: t("dashboard.lessonsCompleted"),
-      value: "12",
+      value: isLoadingStats ? "..." : (statistics?.monthlyAnalyses || 0).toString(),
       icon: GraduationCap,
       color: "text-primary"
     }

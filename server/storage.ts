@@ -202,6 +202,66 @@ export class MemStorage implements IStorage {
     return analysis;
   }
 
+  // User statistics methods
+  async getUserStatistics(userId: string): Promise<{
+    totalAnalyses: number;
+    swingAnalyses: number;
+    scalpAnalyses: number;
+    winRate: number;
+    profitFactor: number;
+    totalTrades: number;
+    winningTrades: number;
+    losingTrades: number;
+    avgConfidence: number;
+    monthlyAnalyses: number;
+  }> {
+    // Get chart analyses
+    const analyses = await this.getChartAnalyses(userId);
+    const swingAnalyses = analyses.filter(a => a.type === 'swing').length;
+    const scalpAnalyses = analyses.filter(a => a.type === 'scalp').length;
+    
+    // Get trade journal entries
+    const trades = await this.getTradeJournals(userId);
+    const winningTrades = trades.filter(t => t.outcome === 'win').length;
+    const losingTrades = trades.filter(t => t.outcome === 'loss').length;
+    const totalTrades = trades.length;
+    
+    // Calculate win rate
+    const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
+    
+    // Calculate profit factor
+    const totalWins = trades.filter(t => t.outcome === 'win').reduce((sum, t) => sum + (Number(t.result) || 0), 0);
+    const totalLosses = Math.abs(trades.filter(t => t.outcome === 'loss').reduce((sum, t) => sum + (Number(t.result) || 0), 0));
+    const profitFactor = totalLosses > 0 ? totalWins / totalLosses : totalWins > 0 ? totalWins : 0;
+    
+    // Calculate average confidence
+    const analysesWithConfidence = analyses.filter(a => a.confidence !== null);
+    const avgConfidence = analysesWithConfidence.length > 0 
+      ? analysesWithConfidence.reduce((sum, a) => sum + (a.confidence || 0), 0) / analysesWithConfidence.length
+      : 0;
+    
+    // Get monthly analyses
+    const thisMonth = new Date();
+    thisMonth.setDate(1);
+    thisMonth.setHours(0, 0, 0, 0);
+    const monthlyAnalyses = analyses.filter(a => 
+      a.createdAt && new Date(a.createdAt) >= thisMonth
+    ).length;
+
+    return {
+      totalAnalyses: analyses.length,
+      swingAnalyses,
+      scalpAnalyses,
+      winRate: Math.round(winRate),
+      profitFactor: Math.round(profitFactor * 100) / 100,
+      totalTrades,
+      winningTrades,
+      losingTrades,
+      avgConfidence: Math.round(avgConfidence),
+      monthlyAnalyses
+    };
+  }
+
   // Trade journal methods
   async getTradeJournals(userId: string): Promise<TradeJournal[]> {
     return Array.from(this.tradeJournals.values())

@@ -1483,6 +1483,16 @@ export const translations: Translations = {
     pt: "Ainda não há histórico de trading. Comece a analisar gráficos para construir seu registro de trading.",
     es: "Aún no hay historial de trading. Comienza a analizar gráficos para construir tu registro de trading."
   },
+  "trading.startAnalyzing": {
+    en: "Start analyzing charts to build your trading record.",
+    pt: "Comece a analisar gráficos para construir seu registro de trading.",
+    es: "Comienza a analizar gráficos para construir tu registro de trading."
+  },
+  "trading.analysisHistory": {
+    en: "Analysis History",
+    pt: "Histórico de Análises",
+    es: "Historial de Análisis"
+  },
   "trading.swingTips": {
     en: "Swing Trading Tips",
     pt: "Dicas de Swing Trading",

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChartUpload } from "@/components/chart-upload";
@@ -9,12 +9,14 @@ import { FinancialDisclaimer } from "@/components/financial-disclaimer";
 import { AnalysisModal } from "@/components/analysis-modal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Info, Map } from "lucide-react";
+import { Info, Map, Calendar, BarChart, Target, TrendingUp } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { format } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export default function SwingTrading() {
   const [, setLocation] = useLocation();
@@ -118,6 +120,95 @@ export default function SwingTrading() {
     }
   ];
 
+  // History Tab Component
+  function HistoryTab({ userId, tradingType }: { userId: string; tradingType: string }) {
+    const { data: analyses, isLoading } = useQuery({
+      queryKey: [`/api/analyses/${userId}`],
+      enabled: !!userId
+    });
+
+    const filteredAnalyses = analyses?.filter((analysis: any) => analysis.type === tradingType) || [];
+
+    if (isLoading) {
+      return (
+        <div className="text-center py-8">
+          <p className="text-gray-400">{t("common.loading")}...</p>
+        </div>
+      );
+    }
+
+    if (filteredAnalyses.length === 0) {
+      return (
+        <div className="text-center py-8">
+          <TrendingUp className="w-12 h-12 text-gray-600 mx-auto mb-4" />
+          <p className="text-gray-400 text-sm sm:text-base mb-2">{t("trading.noHistoryYet")}</p>
+          <p className="text-gray-500 text-xs sm:text-sm">{t("trading.startAnalyzing")}</p>
+        </div>
+      );
+    }
+
+    return (
+      <div className="space-y-4">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="font-semibold text-sm sm:text-base">
+            {t("trading.analysisHistory")} ({filteredAnalyses.length})
+          </h3>
+        </div>
+        
+        <div className="grid gap-4">
+          {filteredAnalyses.map((analysis: any) => (
+            <Card key={analysis.id} className="border border-border">
+              <CardContent className="p-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  {/* Data e Tipo */}
+                  <div className="space-y-2">
+                    <div className="flex items-center text-xs text-gray-400">
+                      <Calendar className="w-3 h-3 mr-1" />
+                      {format(new Date(analysis.createdAt), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                    </div>
+                    <div className="flex items-center">
+                      <BarChart className="w-4 h-4 mr-2 text-primary" />
+                      <span className="font-medium text-sm">{analysis.pattern || "Padrão não identificado"}</span>
+                    </div>
+                  </div>
+                  
+                  {/* Confiança e Recomendação */}
+                  <div className="space-y-2">
+                    <div className="flex items-center">
+                      <Target className="w-4 h-4 mr-2 text-green-500" />
+                      <span className="text-sm">
+                        Confiança: <span className="font-bold">{analysis.confidence || 0}%</span>
+                      </span>
+                    </div>
+                    <div className="text-xs text-gray-400">
+                      {analysis.recommendation || "Sem recomendação"}
+                    </div>
+                  </div>
+                  
+                  {/* Preços */}
+                  <div className="space-y-1 text-xs">
+                    {analysis.entryPrice && (
+                      <div>Entrada: <span className="font-mono">${analysis.entryPrice}</span></div>
+                    )}
+                    {analysis.stopLoss && (
+                      <div>Stop: <span className="font-mono text-red-400">${analysis.stopLoss}</span></div>
+                    )}
+                    {analysis.takeProfit && (
+                      <div>Target: <span className="font-mono text-green-400">${analysis.takeProfit}</span></div>
+                    )}
+                    {analysis.riskReward && (
+                      <div>R/R: <span className="font-bold">{analysis.riskReward}</span></div>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="dashboard-bg text-white min-h-screen flex">
       <Sidebar />
@@ -203,9 +294,7 @@ export default function SwingTrading() {
                     )}
                     
                     {activeTab === "history" && (
-                      <div className="text-center py-8 sm:py-12">
-                        <p className="text-gray-400 text-sm sm:text-base">{t("trading.noHistoryYet")}</p>
-                      </div>
+                      <HistoryTab userId={user.id} tradingType="swing" />
                     )}
                   </div>
                 </CardContent>

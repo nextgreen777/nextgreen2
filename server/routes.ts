@@ -75,6 +75,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User statistics route (protected)
+  app.get("/api/statistics/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
+    try {
+      const statistics = await storage.getUserStatistics(req.params.userId);
+      res.json(statistics);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get user statistics" });
+    }
+  });
+
   // Trade Review Analysis endpoint - educative feedback for completed trades
   app.post("/api/trade-review", requireAuth, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
@@ -195,7 +205,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysisData = {
         userId: user.id, // Use authenticated user ID
         type: req.body.type || "swing",
-        chartUrl: `data:image/png;base64,${processedImage}`, // Store processed image
+        imageUrl: `data:image/png;base64,${processedImage}`, // Store processed image
         analysis: aiAnalysis,
         confidence: aiAnalysis.signalConfidence,
         pattern: aiAnalysis.pattern,
@@ -203,8 +213,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         entryPrice: aiAnalysis.entryZone || "",
         stopLoss: "",
         takeProfit: "",
-        riskReward: "N/A",
-        timeframe: aiAnalysis.timeframe
+        riskReward: "N/A"
       };
 
       const validatedData = insertChartAnalysisSchema.parse(analysisData);
