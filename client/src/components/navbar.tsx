@@ -1,0 +1,71 @@
+import { Button } from "@/components/ui/button";
+import { LanguageSwitcher } from "./language-switcher";
+import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
+
+interface NavbarProps {
+  onLogin: () => void;
+  onSignup: () => void;
+}
+
+export function Navbar({ onLogin, onSignup }: NavbarProps) {
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+
+  const handleDashboard = () => {
+    if (user) {
+      setLocation("/dashboard");
+    } else {
+      onLogin();
+    }
+  };
+
+  return (
+    <nav className="border-b border-gray-800 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto flex items-center justify-between h-16">
+        <div className="flex items-center space-x-2">
+          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
+            ST
+          </div>
+          <span className="text-xl font-bold">ScreenTrade</span>
+        </div>
+        
+        <div className="hidden md:flex items-center space-x-8">
+          <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">
+            Pricing
+          </a>
+          <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
+            FAQ
+          </a>
+          {user ? (
+            <Button 
+              onClick={handleDashboard}
+              variant="outline"
+              data-testid="button-dashboard"
+            >
+              Dashboard
+            </Button>
+          ) : (
+            <>
+              <button 
+                onClick={onLogin}
+                className="text-gray-300 hover:text-white transition-colors"
+                data-testid="button-login"
+              >
+                Login
+              </button>
+              <Button 
+                onClick={onSignup}
+                data-testid="button-signup"
+              >
+                Sign Up
+              </Button>
+            </>
+          )}
+        </div>
+
+        <LanguageSwitcher />
+      </div>
+    </nav>
+  );
+}

@@ -1,0 +1,150 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
+
+interface AuthModalProps {
+  type: "login" | "signup";
+  onClose: () => void;
+  onSwitch: (type: "login" | "signup") => void;
+}
+
+export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
+  const [, setLocation] = useLocation();
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    password: ""
+  });
+  const [isLoading, setIsLoading] = useState(false);
+  const { login, register } = useAuth();
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+
+    try {
+      if (type === "login") {
+        await login(formData.email, formData.password);
+        toast({
+          title: "Welcome back!",
+          description: "You have been successfully logged in.",
+        });
+      } else {
+        await register(formData.name, formData.email, formData.password);
+        toast({
+          title: "Account created!",
+          description: "Welcome to ScreenTrade. Let's start analyzing charts!",
+        });
+      }
+      onClose();
+      setLocation("/dashboard");
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Something went wrong",
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        transition={{ duration: 0.2 }}
+      >
+        <Card className="max-w-md w-full mx-4 relative">
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 text-gray-400 hover:text-white z-10"
+            data-testid="button-close-modal"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          
+          <CardContent className="p-8">
+            <h2 className="text-2xl font-bold mb-6 text-center">
+              {type === "login" ? "Welcome Back" : "Get Started"}
+            </h2>
+            
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {type === "signup" && (
+                <div>
+                  <Label htmlFor="name">Full Name</Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="John Doe"
+                    value={formData.name}
+                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    required
+                    data-testid="input-name"
+                  />
+                </div>
+              )}
+              
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="your@email.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  required
+                  data-testid="input-email"
+                />
+              </div>
+              
+              <div>
+                <Label htmlFor="password">Password</Label>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="••••••••"
+                  value={formData.password}
+                  onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                  required
+                  data-testid="input-password"
+                />
+              </div>
+              
+              <Button 
+                type="submit" 
+                className="w-full"
+                disabled={isLoading}
+                data-testid="button-submit"
+              >
+                {isLoading ? "Please wait..." : type === "login" ? "Sign In" : "Create Account"}
+              </Button>
+            </form>
+            
+            <p className="text-center text-gray-400 mt-4">
+              {type === "login" ? "Don't have an account? " : "Already have an account? "}
+              <button 
+                type="button"
+                onClick={() => onSwitch(type === "login" ? "signup" : "login")}
+                className="text-primary hover:underline"
+                data-testid="button-switch-mode"
+              >
+                {type === "login" ? "Sign up" : "Sign in"}
+              </button>
+            </p>
+          </CardContent>
+        </Card>
+      </motion.div>
+    </div>
+  );
+}

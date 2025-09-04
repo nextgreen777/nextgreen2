@@ -1,0 +1,148 @@
+import { useState, useRef } from "react";
+import { Upload, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+
+interface ChartUploadProps {
+  onFileSelect: (file: File) => void;
+  onAnalyze?: () => void;
+  isAnalyzing?: boolean;
+}
+
+export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: ChartUploadProps) {
+  const [dragActive, setDragActive] = useState(false);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDrag = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === "dragenter" || e.type === "dragover") {
+      setDragActive(true);
+    } else if (e.type === "dragleave") {
+      setDragActive(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setDragActive(false);
+    
+    const files = e.dataTransfer.files;
+    if (files && files[0]) {
+      handleFileSelect(files[0]);
+    }
+  };
+
+  const handleFileSelect = (file: File) => {
+    // Validate file type
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file");
+      return;
+    }
+
+    // Validate file size (5MB max)
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size must be less than 5MB");
+      return;
+    }
+
+    setSelectedFile(file);
+    onFileSelect(file);
+
+    // Create preview
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setPreview(e.target?.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      handleFileSelect(e.target.files[0]);
+    }
+  };
+
+  const clearFile = () => {
+    setSelectedFile(null);
+    setPreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  if (preview) {
+    return (
+      <Card className="border border-border">
+        <CardContent className="p-6">
+          <div className="relative">
+            <button
+              onClick={clearFile}
+              className="absolute top-2 right-2 bg-red-600 hover:bg-red-700 rounded-full p-1 z-10"
+              data-testid="button-clear-image"
+            >
+              <X className="w-4 h-4" />
+            </button>
+            <img
+              src={preview}
+              alt="Chart preview"
+              className="w-full max-h-96 object-contain rounded-lg"
+              data-testid="img-chart-preview"
+            />
+          </div>
+          <div className="mt-4 text-sm text-gray-400">
+            <p data-testid="text-file-name">File: {selectedFile?.name}</p>
+            <p data-testid="text-file-size">Size: {((selectedFile?.size || 0) / 1024 / 1024).toFixed(2)}MB</p>
+          </div>
+          {onAnalyze && (
+            <Button
+              onClick={onAnalyze}
+              className="w-full mt-4"
+              disabled={isAnalyzing}
+              data-testid="button-analyze-chart"
+            >
+              {isAnalyzing ? "Analyzing..." : "Analyze Chart"}
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <div
+      className={`upload-zone ${dragActive ? "drag-over" : ""}`}
+      onDragEnter={handleDrag}
+      onDragLeave={handleDrag}
+      onDragOver={handleDrag}
+      onDrop={handleDrop}
+      data-testid="upload-zone"
+    >
+      <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+      <h3 className="text-lg font-semibold mb-2">Upload Chart Image</h3>
+      <p className="text-gray-400 mb-4">
+        Drag & drop your trading chart screenshot here, or click to browse
+      </p>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/*"
+        onChange={handleInputChange}
+        className="hidden"
+        data-testid="input-file"
+      />
+      <Button
+        onClick={() => fileInputRef.current?.click()}
+        data-testid="button-select-image"
+      >
+        Select Image
+      </Button>
+      <p className="text-xs text-gray-500 mt-2">
+        Supported formats: JPG, PNG, GIF • Max size: 5MB
+      </p>
+    </div>
+  );
+}

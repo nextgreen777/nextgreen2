@@ -1,0 +1,244 @@
+import { motion } from "framer-motion";
+import { LayoutDashboard, TrendingUp, Activity, Search, GraduationCap, BookOpen } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Sidebar } from "@/components/sidebar";
+import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
+
+export default function Dashboard() {
+  const [, setLocation] = useLocation();
+  const { user } = useAuth();
+
+  if (!user) {
+    setLocation("/");
+    return null;
+  }
+
+  const kpiCards = [
+    {
+      title: "Trades Analyzed",
+      value: "87",
+      icon: LayoutDashboard,
+      color: "text-primary"
+    },
+    {
+      title: "Win Rate",
+      value: "73%",
+      icon: TrendingUp,
+      color: "text-green-500"
+    },
+    {
+      title: "Profit Factor",
+      value: "2.4",
+      icon: Activity,
+      color: "text-primary"
+    },
+    {
+      title: "Lessons Completed",
+      value: "12",
+      icon: GraduationCap,
+      color: "text-primary"
+    }
+  ];
+
+  const tradingTools = [
+    {
+      title: "Swing Trading",
+      description: "Multi-day to multi-week opportunities",
+      icon: TrendingUp,
+      badge: "72% active",
+      badgeColor: "bg-primary/20 text-primary",
+      onClick: () => setLocation("/swing-trading")
+    },
+    {
+      title: "Scalp Trading",
+      description: "Ultra-short term trading opportunities",
+      icon: Activity,
+      badge: "1.9% active",
+      badgeColor: "bg-green-500/20 text-green-500",
+      onClick: () => setLocation("/scalp-trading")
+    }
+  ];
+
+  const quickTools = [
+    {
+      title: "Swing Trading",
+      subtitle: "Popular",
+      icon: TrendingUp,
+      onClick: () => setLocation("/swing-trading")
+    },
+    {
+      title: "Scalp Trading",
+      subtitle: "New",
+      icon: Activity,
+      onClick: () => setLocation("/scalp-trading")
+    },
+    {
+      title: "Review Trades",
+      subtitle: "Technical",
+      icon: Search,
+      onClick: () => setLocation("/trade-reviews")
+    },
+    {
+      title: "Learning Center",
+      subtitle: "Fundamentals",
+      icon: GraduationCap,
+      onClick: () => setLocation("/learning")
+    }
+  ];
+
+  return (
+    <div className="dashboard-bg text-white min-h-screen flex">
+      <Sidebar />
+      
+      <div className="flex-1 ml-64">
+        {/* Topbar */}
+        <div className="surface-1 px-6 py-4 border-b border-gray-700">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-bold" data-testid="text-page-title">Dashboard</h1>
+            <div className="flex items-center space-x-4">
+              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Main Content */}
+        <div className="p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="mb-8">
+              <h2 className="text-3xl font-bold mb-2" data-testid="text-welcome">
+                Good afternoon, {user.name}!
+              </h2>
+              <p className="text-gray-400">Thursday, September 4 • Your trading command center</p>
+            </div>
+            
+            {/* KPI Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+              {kpiCards.map((kpi, index) => (
+                <motion.div
+                  key={kpi.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                >
+                  <Card className="p-6 border border-border">
+                    <CardContent className="p-0">
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="text-gray-400" data-testid={`text-kpi-title-${index}`}>
+                          {kpi.title}
+                        </span>
+                        <kpi.icon className={`w-5 h-5 ${kpi.color}`} />
+                      </div>
+                      <div className="text-2xl font-bold" data-testid={`text-kpi-value-${index}`}>
+                        {kpi.value}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+            
+            {/* Trading Types */}
+            <div className="grid md:grid-cols-2 gap-6 mb-8">
+              {tradingTools.map((tool, index) => (
+                <motion.div
+                  key={tool.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.4 + index * 0.1 }}
+                >
+                  <Card className="p-6 border border-border">
+                    <CardContent className="p-0">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-xl font-semibold" data-testid={`text-tool-title-${index}`}>
+                          {tool.title}
+                        </h3>
+                        <span className={`px-2 py-1 rounded-md text-sm ${tool.badgeColor}`}>
+                          {tool.badge}
+                        </span>
+                      </div>
+                      <p className="text-gray-400 mb-6">{tool.description}</p>
+                      <Button 
+                        onClick={tool.onClick}
+                        className="w-full"
+                        data-testid={`button-analyze-${tool.title.toLowerCase().replace(' ', '-')}`}
+                      >
+                        Analyze {tool.title.split(' ')[0]} Charts
+                      </Button>
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))}
+            </div>
+            
+            {/* Trading Tools */}
+            <div className="mb-8">
+              <h3 className="text-xl font-semibold mb-6">Trading Tools</h3>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {quickTools.map((tool, index) => (
+                  <motion.div
+                    key={tool.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.6 + index * 0.1 }}
+                  >
+                    <Card 
+                      className="p-6 border border-border hover:bg-secondary transition-colors cursor-pointer"
+                      onClick={tool.onClick}
+                    >
+                      <CardContent className="p-0 text-center">
+                        <tool.icon className="w-8 h-8 text-primary mx-auto mb-3" />
+                        <span className="block font-medium" data-testid={`text-quick-tool-${index}`}>
+                          {tool.title}
+                        </span>
+                        <span className="text-sm text-gray-400">{tool.subtitle}</span>
+                      </CardContent>
+                    </Card>
+                  </motion.div>
+                ))}
+              </div>
+            </div>
+            
+            {/* Trading Community */}
+            <div>
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-xl font-semibold">Trading Community</h3>
+                <span className="text-green-500 text-sm flex items-center">
+                  <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
+                  901 traders online
+                </span>
+              </div>
+              
+              <div className="grid md:grid-cols-2 gap-6">
+                <Card className="p-6 border border-border">
+                  <CardContent className="p-0">
+                    <div className="flex items-center mb-4">
+                      <TrendingUp className="w-5 h-5 text-primary mr-2" />
+                      <span className="font-medium">Weekly Analysis</span>
+                    </div>
+                    <p className="text-gray-400">Market sentiment is bullish with strong momentum</p>
+                  </CardContent>
+                </Card>
+                
+                <Card className="p-6 border border-border">
+                  <CardContent className="p-0">
+                    <div className="flex items-center mb-4">
+                      <BookOpen className="w-5 h-5 text-primary mr-2" />
+                      <span className="font-medium">New Content</span>
+                    </div>
+                    <p className="text-gray-400">Advanced pattern recognition guide now available</p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </div>
+  );
+}

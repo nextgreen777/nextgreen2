@@ -1,0 +1,52 @@
+import { Switch, Route } from "wouter";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { queryClient } from "./lib/queryClient";
+import { Toaster } from "@/components/ui/toaster";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider } from "./hooks/use-auth";
+import { LanguageProvider } from "./hooks/use-language";
+
+import Landing from "@/pages/landing";
+import Dashboard from "@/pages/dashboard";
+import SwingTrading from "@/pages/swing-trading";
+import ScalpTrading from "@/pages/scalp-trading";
+import TradeReviews from "@/pages/trade-reviews";
+import LearningCenter from "@/pages/learning-center";
+import Journal from "@/pages/journal";
+import Plans from "@/pages/plans";
+import Settings from "@/pages/settings";
+import NotFound from "@/pages/not-found";
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/" component={Landing} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/swing-trading" component={SwingTrading} />
+      <Route path="/scalp-trading" component={ScalpTrading} />
+      <Route path="/trade-reviews" component={TradeReviews} />
+      <Route path="/learning" component={LearningCenter} />
+      <Route path="/journal" component={Journal} />
+      <Route path="/plans" component={Plans} />
+      <Route path="/settings" component={Settings} />
+      <Route component={NotFound} />
+    </Switch>
+  );
+}
+
+function App() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <LanguageProvider>
+          <TooltipProvider>
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </LanguageProvider>
+      </AuthProvider>
+    </QueryClientProvider>
+  );
+}
+
+export default App;

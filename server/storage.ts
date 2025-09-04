@@ -1,0 +1,239 @@
+import { 
+  type User, 
+  type InsertUser, 
+  type ChartAnalysis, 
+  type InsertChartAnalysis,
+  type TradeJournal,
+  type InsertTradeJournal,
+  type LearningProgress,
+  type InsertLearningProgress
+} from "@shared/schema";
+import { randomUUID } from "crypto";
+
+export interface IStorage {
+  // User management
+  getUser(id: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined>;
+
+  // Chart analyses
+  getChartAnalyses(userId: string): Promise<ChartAnalysis[]>;
+  getChartAnalysis(id: string): Promise<ChartAnalysis | undefined>;
+  createChartAnalysis(analysis: InsertChartAnalysis): Promise<ChartAnalysis>;
+
+  // Trade journal
+  getTradeJournals(userId: string): Promise<TradeJournal[]>;
+  getTradeJournal(id: string): Promise<TradeJournal | undefined>;
+  createTradeJournal(entry: InsertTradeJournal): Promise<TradeJournal>;
+  updateTradeJournal(id: string, updates: Partial<InsertTradeJournal>): Promise<TradeJournal | undefined>;
+  deleteTradeJournal(id: string): Promise<boolean>;
+
+  // Learning progress
+  getLearningProgress(userId: string): Promise<LearningProgress[]>;
+  updateLearningProgress(userId: string, topicId: string, completed: boolean): Promise<LearningProgress>;
+}
+
+export class MemStorage implements IStorage {
+  private users: Map<string, User> = new Map();
+  private chartAnalyses: Map<string, ChartAnalysis> = new Map();
+  private tradeJournals: Map<string, TradeJournal> = new Map();
+  private learningProgress: Map<string, LearningProgress> = new Map();
+
+  constructor() {
+    // Initialize with sample data
+    this.initializeSampleData();
+  }
+
+  private initializeSampleData() {
+    // Create sample user
+    const sampleUser: User = {
+      id: "sample-user-1",
+      email: "trader@example.com",
+      name: "Sample Trader",
+      password: "password123",
+      language: "en",
+      timezone: "UTC-5",
+      currency: "USD",
+      defaultRisk: "1.25",
+      defaultBalance: "10000",
+      tradingStyle: "swing",
+      createdAt: new Date(),
+    };
+    this.users.set(sampleUser.id, sampleUser);
+
+    // Sample trade journal entries
+    const sampleTrades: TradeJournal[] = [
+      {
+        id: "trade-1",
+        userId: sampleUser.id,
+        date: new Date("2024-03-15"),
+        asset: "BTC/USD",
+        type: "swing",
+        setup: "Cup & Handle",
+        risk: "125",
+        result: "250",
+        outcome: "win",
+        notes: "Perfect breakout with volume confirmation",
+        createdAt: new Date("2024-03-15"),
+      },
+      {
+        id: "trade-2",
+        userId: sampleUser.id,
+        date: new Date("2024-03-14"),
+        asset: "ETH/USD",
+        type: "scalp",
+        setup: "Support bounce",
+        risk: "50",
+        result: "-50",
+        outcome: "loss",
+        notes: "False breakout, stopped out",
+        createdAt: new Date("2024-03-14"),
+      },
+    ];
+
+    sampleTrades.forEach(trade => this.tradeJournals.set(trade.id, trade));
+  }
+
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    return this.users.get(id);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    return Array.from(this.users.values()).find(user => user.email === email);
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const id = randomUUID();
+    const user: User = { 
+      ...insertUser,
+      id,
+      language: insertUser.language || "en",
+      timezone: insertUser.timezone || "UTC-5", 
+      currency: insertUser.currency || "USD",
+      defaultRisk: insertUser.defaultRisk || "1.25",
+      defaultBalance: insertUser.defaultBalance || "10000",
+      tradingStyle: insertUser.tradingStyle || "swing",
+      createdAt: new Date(),
+    };
+    this.users.set(id, user);
+    return user;
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, ...updates };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  // Chart analysis methods
+  async getChartAnalyses(userId: string): Promise<ChartAnalysis[]> {
+    return Array.from(this.chartAnalyses.values())
+      .filter(analysis => analysis.userId === userId)
+      .sort((a, b) => {
+        const aTime = a.createdAt?.getTime() || 0;
+        const bTime = b.createdAt?.getTime() || 0;
+        return bTime - aTime;
+      });
+  }
+
+  async getChartAnalysis(id: string): Promise<ChartAnalysis | undefined> {
+    return this.chartAnalyses.get(id);
+  }
+
+  async createChartAnalysis(insertAnalysis: InsertChartAnalysis): Promise<ChartAnalysis> {
+    const id = randomUUID();
+    const analysis: ChartAnalysis = {
+      ...insertAnalysis,
+      id,
+      imageUrl: insertAnalysis.imageUrl || null,
+      analysis: insertAnalysis.analysis || null,
+      confidence: insertAnalysis.confidence || null,
+      pattern: insertAnalysis.pattern || null,
+      recommendation: insertAnalysis.recommendation || null,
+      entryPrice: insertAnalysis.entryPrice || null,
+      stopLoss: insertAnalysis.stopLoss || null,
+      takeProfit: insertAnalysis.takeProfit || null,
+      riskReward: insertAnalysis.riskReward || null,
+      createdAt: new Date(),
+    };
+    this.chartAnalyses.set(id, analysis);
+    return analysis;
+  }
+
+  // Trade journal methods
+  async getTradeJournals(userId: string): Promise<TradeJournal[]> {
+    return Array.from(this.tradeJournals.values())
+      .filter(journal => journal.userId === userId)
+      .sort((a, b) => b.date.getTime() - a.date.getTime());
+  }
+
+  async getTradeJournal(id: string): Promise<TradeJournal | undefined> {
+    return this.tradeJournals.get(id);
+  }
+
+  async createTradeJournal(insertEntry: InsertTradeJournal): Promise<TradeJournal> {
+    const id = randomUUID();
+    const entry: TradeJournal = {
+      ...insertEntry,
+      id,
+      result: insertEntry.result || null,
+      notes: insertEntry.notes || null,
+      outcome: insertEntry.outcome || null,
+      createdAt: new Date(),
+    };
+    this.tradeJournals.set(id, entry);
+    return entry;
+  }
+
+  async updateTradeJournal(id: string, updates: Partial<InsertTradeJournal>): Promise<TradeJournal | undefined> {
+    const entry = this.tradeJournals.get(id);
+    if (!entry) return undefined;
+    
+    const updatedEntry = { ...entry, ...updates };
+    this.tradeJournals.set(id, updatedEntry);
+    return updatedEntry;
+  }
+
+  async deleteTradeJournal(id: string): Promise<boolean> {
+    return this.tradeJournals.delete(id);
+  }
+
+  // Learning progress methods
+  async getLearningProgress(userId: string): Promise<LearningProgress[]> {
+    return Array.from(this.learningProgress.values())
+      .filter(progress => progress.userId === userId);
+  }
+
+  async updateLearningProgress(userId: string, topicId: string, completed: boolean): Promise<LearningProgress> {
+    const existingKey = `${userId}-${topicId}`;
+    const existing = Array.from(this.learningProgress.values())
+      .find(p => p.userId === userId && p.topicId === topicId);
+
+    if (existing) {
+      existing.completed = completed;
+      existing.completedAt = completed ? new Date() : null;
+      this.learningProgress.set(existing.id, existing);
+      return existing;
+    }
+
+    const id = randomUUID();
+    const progress: LearningProgress = {
+      id,
+      userId,
+      topicId,
+      topicTitle: topicId, // Will be updated with actual title
+      completed,
+      completedAt: completed ? new Date() : null,
+      createdAt: new Date(),
+    };
+    this.learningProgress.set(id, progress);
+    return progress;
+  }
+}
+
+export const storage = new MemStorage();
