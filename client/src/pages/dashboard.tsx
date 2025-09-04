@@ -29,25 +29,25 @@ export default function Dashboard() {
   const kpiCards = [
     {
       title: t("dashboard.tradesAnalyzed"),
-      value: isLoadingStats ? "..." : (statistics?.totalAnalyses || 0).toString(),
+      value: isLoadingStats ? "..." : ((statistics as any)?.totalAnalyses || 0).toString(),
       icon: LayoutDashboard,
       color: "text-primary"
     },
     {
       title: t("dashboard.winRate"),
-      value: isLoadingStats ? "..." : `${statistics?.winRate || 0}%`,
+      value: isLoadingStats ? "..." : `${(statistics as any)?.winRate || 0}%`,
       icon: TrendingUp,
       color: "text-green-500"
     },
     {
       title: t("dashboard.profitFactor"),
-      value: isLoadingStats ? "..." : (statistics?.profitFactor || 0).toString(),
+      value: isLoadingStats ? "..." : ((statistics as any)?.profitFactor || 0).toString(),
       icon: Activity,
       color: "text-primary"
     },
     {
       title: t("dashboard.lessonsCompleted"),
-      value: isLoadingStats ? "..." : (statistics?.monthlyAnalyses || 0).toString(),
+      value: isLoadingStats ? "..." : ((statistics as any)?.monthlyAnalyses || 0).toString(),
       icon: GraduationCap,
       color: "text-primary"
     }
