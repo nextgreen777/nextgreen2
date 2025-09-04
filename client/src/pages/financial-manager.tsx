@@ -5,8 +5,9 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
-import { TrendingUp, Calculator, RotateCcw, DollarSign, Target, Calendar, TrendingDown } from "lucide-react";
+import { TrendingUp, Calculator, RotateCcw, DollarSign, Target, Calendar, TrendingDown, ArrowLeft } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { useLocation } from "wouter";
 
 interface FinancialSettings {
   balance: number;
@@ -24,6 +25,7 @@ interface ProjectionData {
 export default function FinancialManager() {
   const { t } = useLanguage();
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   
   // Estados dos inputs
   const [settings, setSettings] = useState<FinancialSettings>({
@@ -130,14 +132,24 @@ export default function FinancialManager() {
             <Calculator className="w-8 h-8 text-primary" />
             <h1 className="text-3xl font-bold">Gestão Financeira</h1>
           </div>
-          <Button
-            onClick={resetPlan}
-            variant="outline"
-            className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
-          >
-            <RotateCcw className="w-4 h-4 mr-2" />
-            Resetar Plano
-          </Button>
+          <div className="flex items-center space-x-3">
+            <Button
+              onClick={() => setLocation('/dashboard')}
+              variant="outline"
+              className="border-primary text-primary hover:bg-primary hover:text-white"
+            >
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Voltar ao Dashboard
+            </Button>
+            <Button
+              onClick={resetPlan}
+              variant="outline"
+              className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+            >
+              <RotateCcw className="w-4 h-4 mr-2" />
+              Resetar Plano
+            </Button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
