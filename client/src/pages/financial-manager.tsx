@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
 import { TrendingUp, Calculator, RotateCcw, DollarSign, Target, Calendar, TrendingDown, ArrowLeft } from "lucide-react";
@@ -11,6 +12,7 @@ import { useLocation } from "wouter";
 
 interface FinancialSettings {
   balance: number;
+  riskProfile: "conservador" | "moderado" | "alto_risco";
 }
 
 interface ProjectionData {
@@ -24,43 +26,40 @@ export default function FinancialManager() {
   const [, setLocation] = useLocation();
   const [selectedPeriod, setSelectedPeriod] = useState("1 Ano");
   
-  // Estados dos inputs - apenas saldo editável
+  // Estados dos inputs - saldo e perfil de risco editáveis
   const [settings, setSettings] = useState<FinancialSettings>({
-    balance: 10000
+    balance: 10000,
+    riskProfile: "moderado"
   });
 
-  // Configurações automáticas calculadas baseadas no saldo
-  const calculateAutoConfig = (balance: number) => {
-    // Lógica progressiva baseada no saldo da conta
+  // Configurações automáticas baseadas no perfil de risco selecionado
+  const calculateAutoConfig = (riskProfile: string) => {
     let riskPerTrade = 2;
     let stopLossDaily = 6;
     let stopGainDaily = 10;
     let winRate = 70;
 
-    if (balance <= 5000) {
-      // Conta pequena - conservador
-      riskPerTrade = 1.5;
-      stopLossDaily = 4;
-      stopGainDaily = 8;
-      winRate = 75; // Taxa maior por ser mais conservador
-    } else if (balance <= 15000) {
-      // Conta média - equilibrado
-      riskPerTrade = 2;
-      stopLossDaily = 6;
-      stopGainDaily = 10;
-      winRate = 70;
-    } else if (balance <= 50000) {
-      // Conta grande - moderadamente agressivo
-      riskPerTrade = 2.5;
-      stopLossDaily = 8;
-      stopGainDaily = 12;
-      winRate = 68;
-    } else {
-      // Conta muito grande - mais agressivo
-      riskPerTrade = 3;
-      stopLossDaily = 10;
-      stopGainDaily = 15;
-      winRate = 65;
+    switch (riskProfile) {
+      case "conservador":
+        riskPerTrade = 1.5;
+        stopLossDaily = 4;
+        stopGainDaily = 8;
+        winRate = 75;
+        break;
+      case "moderado":
+        riskPerTrade = 2.5;
+        stopLossDaily = 6;
+        stopGainDaily = 10;
+        winRate = 70;
+        break;
+      case "alto_risco":
+        riskPerTrade = 4;
+        stopLossDaily = 12;
+        stopGainDaily = 18;
+        winRate = 65;
+        break;
+      default:
+        break;
     }
 
     return {
@@ -71,7 +70,7 @@ export default function FinancialManager() {
     };
   };
 
-  const autoConfig = calculateAutoConfig(settings.balance || 0);
+  const autoConfig = calculateAutoConfig(settings.riskProfile);
 
   // Carregar dados do localStorage
   useEffect(() => {
@@ -163,12 +162,20 @@ export default function FinancialManager() {
 
   const handleBalanceChange = (value: string) => {
     const numValue = parseFloat(value) || 0;
-    setSettings({ balance: numValue });
+    setSettings(prev => ({ ...prev, balance: numValue }));
+  };
+
+  const handleRiskProfileChange = (value: string) => {
+    setSettings(prev => ({ 
+      ...prev, 
+      riskProfile: value as "conservador" | "moderado" | "alto_risco" 
+    }));
   };
 
   const resetPlan = () => {
     const defaultSettings: FinancialSettings = {
-      balance: 10000
+      balance: 10000,
+      riskProfile: "moderado"
     };
     setSettings(defaultSettings);
     localStorage.removeItem("screenTrade:financialSettings");
@@ -224,6 +231,27 @@ export default function FinancialManager() {
                   />
                 </div>
 
+                {/* Select de Perfil de Risco */}
+                <div>
+                  <Label htmlFor="riskProfile" className="text-gray-300">Perfil de Risco</Label>
+                  <Select value={settings.riskProfile} onValueChange={handleRiskProfileChange}>
+                    <SelectTrigger className="bg-surface-1 border-border text-white">
+                      <SelectValue placeholder="Selecione seu perfil" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-surface-1 border-border">
+                      <SelectItem value="conservador" className="text-white hover:bg-gray-700">
+                        🛡️ Conservador
+                      </SelectItem>
+                      <SelectItem value="moderado" className="text-white hover:bg-gray-700">
+                        ⚖️ Moderado
+                      </SelectItem>
+                      <SelectItem value="alto_risco" className="text-white hover:bg-gray-700">
+                        🚀 Alto Risco
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
                 {/* Campos automáticos - apenas visualização */}
                 <div className="space-y-3 pt-4 border-t border-gray-700">
                   <p className="text-sm text-gray-400 font-medium">📊 Configurações Automáticas</p>
@@ -255,15 +283,29 @@ export default function FinancialManager() {
                   </div>
                   
                   <div className="bg-blue-900/20 border border-blue-500/30 p-3 rounded-lg">
-                    <p className="text-xs text-blue-300 mb-1">🎯 Sistema Inteligente</p>
+                    <p className="text-xs text-blue-300 mb-1">🎯 Perfil Ativo</p>
                     <p className="text-xs text-gray-300 mb-2">
-                      Os valores são calculados automaticamente baseados no seu saldo:
+                      Configurações baseadas no seu perfil de risco:
                     </p>
                     <div className="text-xs text-gray-400 space-y-1">
-                      {settings.balance <= 5000 && <p>• Perfil Conservador (saldo até R$ 5.000)</p>}
-                      {settings.balance > 5000 && settings.balance <= 15000 && <p>• Perfil Equilibrado (saldo R$ 5.001 - R$ 15.000)</p>}
-                      {settings.balance > 15000 && settings.balance <= 50000 && <p>• Perfil Moderado (saldo R$ 15.001 - R$ 50.000)</p>}
-                      {settings.balance > 50000 && <p>• Perfil Agressivo (saldo acima de R$ 50.000)</p>}
+                      {settings.riskProfile === "conservador" && (
+                        <div>
+                          <p>🛡️ <span className="text-green-300">Perfil Conservador</span></p>
+                          <p>• Menor risco, maior taxa de acerto</p>
+                        </div>
+                      )}
+                      {settings.riskProfile === "moderado" && (
+                        <div>
+                          <p>⚖️ <span className="text-blue-300">Perfil Moderado</span></p>
+                          <p>• Equilibrio entre risco e retorno</p>
+                        </div>
+                      )}
+                      {settings.riskProfile === "alto_risco" && (
+                        <div>
+                          <p>🚀 <span className="text-red-300">Perfil Alto Risco</span></p>
+                          <p>• Maior risco, maior potencial de ganho</p>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
