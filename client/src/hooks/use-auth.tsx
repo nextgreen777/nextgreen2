@@ -27,13 +27,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
 
   useEffect(() => {
-    // Check for saved user in localStorage
-    const savedUser = localStorage.getItem("screenTrade:user");
-    if (savedUser) {
+    // Check for saved auth in localStorage
+    const savedAuth = localStorage.getItem("screenTrade:auth");
+    if (savedAuth) {
       try {
-        setUser(JSON.parse(savedUser));
+        const authData = JSON.parse(savedAuth);
+        setUser(authData.user);
       } catch (error) {
-        localStorage.removeItem("screenTrade:user");
+        localStorage.removeItem("screenTrade:auth");
+        localStorage.removeItem("screenTrade:user"); // Clean old format
       }
     }
   }, []);
@@ -44,7 +46,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await response.json();
       
       setUser(data.user);
-      localStorage.setItem("screenTrade:user", JSON.stringify(data.user));
+      // Save both user and token
+      const authData = {
+        user: data.user,
+        token: data.token
+      };
+      localStorage.setItem("screenTrade:auth", JSON.stringify(authData));
+      // Remove old format
+      localStorage.removeItem("screenTrade:user");
     } catch (error) {
       throw new Error("Invalid credentials");
     }
@@ -55,8 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const response = await apiRequest("POST", "/api/auth/register", { name, email, password });
       const data = await response.json();
       
-      setUser(data.user);
-      localStorage.setItem("screenTrade:user", JSON.stringify(data.user));
+      // After registration, automatically login to get token
+      await login(email, password);
     } catch (error) {
       throw new Error("Registration failed");
     }
@@ -64,7 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     setUser(null);
-    localStorage.removeItem("screenTrade:user");
+    localStorage.removeItem("screenTrade:auth");
+    localStorage.removeItem("screenTrade:user"); // Clean old format
   };
 
   const updateUser = async (updates: Partial<User>) => {
@@ -75,7 +85,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const updatedUser = await response.json();
       
       setUser(updatedUser);
-      localStorage.setItem("screenTrade:user", JSON.stringify(updatedUser));
+      
+      // Update auth data with new user info, keeping the token
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      if (savedAuth) {
+        const authData = JSON.parse(savedAuth);
+        authData.user = updatedUser;
+        localStorage.setItem("screenTrade:auth", JSON.stringify(authData));
+      }
     } catch (error) {
       throw new Error("Failed to update user");
     }

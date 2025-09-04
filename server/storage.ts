@@ -138,6 +138,7 @@ export class MemStorage implements IStorage {
       ...insertUser,
       id,
       role: insertUser.role || "USER",
+      planId: insertUser.planId || null,
       language: insertUser.language || "en",
       timezone: insertUser.timezone || "UTC-5", 
       currency: insertUser.currency || "USD",

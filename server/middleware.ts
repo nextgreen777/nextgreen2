@@ -96,15 +96,21 @@ export function protectRoute(
       const middlewares: Array<(req: Request, res: Response, next: NextFunction) => void | Promise<void>> = [];
 
       if (options.requireAuth || options.requireAdmin || options.requireOwnership) {
-        middlewares.push(requireAuth);
+        middlewares.push(async (req, res, next) => {
+          await requireAuth(req, res, next);
+        });
       }
 
       if (options.requireAdmin) {
-        middlewares.push(requireAdmin);
+        middlewares.push((req, res, next) => {
+          requireAdmin(req, res, next);
+        });
       }
 
       if (options.requireOwnership) {
-        middlewares.push(requireUserOwnership(options.requireOwnership));
+        middlewares.push((req, res, next) => {
+          requireUserOwnership(options.requireOwnership)(req, res, next);
+        });
       }
 
       // Execute middlewares sequentially
