@@ -10,12 +10,16 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
+  const [language, setLanguage] = useState<Language>("pt");
 
   useEffect(() => {
     const savedLanguage = localStorage.getItem("screenTrade:language") as Language;
     if (savedLanguage && ["en", "pt", "es"].includes(savedLanguage)) {
       setLanguage(savedLanguage);
+    } else if (!savedLanguage) {
+      // Se não há idioma salvo, definir português como padrão
+      setLanguage("pt");
+      localStorage.setItem("screenTrade:language", "pt");
     }
   }, []);
 

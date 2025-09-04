@@ -24,7 +24,7 @@ export const users = pgTable("users", {
   passwordHash: text("password_hash").notNull(), // Changed from password to passwordHash
   role: userRoleEnum("role").default("USER").notNull(),
   planId: varchar("plan_id").references(() => plans.id),
-  language: text("language").default("en"),
+  language: text("language").default("pt"),
   timezone: text("timezone").default("UTC-5"),
   currency: text("currency").default("USD"),
   defaultRisk: decimal("default_risk", { precision: 5, scale: 2 }).default("1.25"),

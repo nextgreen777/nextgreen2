@@ -101,7 +101,10 @@ export async function registerUser(userData: {
     phone: userData.phone || null,
     passwordHash,
     role: userData.role || "USER",
-    planId: freePlan?.id || null
+    planId: freePlan?.id || null,
+    language: "pt", // Definir português como idioma padrão
+    timezone: "UTC-3", // Fuso horário do Brasil
+    currency: "BRL" // Real brasileiro como moeda padrão
   };
 
   const [user] = await db.insert(users).values(newUser).returning();
