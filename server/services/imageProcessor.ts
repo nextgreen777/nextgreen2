@@ -1,5 +1,4 @@
 import { createCanvas, loadImage } from "canvas";
-import * as Jimp from "jimp";
 
 export interface EntryLineData {
   signal: 'BUY' | 'SELL' | 'HOLD';
@@ -18,18 +17,16 @@ export class ImageProcessor {
       // Converter base64 para buffer
       const imageBuffer = Buffer.from(imageBase64, 'base64');
       
-      // Carregar imagem com Jimp para obter dimensões
-      const jimpImage = await Jimp.read(imageBuffer);
-      const width = jimpImage.getWidth();
-      const height = jimpImage.getHeight();
-      
       // Carregar imagem no canvas
       const image = await loadImage(imageBuffer);
-      const canvas = createCanvas(width, height);
+      const canvas = createCanvas(image.width, image.height);
       const ctx = canvas.getContext('2d');
       
       // Desenhar a imagem original
-      ctx.drawImage(image, 0, 0, width, height);
+      ctx.drawImage(image, 0, 0, image.width, image.height);
+      
+      const width = image.width;
+      const height = image.height;
       
       // Configurar estilo da linha baseado no sinal
       const lineColor = this.getLineColor(entryData.signal);
@@ -38,7 +35,7 @@ export class ImageProcessor {
       // Calcular posição vertical da linha (centro da imagem como padrão)
       const lineY = height * 0.5; // Centro vertical
       
-      // Desenhar linha horizontal principal
+      // Desenhar linha horizontal principal  
       ctx.strokeStyle = lineColor;
       ctx.lineWidth = lineWidth;
       ctx.setLineDash([]);
@@ -52,9 +49,10 @@ export class ImageProcessor {
       ctx.lineTo(lineEndX, lineY);
       ctx.stroke();
       
-      // Desenhar setas nas extremidades
-      this.drawArrow(ctx, lineStartX, lineY, entryData.signal, lineWidth);
-      this.drawArrow(ctx, lineEndX, lineY, entryData.signal, lineWidth);
+      // Desenhar setas nas extremidades indicando direção
+      ctx.fillStyle = lineColor;
+      this.drawArrow(ctx, lineStartX + 20, lineY, entryData.signal, lineWidth);
+      this.drawArrow(ctx, lineEndX - 20, lineY, entryData.signal, lineWidth);
       
       // Adicionar texto com informações da entrada
       this.drawEntryText(ctx, width, height, lineY, entryData, lineColor);
@@ -62,10 +60,13 @@ export class ImageProcessor {
       // Converter canvas para base64
       const processedImageBase64 = canvas.toBuffer('image/png').toString('base64');
       
+      console.log("Image processing completed. Entry line added for signal:", entryData.signal);
+      
       return processedImageBase64;
       
     } catch (error) {
       console.error("Erro ao processar imagem:", error);
+      console.log("Returning original image due to error");
       // Retornar imagem original em caso de erro
       return imageBase64;
     }

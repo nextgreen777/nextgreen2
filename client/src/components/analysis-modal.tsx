@@ -77,13 +77,16 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           {/* Chart Preview */}
           {chartImage && (
             <div className="space-y-4">
-              <h3 className="text-lg font-semibold text-white">Gráfico Analisado</h3>
-              <div className="border border-gray-700 rounded-lg overflow-hidden">
+              <h3 className="text-lg font-semibold text-white">Gráfico com Linha de Entrada</h3>
+              <div className="border border-gray-700 rounded-lg overflow-hidden relative">
                 <img 
                   src={chartImage} 
-                  alt="Chart Analysis" 
-                  className="w-full h-auto max-h-80 object-contain bg-gray-800"
+                  alt="Chart with Entry Line" 
+                  className="w-full h-auto max-h-96 object-contain bg-gray-800"
                 />
+                <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
+                  Linha de Entrada Processada
+                </div>
               </div>
             </div>
           )}

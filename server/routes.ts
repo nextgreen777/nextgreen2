@@ -113,12 +113,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);
       
       // Process image to add entry line
+      console.log("Processing image with entry line...", {
+        signal: aiAnalysis.signal,
+        entryZone: aiAnalysis.entryZone,
+        confidence: aiAnalysis.signalConfidence
+      });
+      
       const processedImage = await imageProcessor.drawEntryLine(req.imageBase64, {
         signal: aiAnalysis.signal,
         entryZone: aiAnalysis.entryZone,
         currentPrice: aiAnalysis.currentPrice,
         confidence: aiAnalysis.signalConfidence
       });
+      
+      console.log("Image processed successfully, length:", processedImage.length);
       
       const analysisData = {
         userId: user.id, // Use authenticated user ID
