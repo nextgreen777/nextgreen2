@@ -10,6 +10,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Users, BarChart3, UserCheck, UserX, Edit, Shield } from "lucide-react";
+import { AuthModal } from "@/components/auth-modal";
 
 interface User {
   id: string;
@@ -36,6 +37,8 @@ export default function AdminPanel() {
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "" });
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [loginType, setLoginType] = useState<"login" | "signup">("login");
   const { toast } = useToast();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
@@ -43,7 +46,7 @@ export default function AdminPanel() {
   // Proteção de rota - apenas admins
   useEffect(() => {
     if (!user) {
-      setLocation("/");
+      setShowLoginModal(true);
       return;
     }
     if (user.role !== "ADMIN") {
@@ -57,7 +60,31 @@ export default function AdminPanel() {
     }
   }, [user, setLocation, toast]);
 
-  if (!user || user.role !== "ADMIN") {
+  // Se não estiver logado, mostrar modal de login
+  if (!user) {
+    return (
+      <div className="dashboard-bg text-white min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <Shield className="w-16 h-16 text-primary mx-auto mb-4" />
+          <h1 className="text-2xl font-bold mb-2">Painel Administrativo</h1>
+          <p className="text-gray-400 mb-6">É necessário fazer login como administrador para acessar esta página.</p>
+          <Button onClick={() => setShowLoginModal(true)} className="bg-primary hover:bg-primary/90">
+            Fazer Login como Admin
+          </Button>
+        </div>
+        
+        {showLoginModal && (
+          <AuthModal
+            type={loginType}
+            onClose={() => setShowLoginModal(false)}
+            onSwitch={(type) => setLoginType(type)}
+          />
+        )}
+      </div>
+    );
+  }
+
+  if (user.role !== "ADMIN") {
     return null;
   }
 
