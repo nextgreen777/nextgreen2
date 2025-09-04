@@ -1167,6 +1167,68 @@ export const translations: Translations = {
     en: "Did you forget to add the page to the router?",
     pt: "Você esqueceu de adicionar a página ao roteador?",
     es: "¿Olvidaste agregar la página al enrutador?"
+  },
+
+  // Trading page translations
+  "trading.analysisComplete": {
+    en: "Analysis Complete",
+    pt: "Análise Completa",
+    es: "Análisis Completo"
+  },
+  "trading.analysisResult": {
+    en: "Your chart analysis has been completed successfully",
+    pt: "Sua análise de gráfico foi concluída com sucesso",
+    es: "Tu análisis de gráfico se ha completado exitosamente"
+  },
+  "trading.analysisFailed": {
+    en: "Analysis Failed",
+    pt: "Análise Falhou",
+    es: "Análisis Falló"
+  },
+  "trading.analysisError": {
+    en: "There was an error analyzing your chart. Please try again.",
+    pt: "Houve um erro ao analisar seu gráfico. Tente novamente.",
+    es: "Hubo un error al analizar tu gráfico. Intenta de nuevo."
+  },
+  "trading.swingDescription": {
+    en: "Analyze swing trading opportunities with AI-powered pattern recognition for medium-term position trades lasting days to weeks",
+    pt: "Analise oportunidades de swing trading com reconhecimento de padrões com IA para trades de posição de médio prazo durando dias a semanas",
+    es: "Analiza oportunidades de swing trading con reconocimiento de patrones con IA para operaciones de posición a medio plazo que duran días a semanas"
+  },
+  "trading.chartAnalysisInfo": {
+    en: "Chart Analysis Information",
+    pt: "Informações de Análise de Gráfico",
+    es: "Información de Análisis de Gráfico"
+  },
+  "trading.chartAnalysisDesc": {
+    en: "Upload your charts for AI-powered technical analysis, pattern recognition, and trade recommendations based on proven swing trading strategies",
+    pt: "Faça upload dos seus gráficos para análise técnica com IA, reconhecimento de padrões e recomendações de trade baseadas em estratégias comprovadas de swing trading",
+    es: "Sube tus gráficos para análisis técnico con IA, reconocimiento de patrones y recomendaciones de operación basadas en estrategias probadas de swing trading"
+  },
+  "trading.noHistoryYet": {
+    en: "No trading history yet. Start analyzing charts to build your trading record.",
+    pt: "Ainda não há histórico de trading. Comece a analisar gráficos para construir seu registro de trading.",
+    es: "Aún no hay historial de trading. Comienza a analizar gráficos para construir tu registro de trading."
+  },
+  "trading.swingTips": {
+    en: "Swing Trading Tips",
+    pt: "Dicas de Swing Trading",
+    es: "Consejos de Swing Trading"
+  },
+  "trading.swingTip1": {
+    en: "Focus on daily and 4-hour timeframes for better swing opportunities",
+    pt: "Foque nos timeframes diário e de 4 horas para melhores oportunidades de swing",
+    es: "Enfócate en marcos temporales diarios y de 4 horas para mejores oportunidades de swing"
+  },
+  "trading.swingTip2": {
+    en: "Use support and resistance levels to plan entry and exit points",
+    pt: "Use níveis de suporte e resistência para planejar pontos de entrada e saída",
+    es: "Usa niveles de soporte y resistencia para planificar puntos de entrada y salida"
+  },
+  "trading.swingTip3": {
+    en: "Set stop-losses at 2-3% below key support levels for risk management",
+    pt: "Defina stop-losses de 2-3% abaixo dos níveis de suporte principais para gestão de risco",
+    es: "Establece stop-losses del 2-3% por debajo de los niveles clave de soporte para gestión de riesgo"
   }
 };
 
