@@ -1230,6 +1230,31 @@ export const translations: Translations = {
     pt: "Defina stop-losses de 2-3% abaixo dos níveis de suporte principais para gestão de risco",
     es: "Establece stop-losses del 2-3% por debajo de los niveles clave de soporte para gestión de riesgo"
   },
+  "trading.scalpDescription": {
+    en: "Fast-paced scalping opportunities with AI-powered pattern recognition for short-term trades lasting minutes to hours",
+    pt: "Oportunidades de scalping de ritmo acelerado com reconhecimento de padrões com IA para trades de curto prazo durando minutos a horas",
+    es: "Oportunidades de scalping de ritmo acelerado con reconocimiento de patrones con IA para operaciones a corto plazo que duran minutos a horas"
+  },
+  "trading.scalpTips": {
+    en: "Scalping Tips", 
+    pt: "Dicas de Scalping",
+    es: "Consejos de Scalping"
+  },
+  "trading.scalpTip1": {
+    en: "Focus on 1-minute and 5-minute timeframes for quick scalping opportunities",
+    pt: "Foque nos timeframes de 1 minuto e 5 minutos para oportunidades rápidas de scalping",
+    es: "Enfócate en marcos temporales de 1 minuto y 5 minutos para oportunidades rápidas de scalping"
+  },
+  "trading.scalpTip2": {
+    en: "Use tight stop-losses and quick profit-taking for effective risk management",
+    pt: "Use stop-losses apertados e tomada rápida de lucros para gestão eficaz de risco",
+    es: "Usa stop-losses ajustados y toma rápida de ganancias para gestión efectiva del riesgo"
+  },
+  "trading.scalpTip3": {
+    en: "Monitor volume and price action closely for high-probability entry points",
+    pt: "Monitore volume e ação de preço de perto para pontos de entrada de alta probabilidade",
+    es: "Monitorea el volumen y la acción del precio de cerca para puntos de entrada de alta probabilidad"
+  },
 
   // Financial Disclaimer
   "disclaimer.title": {
