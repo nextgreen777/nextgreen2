@@ -1,0 +1,401 @@
+PROMPT PARA COLAR NO REPLIT AGENT
+
+Crie do zero uma aplicação web chamada ScreenTrade com foco em trading assistido por IA, multilíngue (PT/EN/ES), com landing page preta e dashboard preta com cinzas neutros. Use as tecnologias e requisitos abaixo e entregue um MVP funcional com rotas, layout, componentes e dados mockados, pronto para evoluir.
+
+1) Stack e setup
+
+Next.js 14 (App Router) + TypeScript
+
+Tailwind CSS (tema dark por padrão) + shadcn/ui + lucide-react
+
+i18next com react-i18next (ou next-intl se preferir) para PT/EN/ES com switcher persistente.
+
+Zustand para estado global leve (idioma selecionado, tema, sessão mock).
+
+Fonte Inter. Acessibilidade AA.
+
+Gere um logo simples “ScreenTrade” (texto) e um ícone quadrado (ST) como placeholder (SVG).
+
+2) Tema (cores e estilos)
+
+Landing: background #0B0B0D, texto principal branco, subtítulos cinza-claro (#D1D5DB).
+
+Dashboard: background #0A0A0A, superfícies cinza neutro (#111214, #131417, #1F2125), bordas #2A2D33.
+
+Cor de destaque (botões e links): roxo (#7C3AED). Estados hover: roxo mais claro.
+
+Cards com rounded-2xl e shadow-lg suave.
+
+Animações leves com Framer Motion (fade/slide em cards e botões).
+
+3) Estrutura de pastas
+src/
+  app/
+    (marketing)/
+      page.tsx                -> Landing
+      pricing/page.tsx        -> Planos
+      faq/page.tsx            -> FAQ
+      login/page.tsx
+      signup/page.tsx
+    dashboard/
+      layout.tsx              -> Layout com sidebar/topbar
+      page.tsx                -> Dashboard (cards gerais)
+      swing-trading/page.tsx
+      scalp-trading/page.tsx
+      reviews/page.tsx        -> Trade Reviews
+      learning/page.tsx       -> Learning Center
+      journal/page.tsx        -> Journal
+      plans/page.tsx          -> Gerenciar plano (mock)
+      settings/page.tsx
+  components/
+    navbar.tsx, footer.tsx, language-switcher.tsx, theme-toggle.tsx
+    hero-chart-demo.tsx
+    cards/ (stat-card.tsx, feature-card.tsx, testimonial-card.tsx ...)
+    trading/
+      chart-upload.tsx
+      risk-calculator.tsx
+      analysis-result.tsx
+      analysis-history.tsx
+      chart-analysis-guide.tsx
+  lib/
+    i18n/ (config.ts, resources.ts com PT/EN/ES)
+    store.ts (zustand)
+    mock.ts (dados mockados)
+    utils.ts
+  styles/globals.css
+  types/
+    trading.ts (tipos para análises, setups, journal)
+
+4) Internacionalização (PT/EN/ES)
+
+Crie src/lib/i18n/resources.ts com chaves organizadas:
+
+nav, hero, howItWorks, features, testimonials, pricing, faq, dashboard, trading, journal, learning, plans, settings, common.
+
+Adicione LanguageSwitcher no topo do site (navbar e topbar do dashboard).
+
+Persista a escolha de idioma (localStorage).
+
+Exemplo de chaves (seed)
+// PREENCHA PT, EN, ES com textos equivalentes
+{
+  common: {
+    appName: "ScreenTrade",
+    signUp: "Sign Up",
+    login: "Login",
+    analyze: "Analyze a Chart",
+    viewPricing: "View Pricing",
+    upload: "Upload Chart Image",
+    dragDrop: "Drag & drop your trading chart screenshot here, or click to browse",
+    notFinancialAdvice: "Important: Not Financial Advice"
+  },
+  hero: {
+    title: "Trade como um pro, sem o guru.",
+    subtitle: "Análise de gráficos com IA que entrega planos de trade acionáveis.",
+    confidence: "Confiança"
+  },
+  howItWorks: {
+    title: "Como Funciona",
+    steps: ["Upload", "Análise por IA", "Plano de Trade"]
+  },
+  features: {
+    title: "Recursos Poderosos",
+    items: [
+      "AI Trade Analysis",
+      "Swing Trading Analysis",
+      "Scalp Trading Analysis",
+      "Price Action Analysis",
+      "Risk Management",
+      "Trade Journaling"
+    ]
+  },
+  pricing: {
+    simplePricing: "Preço Simples",
+    monthly: "Mensal",
+    annual: "Anual",
+    save: "Economize",
+    priceMonth: "$19.99/mês",
+    includes: [
+      "Análises de gráfico com IA ilimitadas",
+      "Padrões de swing e scalp",
+      "Gerenciamento de risco avançado",
+      "Sistema de journaling",
+      "Centro de aprendizado",
+      "Insights de mercado em tempo real (mock)",
+      "Calculadora de posição",
+      "Revisões de performance (IA - mock)"
+    ]
+  },
+  faq: {
+    title: "Perguntas Frequentes",
+    q: [
+      "Quão precisa é a análise por IA?",
+      "Serve para diferentes estilos?",
+      "Quais mercados?",
+      "Política de reembolso?",
+      "Como cancelar?",
+      "Posso alternar entre mensal e anual?",
+      "Meus dados são seguros?"
+    ]
+  },
+  dashboard: {
+    hello: "Boa tarde, Trader!",
+    swing: "Swing Trading",
+    scalp: "Scalp Trading",
+    tradesAnalyzed: "Trades Analyzed",
+    winRate: "Win Rate",
+    profitFactor: "Profit Factor",
+    lessonsCompleted: "Lessons Completed",
+    community: "Trading Community",
+    weeklyAnalysis: "Weekly Analysis",
+    newContent: "New Content",
+    tradingTips: "Trading Tips"
+  },
+  trading: {
+    preTradeSetup: "Pre-Trade Setup Calculator",
+    accountBalance: "Account Balance ($)",
+    riskPerTrade: "Risk Per Trade (%)",
+    stopLossPoints: "Stop Loss (Points)",
+    takeProfitPoints: "Take Profit (Points)",
+    recommended: "Recommended",
+    history: "History",
+    guideTitle: "Chart Analysis Guide",
+    guideSteps: [
+      "Defina seus parâmetros",
+      "Envie seu gráfico",
+      "Revise a análise",
+      "Use os insights para decidir melhor"
+    ]
+  }
+}
+
+5) Páginas públicas (marketing)
+
+Landing / (preta) com seções:
+
+Navbar (logo ScreenTrade, links: Pricing, FAQ, Login, Sign Up, LanguageSwitcher).
+
+Hero com título/subtítulo, botões “Analyze a Chart” e “View Pricing” e um mini gráfico demo (componente HeroChartDemo que só desenha uma linha svg e exibe “Buy Signal Detected” + “87% Confidence” mock).
+
+“Trusted by traders from” com placeholders (sem marcas registradas reais).
+
+“How It Works” (3 cards: Upload / AI Analysis / Trade Plan).
+
+“Powerful Features” (6 cards: AI Trade Analysis, Swing, Scalp, Price Action, Risk Management, Trade Journaling).
+
+“What Traders Say” (carrossel de 2 depoimentos mockados).
+
+“Simple Pricing” (toggle Mensal/Anual, card com lista de benefícios).
+
+“FAQ” (accordion com 6 perguntas).
+
+Footer com links e LanguageSwitcher.
+
+Pricing /pricing – mesmo card do landing, com CTA para Sign Up.
+FAQ /faq – accordion completo.
+Login /login e Sign Up /signup – somente mock de autenticação (email/senha) armazenando sessão em Zustand/localStorage.
+
+6) Dashboard (app protegida por sessão mock)
+
+Layout comum: sidebar fixa à esquerda e topbar:
+
+Sidebar grupos:
+
+Trading Tools: Dashboard, Swing Trading, Scalp Trading
+
+Analysis & Learning: Trade Reviews, Learning, Journal
+
+Account: Plans, Settings
+
+Botão Logout
+
+Topbar: título da página, LanguageSwitcher, ThemeToggle (dark já ativo).
+
+/dashboard (home)
+
+Cards de KPI: Trades Analyzed, Win Rate, Profit Factor, Lessons Completed (valores mock).
+
+“Trading Tools” com botões grandes: Swing, Scalp, Journal Entries, Learning Center, Review Trades.
+
+“Trading Community” com 2 cards: Weekly Analysis (texto mock “bullish”), New Content (anúncio do guia).
+
+“Trading Tips” com 1 dica (mock).
+
+/dashboard/swing-trading
+
+Banner: “Important: Not Financial Advice”.
+
+Card “Upload Chart Image” com drag & drop (<input type="file" accept="image/*">) + botão “Select Image”.
+
+Card Pre-Trade Setup Calculator com campos:
+
+Account Balance ($) [default 10000]
+
+Risk Per Trade (%) [default 1.25]
+
+Stop Loss (Points) [default 15] (mostrar “Recommended: 1.5×ATR (4h)” no subtítulo – apenas texto)
+
+Take Profit (Points) [default 30] (auto “2:1”, apenas rótulo)
+
+Chart Analysis Guide (lista de 4 passos).
+
+Abas: Trade Setup e History.
+
+Ao enviar uma imagem, chame uma função mock analyzeChartImage(file, params) que retorna:
+
+signal (“Buy”/“Sell”), confidence (0–100), patterns (ex.: “Cup & Handle”, “Double Bottom”), levels (suporte/resistência mock), entry, stop, targets (TP1/TP2), e um mini “explainability” texto.
+
+Renderize no componente analysis-result e salve no analysis-history (localStorage).
+
+/dashboard/scalp-trading
+
+Mesmo layout, mas texto diz “ultra-short term” e defaults: StopLoss=5, TakeProfit=10 (2:1), recomendação “1.5×ATR (1min)”.
+
+/dashboard/reviews (Trade Reviews)
+
+Lista de análises anteriores (mock) com filtros por data, tipo (Swing/Scalp), resultado (p&l mock).
+
+Card de cada análise com badge do signal, confidence, padrões e botões: “View Details”, “Export JSON” (baixar o objeto da análise).
+
+/dashboard/learning (Learning Center)
+
+Grade de cards com lições (padrões clássicos, gerenciamento de risco, psicologia). Cada card abre modal com conteúdo curto (markdown mock).
+
+/dashboard/journal (Trade Journaling)
+
+CRUD local: data, ativo, tipo (Swing/Scalp), setup, risco, resultado, notas.
+
+Tabela com paginação simples e estatísticas no topo (média de R/R, acurácia mock).
+
+/dashboard/plans
+
+Mostra plano atual (mock: Free ou Pro). Botões “Upgrade” e “Downgrade” apenas simulam mudança de estado (sem Stripe agora).
+
+/dashboard/settings
+
+Preferências do usuário: idioma (espelha o switcher), tema (dark), fuso horário, moeda de exibição (USD/BRL), apagar dados locais (botão “Clear local data”).
+
+7) Componentes principais (detalhar comportamento)
+
+LanguageSwitcher: seletor PT/EN/ES, salva em localStorage, rehidrata na carga.
+
+ChartUpload: área de drop, valida tamanho máx. 5MB, mostra preview, chama analyzeChartImage.
+
+RiskCalculator: ao alterar campos, calcula tamanho de posição (mock) = (balance * risk%) / stopPoints. Exibe resultado e R:R assumindo TP/SL.
+
+AnalysisResult: mostra sinal, confiança (badge), padrões detectados, níveis S/R, entrada, stop, TPs e um resumo textual.
+
+AnalysisHistory: lista de análises com data/hora, botão “Reopen”.
+
+TestimonialsCarousel: 2 depoimentos mock com avatar e “verified” badge.
+
+HeroChartDemo: gráfico simples SVG/Canvas com linha e régua vertical pontilhada (apenas decorativo).
+
+8) Dados mockados
+
+mock.ts deve exportar:
+
+testimonials, features, faqs, tips, weeklyAnalysis, learningLessons, demoAnalyses.
+
+Salvar análises reais do usuário em localStorage (screenTrade:analyses), journal em screenTrade:journal, preferências em screenTrade:prefs.
+
+9) Acessibilidade e responsividade
+
+Layout mobile-first, breakpoints md/lg/xl.
+
+Contraste de texto ≥ AA.
+
+Foco visível e navegação por teclado nos botões/links.
+
+Texto alternativo para imagens (upload e hero).
+
+10) Segurança e avisos
+
+Mostrar disclaimer “Not Financial Advice” nas páginas de trading.
+
+Não usar marcas/logos reais de terceiros (usar placeholders).
+
+Não coletar dados reais; tudo local no MVP.
+
+11) Entregáveis do MVP
+
+Projeto rodando com:
+
+Landing completa (todas as seções descritas).
+
+Pricing e FAQ.
+
+Login/Sign Up mock + sessão fake.
+
+Dashboard com rotas e páginas: dashboard home, swing, scalp, reviews, learning, journal, plans, settings.
+
+Upload de imagem + análise mock e histórico persistido localmente.
+
+Calculadora de risco com resultado de tamanho de posição.
+
+Suporte PT/EN/ES com switcher visível em todas as páginas.
+
+Tema dark/neutral e design limpo com shadcn/ui.
+
+Scripts: dev, build, start.
+
+Um README com:
+
+Como rodar
+
+Como editar traduções (onde ficam as chaves)
+
+Onde ajustar cores/tema
+
+Onde evoluir o motor de IA depois.
+
+12) Próximos passos (crie as rotas/hooks já preparados)
+
+Deixe stubs (comentados) e hooks para:
+
+Integração de IA real (endpoint /api/analyze aguardando OPENAI_API_KEY – hoje retorna mock).
+
+Stripe para planos (monthly/annual) e paywall de features.
+
+Autenticação real (ex.: Supabase/Auth.js).
+
+Upload para storage (ex.: Supabase Storage/S3) – hoje só local.
+
+Importar gráfico por URL ou TradingView screenshot (futuro).
+
+Estatísticas agregadas nas Reviews (P/L real).
+
+Notificações (toasts) e e-mails (resumo semanal).
+
+EXPLICAÇÃO RÁPIDA (O QUE PEDIR AGORA E DEPOIS)
+Agora (neste prompt)
+
+Scaffold do projeto com Next + TS + Tailwind + shadcn + i18n (PT/EN/ES).
+
+Landing completa + Pricing + FAQ.
+
+Login/SignUp mock + sessão local.
+
+Dashboard com todas as páginas e navegação.
+
+Upload de imagem + análise mock + histórico.
+
+Calculadora de risco + journal CRUD + learning cards.
+
+Language Switcher persistente e tema dark/neutral pronto.
+
+Depois (em novos prompts)
+
+IA real: conectar /api/analyze a um modelo de visão (com key) e extrair padrões/linhas S/R de fato.
+
+Stripe: planos mensal/anual, checkout, webhook e paywall de features.
+
+Auth real: Supabase/Auth.js + Database para análises, journal, reviews.
+
+Uploads em nuvem: S3 ou Supabase Storage.
+
+Métricas reais: P/L, win rate a partir das entradas do journal e resultados.
+
+SEO/OG e deploy (Vercel).
+
+Tema personalizável e gráficos reais (Recharts) para KPIs.
