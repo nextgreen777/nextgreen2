@@ -121,6 +121,10 @@ export const insertChartAnalysisSchema = createInsertSchema(chartAnalyses).omit(
 export const insertTradeJournalSchema = createInsertSchema(tradeJournal).omit({
   id: true,
   createdAt: true,
+}).extend({
+  date: z.coerce.date(), // Accept string and convert to Date
+  risk: z.coerce.number(), // Accept string or number and convert to number
+  result: z.coerce.number().nullable().optional(), // Accept string or number, convert to number, allow null
 });
 
 export const insertLearningProgressSchema = createInsertSchema(learningProgress).omit({

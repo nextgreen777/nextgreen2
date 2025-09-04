@@ -39,9 +39,9 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
       const payload = {
         ...data,
         userId: user?.id,
-        date: new Date(data.date).toISOString(),
-        risk: parseFloat(data.risk) || 0,
-        result: data.result ? parseFloat(data.result) : null,
+        date: data.date, // Schema will coerce string to Date
+        risk: parseFloat(data.risk) || 0, // Send as number
+        result: data.result ? parseFloat(data.result) : null, // Send as number or null
       };
       console.log("Sending journal data:", payload);
       const response = await apiRequest("POST", "/api/journal", payload);
