@@ -58,6 +58,9 @@ export default function AdminPanel() {
   }, [user, setLocation, toast]);
 
   // Se não estiver logado, será redirecionado para /admin/login pelo useEffect
+  if (!user) {
+    return null;
+  }
 
   if (user.role !== "ADMIN") {
     return null;
