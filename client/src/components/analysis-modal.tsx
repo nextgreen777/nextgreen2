@@ -1,7 +1,8 @@
+import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, Minus, Target, BarChart3 } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Target, BarChart3, ZoomIn, X } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 
 interface AnalysisResult {
@@ -29,6 +30,7 @@ interface AnalysisModalProps {
 
 export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: AnalysisModalProps) {
   const { t } = useLanguage();
+  const [showImageModal, setShowImageModal] = useState(false);
 
   const getSignalIcon = (signal: string) => {
     switch (signal) {
@@ -78,14 +80,20 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           {chartImage && (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-white">Gráfico com Linha de Entrada</h3>
-              <div className="border border-gray-700 rounded-lg overflow-hidden relative">
+              <div className="border border-gray-700 rounded-lg overflow-hidden relative group cursor-pointer" onClick={() => setShowImageModal(true)}>
                 <img 
                   src={chartImage} 
                   alt="Chart with Entry Line" 
-                  className="w-full h-auto max-h-[500px] object-contain bg-gray-800"
+                  className="w-full h-auto max-h-[500px] object-contain bg-gray-800 transition-transform group-hover:scale-105"
                 />
                 <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
                   Linha de Entrada Processada
+                </div>
+                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                  <div className="opacity-0 group-hover:opacity-100 transition-opacity bg-black/70 text-white px-3 py-2 rounded-lg flex items-center gap-2">
+                    <ZoomIn className="w-4 h-4" />
+                    <span className="text-sm">Clique para ampliar</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -175,6 +183,31 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           </div>
         </div>
       </DialogContent>
+      
+      {/* Image Zoom Modal */}
+      <Dialog open={showImageModal} onOpenChange={setShowImageModal}>
+        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-gray-700">
+          <div className="relative w-full h-full">
+            <Button
+              onClick={() => setShowImageModal(false)}
+              className="absolute top-4 right-4 z-10 bg-black/70 hover:bg-black/90 text-white border-gray-600"
+              size="sm"
+            >
+              <X className="w-4 h-4" />
+            </Button>
+            
+            {chartImage && (
+              <div className="w-full h-full flex items-center justify-center p-4">
+                <img 
+                  src={chartImage} 
+                  alt="Chart with Entry Line - Full Size" 
+                  className="max-w-full max-h-full object-contain"
+                />
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </Dialog>
   );
 }
