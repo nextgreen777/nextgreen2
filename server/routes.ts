@@ -342,6 +342,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Chat API route (protected)
+  app.post("/api/chat", requireAuth, async (req, res) => {
+    try {
+      const { message, userId } = req.body;
+      
+      if (!message || !userId) {
+        return res.status(400).json({ message: "Message and userId are required" });
+      }
+
+      // Create a specialized trading assistant prompt
+      const systemPrompt = `Você é um assistente especializado em trading e análise técnica. Seus objetivos são:
+
+1. Ajudar traders com estratégias, análises técnicas e gestão de risco
+2. Responder em qualquer idioma que o usuário usar
+3. Dar conselhos práticos e educacionais sobre trading
+4. Explicar conceitos de análise técnica de forma clara
+5. Ajudar com gestão emocional no trading
+6. Fornecer insights sobre padrões de candlestick, indicadores técnicos, e timing de mercado
+
+Seja direto, útil e sempre mantenha o foco em educação responsável. Nunca dê conselhos financeiros específicos ou garanta lucros. Sempre enfatize a importância da gestão de risco.
+
+Se o usuário perguntar sobre algo não relacionado a trading, redirecione educadamente para tópicos de trading e análise de mercado.`;
+
+      const response = await openaiService.generateChatResponse(message, systemPrompt);
+      
+      res.json({ 
+        reply: response
+      });
+    } catch (error) {
+      console.error("Chat error:", error);
+      res.status(500).json({ message: "Erro interno do servidor. Tente novamente." });
+    }
+  });
+
   // Market data simulation
   app.get("/api/market/sentiment", async (req, res) => {
     try {

@@ -175,6 +175,31 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
     }
   }
 
+  async generateChatResponse(userMessage: string, systemPrompt: string): Promise<string> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user", 
+            content: userMessage
+          }
+        ],
+        max_tokens: 1000,
+        temperature: 0.7,
+      });
+
+      return response.choices[0]?.message?.content || "Desculpe, não consegui processar sua mensagem. Tente novamente.";
+    } catch (error) {
+      console.error("OpenAI chat error:", error);
+      throw new Error("Erro ao gerar resposta do chat");
+    }
+  }
+
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing'): Promise<ChartAnalysisResult> {
     try {
       const timeframePrompt = `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 

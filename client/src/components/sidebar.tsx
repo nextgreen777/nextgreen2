@@ -11,7 +11,8 @@ import {
   LogOut,
   Menu,
   X,
-  Calculator
+  Calculator,
+  MessageCircle
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
@@ -37,6 +38,7 @@ const getAnalysisTools = (t: (key: string) => string): SidebarItem[] => [
   { id: "reviews", title: t("nav.tradeReviews"), icon: Search, path: "/trade-reviews" },
   { id: "learning", title: t("nav.learning"), icon: GraduationCap, path: "/learning" },
   { id: "journal", title: t("nav.journal"), icon: BookOpen, path: "/journal" },
+  { id: "chat", title: t("nav.chat"), icon: MessageCircle, path: "/chat" },
 ];
 
 const getAccountTools = (t: (key: string) => string): SidebarItem[] => [

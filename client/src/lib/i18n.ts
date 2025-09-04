@@ -38,6 +38,11 @@ export const translations: Translations = {
     pt: "Diário",
     es: "Diario"
   },
+  "nav.chat": {
+    en: "Trading Assistant",
+    pt: "Assistente de Trading",
+    es: "Asistente de Trading"
+  },
   "nav.plans": {
     en: "Plans",
     pt: "Planos",
