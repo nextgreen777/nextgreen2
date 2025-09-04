@@ -65,7 +65,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700">
+      <DialogContent className="max-w-6xl max-h-[95vh] overflow-y-auto bg-gray-900 border-gray-700">
         <DialogHeader>
           <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
             <BarChart3 className="w-6 h-6 text-blue-400" />
@@ -73,7 +73,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           </DialogTitle>
         </DialogHeader>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {/* Chart Preview */}
           {chartImage && (
             <div className="space-y-4">
@@ -82,7 +82,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                 <img 
                   src={chartImage} 
                   alt="Chart with Entry Line" 
-                  className="w-full h-auto max-h-96 object-contain bg-gray-800"
+                  className="w-full h-auto max-h-[500px] object-contain bg-gray-800"
                 />
                 <div className="absolute top-2 right-2 bg-black/70 text-white px-2 py-1 rounded text-xs">
                   Linha de Entrada Processada

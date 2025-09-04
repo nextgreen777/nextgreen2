@@ -123,7 +123,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         signal: aiAnalysis.signal,
         entryZone: aiAnalysis.entryZone,
         currentPrice: aiAnalysis.currentPrice,
-        confidence: aiAnalysis.signalConfidence
+        confidence: aiAnalysis.signalConfidence,
+        pattern: aiAnalysis.pattern,
+        entryDetails: aiAnalysis.entryDetails,
+        trend: aiAnalysis.trend
       });
       
       console.log("Image processed successfully, length:", processedImage.length);
