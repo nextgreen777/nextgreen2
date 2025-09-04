@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { ChatWidget } from "@/components/chat-widget";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -250,6 +251,9 @@ export default function Dashboard() {
           </motion.div>
         </div>
       </div>
+      
+      {/* Chat Widget */}
+      <ChatWidget />
     </div>
   );
 }

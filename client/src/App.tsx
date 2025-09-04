@@ -18,7 +18,6 @@ import Settings from "@/pages/settings";
 import AdminPanel from "@/pages/admin";
 import AdminLogin from "@/pages/admin-login";
 import FinancialManager from "@/pages/financial-manager";
-import Chat from "@/pages/chat";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -34,7 +33,6 @@ function Router() {
       <Route path="/plans" component={Plans} />
       <Route path="/settings" component={Settings} />
       <Route path="/gestao" component={FinancialManager} />
-      <Route path="/chat" component={Chat} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin" component={AdminPanel} />
       <Route component={NotFound} />
