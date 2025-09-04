@@ -203,8 +203,8 @@ export default function SwingTrading() {
                     {analysis.takeProfit && (
                       <div>Target: <span className="font-mono text-green-400">${analysis.takeProfit}</span></div>
                     )}
-                    {analysis.riskReward && (
-                      <div>R/R: <span className="font-bold">{analysis.riskReward}</span></div>
+                    {analysis.timeframe && (
+                      <div>Timeframe: <span className="font-bold text-blue-400">{analysis.timeframe}</span></div>
                     )}
                   </div>
                 </div>
