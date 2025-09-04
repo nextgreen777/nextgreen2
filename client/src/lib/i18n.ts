@@ -1229,6 +1229,18 @@ export const translations: Translations = {
     en: "Set stop-losses at 2-3% below key support levels for risk management",
     pt: "Defina stop-losses de 2-3% abaixo dos níveis de suporte principais para gestão de risco",
     es: "Establece stop-losses del 2-3% por debajo de los niveles clave de soporte para gestión de riesgo"
+  },
+
+  // Financial Disclaimer
+  "disclaimer.title": {
+    en: "Important: Not Financial Advice",
+    pt: "Importante: Não é Aconselhamento Financeiro",
+    es: "Importante: No es Asesoramiento Financiero"
+  },
+  "disclaimer.description": {
+    en: "All analysis provided is for educational and informational purposes only. Trading involves risk. Always conduct your own research and consider consulting a financial advisor before making investment decisions.",
+    pt: "Todas as análises fornecidas são apenas para fins educacionais e informativos. Trading envolve risco. Sempre conduza sua própria pesquisa e considere consultar um consultor financeiro antes de tomar decisões de investimento.",
+    es: "Todos los análisis proporcionados son solo para fines educativos e informativos. El trading involucra riesgo. Siempre realiza tu propia investigación y considera consultar a un asesor financiero antes de tomar decisiones de inversión."
   }
 };
 
