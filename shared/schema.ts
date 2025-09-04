@@ -12,6 +12,7 @@ export const plans = pgTable("plans", {
   name: text("name").notNull(),
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   features: jsonb("features"), // JSON array of features
+  analysisLimit: integer("analysis_limit"), // null = unlimited
   createdAt: timestamp("created_at").defaultNow(),
 });
 

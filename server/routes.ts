@@ -5,6 +5,27 @@ import { insertUserSchema, insertChartAnalysisSchema, insertTradeJournalSchema }
 import { authRouter } from "./routes/auth";
 import { adminRouter } from "./routes/admin";
 import { requireAuth, requireUserOwnership } from "./middleware";
+import { openaiService } from "./services/openai";
+import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
+
+// Helper function to calculate risk/reward ratio
+function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?: string): string {
+  if (!entryPrice || !stopLoss || !takeProfit) return "N/A";
+  
+  const entry = parseFloat(entryPrice);
+  const stop = parseFloat(stopLoss);
+  const target = parseFloat(takeProfit);
+  
+  if (entry <= 0 || stop <= 0 || target <= 0) return "N/A";
+  
+  const risk = Math.abs(entry - stop);
+  const reward = Math.abs(target - entry);
+  
+  if (risk === 0) return "N/A";
+  
+  const ratio = reward / risk;
+  return ratio.toFixed(2);
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Mount auth and admin routes
@@ -20,7 +41,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       
-      const { password: _, ...userResponse } = user;
+      const { passwordHash: _, ...userResponse } = user;
       res.json(userResponse);
     } catch (error) {
       res.status(500).json({ message: "Failed to get user" });
@@ -36,7 +57,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
       
-      const { password: _, ...userResponse } = user;
+      const { passwordHash: _, ...userResponse } = user;
       res.json(userResponse);
     } catch (error) {
       res.status(500).json({ message: "Failed to update user" });
@@ -53,55 +74,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/analyses", requireAuth, async (req, res) => {
+  app.post("/api/analyses", requireAuth, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
-      // Mock AI analysis for demo purposes
-      const analysisTypes = {
-        swing: {
-          patterns: ["Cup & Handle", "Bull Flag", "Ascending Triangle", "Double Bottom", "Head & Shoulders"],
-          timeframes: ["4H", "Daily", "Weekly"],
-          riskRewards: ["1.5", "2.0", "2.5", "3.0"]
-        },
-        scalp: {
-          patterns: ["Support Bounce", "Resistance Break", "Flag Pattern", "Momentum Play"],
-          timeframes: ["1M", "5M", "15M"],
-          riskRewards: ["1.0", "1.5", "2.0"]
-        }
-      };
+      if (!req.imageBase64) {
+        return res.status(400).json({ message: "Chart image is required" });
+      }
 
-      const type = req.body.type || "swing";
-      const typeConfig = analysisTypes[type as keyof typeof analysisTypes];
+      // Check user's plan and analysis limit
+      const user = await storage.getUser(req.body.userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Count this month's analyses
+      const currentAnalyses = await storage.getChartAnalyses(user.id);
+      const thisMonth = new Date();
+      thisMonth.setDate(1);
+      thisMonth.setHours(0, 0, 0, 0);
       
-      const mockAnalysis = {
-        confidence: Math.floor(Math.random() * 30) + 70, // 70-99%
-        pattern: typeConfig.patterns[Math.floor(Math.random() * typeConfig.patterns.length)],
-        recommendation: Math.random() > 0.3 ? "BUY" : "SELL",
-        entryPrice: (Math.random() * 10000 + 40000).toFixed(2),
-        stopLoss: (Math.random() * 10000 + 35000).toFixed(2),
-        takeProfit: (Math.random() * 10000 + 50000).toFixed(2),
-        riskReward: typeConfig.riskRewards[Math.floor(Math.random() * typeConfig.riskRewards.length)],
-        timeframe: typeConfig.timeframes[Math.floor(Math.random() * typeConfig.timeframes.length)],
-        volume: Math.random() > 0.5 ? "High" : "Average",
-        sentiment: Math.random() > 0.4 ? "Bullish" : "Bearish"
-      };
+      const monthlyAnalyses = currentAnalyses.filter(a => 
+        a.createdAt && new Date(a.createdAt) >= thisMonth
+      );
 
+      // Check if user has reached their limit
+      const plan = await storage.getPlan(user.planId);
+      if (plan?.analysisLimit && monthlyAnalyses.length >= plan.analysisLimit) {
+        return res.status(403).json({ 
+          message: "Monthly analysis limit reached. Upgrade your plan for unlimited analyses.",
+          limit: plan.analysisLimit,
+          used: monthlyAnalyses.length
+        });
+      }
+
+      const tradingType = req.body.type || "swing";
+      
+      // Analyze chart with OpenAI
+      const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);
+      
       const analysisData = {
         ...req.body,
-        analysis: mockAnalysis,
-        confidence: mockAnalysis.confidence,
-        pattern: mockAnalysis.pattern,
-        recommendation: mockAnalysis.recommendation,
-        entryPrice: mockAnalysis.entryPrice,
-        stopLoss: mockAnalysis.stopLoss,
-        takeProfit: mockAnalysis.takeProfit,
-        riskReward: mockAnalysis.riskReward,
+        chartUrl: `data:image/jpeg;base64,${req.imageBase64}`, // Store the base64 data
+        analysis: aiAnalysis,
+        confidence: aiAnalysis.signalConfidence,
+        pattern: aiAnalysis.pattern,
+        recommendation: aiAnalysis.signal,
+        entryPrice: aiAnalysis.entryPrice || "",
+        stopLoss: aiAnalysis.stopLoss || "",
+        takeProfit: aiAnalysis.takeProfit || "",
+        riskReward: calculateRiskReward(aiAnalysis.entryPrice, aiAnalysis.stopLoss, aiAnalysis.takeProfit),
+        timeframe: aiAnalysis.timeframe
       };
 
       const validatedData = insertChartAnalysisSchema.parse(analysisData);
       const analysis = await storage.createChartAnalysis(validatedData);
-      res.status(201).json(analysis);
-    } catch (error) {
-      res.status(400).json({ message: "Failed to create analysis" });
+      
+      res.status(201).json({
+        ...analysis,
+        analysisDetails: aiAnalysis
+      });
+    } catch (error: any) {
+      console.error("Analysis error:", error);
+      res.status(400).json({ message: error.message || "Failed to create analysis" });
     }
   });
 
@@ -174,13 +207,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // File upload simulation (protected)
-  app.post("/api/upload", requireAuth, async (req, res) => {
+  // File upload with OpenAI analysis (protected)
+  app.post("/api/upload", requireAuth, uploadMiddleware.single('file'), convertToBase64, async (req, res) => {
     try {
-      // Mock file upload - return a simulated URL
-      const mockUrl = `https://screentrade-charts.example.com/${Date.now()}-chart.png`;
-      res.json({ url: mockUrl });
+      if (!req.imageBase64) {
+        return res.status(400).json({ message: "Image file is required" });
+      }
+
+      // Return base64 data URL for immediate preview
+      const dataUrl = `data:image/jpeg;base64,${req.imageBase64}`;
+      res.json({ 
+        url: dataUrl,
+        message: "Image uploaded successfully"
+      });
     } catch (error) {
+      console.error("Upload error:", error);
       res.status(500).json({ message: "Failed to upload file" });
     }
   });

@@ -6,7 +6,8 @@ import {
   type TradeJournal,
   type InsertTradeJournal,
   type LearningProgress,
-  type InsertLearningProgress
+  type InsertLearningProgress,
+  type Plan
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 
@@ -32,6 +33,9 @@ export interface IStorage {
   // Learning progress
   getLearningProgress(userId: string): Promise<LearningProgress[]>;
   updateLearningProgress(userId: string, topicId: string, completed: boolean): Promise<LearningProgress>;
+
+  // Plans
+  getPlan(id: string | null): Promise<Plan | undefined>;
 }
 
 export class MemStorage implements IStorage {
@@ -39,6 +43,7 @@ export class MemStorage implements IStorage {
   private chartAnalyses: Map<string, ChartAnalysis> = new Map();
   private tradeJournals: Map<string, TradeJournal> = new Map();
   private learningProgress: Map<string, LearningProgress> = new Map();
+  private plans: Map<string, Plan> = new Map();
 
   constructor() {
     // Initialize with sample data
@@ -46,18 +51,41 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleData() {
+    // Create sample plans
+    const freePlan: Plan = {
+      id: "plan-free",
+      name: "Free",
+      price: "0.00",
+      features: ["5 chart analyses per month", "Basic trading signals"],
+      analysisLimit: 5,
+      createdAt: new Date(),
+    };
+    const proPlan: Plan = {
+      id: "plan-pro", 
+      name: "Pro",
+      price: "19.99",
+      features: ["Unlimited chart analyses", "Advanced AI signals", "Risk management tools"],
+      analysisLimit: null,
+      createdAt: new Date(),
+    };
+    this.plans.set(freePlan.id, freePlan);
+    this.plans.set(proPlan.id, proPlan);
+
     // Create sample user
     const sampleUser: User = {
       id: "sample-user-1",
       email: "trader@example.com",
       name: "Sample Trader",
-      password: "password123",
+      passwordHash: "password123",
+      role: "USER",
+      planId: freePlan.id,
       language: "en",
       timezone: "UTC-5",
       currency: "USD",
       defaultRisk: "1.25",
       defaultBalance: "10000",
       tradingStyle: "swing",
+      isActive: true,
       createdAt: new Date(),
     };
     this.users.set(sampleUser.id, sampleUser);
@@ -109,12 +137,14 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser,
       id,
+      role: insertUser.role || "USER",
       language: insertUser.language || "en",
       timezone: insertUser.timezone || "UTC-5", 
       currency: insertUser.currency || "USD",
       defaultRisk: insertUser.defaultRisk || "1.25",
       defaultBalance: insertUser.defaultBalance || "10000",
       tradingStyle: insertUser.tradingStyle || "swing",
+      isActive: insertUser.isActive ?? true,
       createdAt: new Date(),
     };
     this.users.set(id, user);
@@ -128,6 +158,12 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...updates };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  // Plan methods
+  async getPlan(id: string | null): Promise<Plan | undefined> {
+    if (!id) return undefined;
+    return this.plans.get(id);
   }
 
   // Chart analysis methods
