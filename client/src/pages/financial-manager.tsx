@@ -226,7 +226,7 @@ export default function FinancialManager() {
                     type="number"
                     value={settings.balance || ''}
                     onChange={(e) => handleBalanceChange(e.target.value)}
-                    className="bg-surface-1 border-border text-white"
+                    className="border-border text-white bg-[#171717]"
                     placeholder="10000"
                   />
                 </div>
