@@ -3,6 +3,7 @@ import { Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/hooks/use-language";
+import { ChartAnalysisOverlay } from "@/components/chart-analysis-overlay";
 
 interface ChartUploadProps {
   onFileSelect: (file: File) => void;
@@ -93,6 +94,13 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
               alt={t("chartUpload.chartPreview")}
               className="w-full max-h-96 object-contain rounded-lg"
               data-testid="img-chart-preview"
+            />
+            <ChartAnalysisOverlay 
+              isVisible={isAnalyzing} 
+              onComplete={() => {
+                // The overlay will hide itself when analysis completes
+                console.log("Analysis animation completed");
+              }}
             />
           </div>
           <div className="mt-4 text-sm text-gray-400">
