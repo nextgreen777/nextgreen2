@@ -149,7 +149,7 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
             ]
           }
         ],
-        max_tokens: 500,
+        max_completion_tokens: 500,
         temperature: 0.1
       });
 
@@ -230,7 +230,7 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
           }
         ],
         response_format: { type: "json_object" },
-        max_tokens: 1500,
+        max_completion_tokens: 1500,
         temperature: 0.3 // Lower temperature for more consistent analysis
       });
 
@@ -313,7 +313,7 @@ Use essas informações para dar feedback educativo específico sobre este trade
             ]
           }
         ],
-        max_tokens: 2000,
+        max_completion_tokens: 2000,
         temperature: 0.7
       });
 
