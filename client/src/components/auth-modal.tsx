@@ -21,6 +21,7 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     password: ""
   });
   const [isLoading, setIsLoading] = useState(false);
@@ -40,7 +41,7 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
           description: "You have been successfully logged in.",
         });
       } else {
-        await register(formData.name, formData.email, formData.password);
+        await register(formData.name, formData.email, formData.phone, formData.password);
         toast({
           title: "Account created!",
           description: "Welcome to ScreenTrade. Let's start analyzing charts!",
@@ -83,18 +84,31 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
             
             <form onSubmit={handleSubmit} className="space-y-4">
               {type === "signup" && (
-                <div>
-                  <Label htmlFor="name">{t("auth.name")}</Label>
-                  <Input
-                    id="name"
-                    type="text"
-                    placeholder="John Doe"
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    required
-                    data-testid="input-name"
-                  />
-                </div>
+                <>
+                  <div>
+                    <Label htmlFor="name">{t("auth.name")}</Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      placeholder="John Doe"
+                      value={formData.name}
+                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                      required
+                      data-testid="input-name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone">Telefone</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      placeholder="(xx) xxxxx-xxxx"
+                      value={formData.phone}
+                      onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      data-testid="input-phone"
+                    />
+                  </div>
+                </>
               )}
               
               <div>

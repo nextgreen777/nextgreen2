@@ -82,6 +82,7 @@ export async function getUserByToken(token: string): Promise<User | null> {
 export async function registerUser(userData: {
   email: string;
   name: string;
+  phone?: string;
   password: string;
   role?: "USER" | "ADMIN";
 }): Promise<User> {
@@ -97,6 +98,7 @@ export async function registerUser(userData: {
   const newUser: InsertUser = {
     email: userData.email,
     name: userData.name,
+    phone: userData.phone || null,
     passwordHash,
     role: userData.role || "USER",
     planId: freePlan?.id || null

@@ -6,25 +6,19 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
-import { Users, Package, BarChart3, UserCheck, UserX, Trash2, Edit, Plus } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
+import { Users, BarChart3, UserCheck, UserX, Edit, Shield } from "lucide-react";
 
 interface User {
   id: string;
   email: string;
   name: string;
+  phone?: string;
   role: "USER" | "ADMIN";
   planId: string | null;
   isActive: boolean;
-  createdAt: string;
-}
-
-interface Plan {
-  id: string;
-  name: string;
-  price: string;
-  features: string[];
   createdAt: string;
 }
 
@@ -33,23 +27,42 @@ interface AdminStats {
   activeUsers: number;
   suspendedUsers: number;
   adminUsers: number;
-  totalPlans: number;
-  usersByPlan: Array<{ planName: string; userCount: number }>;
 }
 
 export default function AdminPanel() {
   const [users, setUsers] = useState<User[]>([]);
-  const [plans, setPlans] = useState<Plan[]>([]);
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
-  const [isPlanDialogOpen, setIsPlanDialogOpen] = useState(false);
-  const [newPlan, setNewPlan] = useState({ name: "", price: "0", features: "" });
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "" });
   const { toast } = useToast();
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
 
-  const token = localStorage.getItem("authToken");
+  // Proteção de rota - apenas admins
+  useEffect(() => {
+    if (!user) {
+      setLocation("/");
+      return;
+    }
+    if (user.role !== "ADMIN") {
+      toast({
+        title: "Acesso Negado",
+        description: "Apenas administradores podem acessar esta página.",
+        variant: "destructive",
+      });
+      setLocation("/dashboard");
+      return;
+    }
+  }, [user, setLocation, toast]);
+
+  if (!user || user.role !== "ADMIN") {
+    return null;
+  }
+
+  const savedAuth = localStorage.getItem("screenTrade:auth");
+  const token = savedAuth ? JSON.parse(savedAuth).token : null;
 
   const apiRequest = async (url: string, options: RequestInit = {}) => {
     const response = await fetch(url, {
@@ -70,21 +83,21 @@ export default function AdminPanel() {
   };
 
   const fetchData = async () => {
+    if (!token) return;
+    
     try {
       setLoading(true);
-      const [usersData, plansData, statsData] = await Promise.all([
+      const [usersData, statsData] = await Promise.all([
         apiRequest("/api/admin/users"),
-        apiRequest("/api/admin/plans"),
         apiRequest("/api/admin/stats"),
       ]);
 
-      setUsers(usersData.users);
-      setPlans(plansData.plans);
-      setStats(statsData.stats);
+      setUsers(usersData.users || []);
+      setStats(statsData.stats || null);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to fetch admin data",
+        title: "Erro",
+        description: error.message || "Erro ao carregar dados do painel admin",
         variant: "destructive",
       });
     } finally {
@@ -92,24 +105,24 @@ export default function AdminPanel() {
     }
   };
 
-  const updateUserPlan = async (userId: string, planId: string | null) => {
+  const updateUser = async (userId: string, updateData: { name?: string; email?: string; phone?: string }) => {
     try {
-      await apiRequest(`/api/admin/users/${userId}/plan`, {
+      await apiRequest(`/api/admin/users/${userId}`, {
         method: "PATCH",
-        body: JSON.stringify({ planId }),
+        body: JSON.stringify(updateData),
       });
 
       toast({
-        title: "Success",
-        description: "User plan updated successfully",
+        title: "Sucesso",
+        description: "Usuário atualizado com sucesso",
       });
 
       fetchData();
       setIsUserDialogOpen(false);
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update user plan",
+        title: "Erro",
+        description: error.message || "Erro ao atualizar usuário",
         variant: "destructive",
       });
     }
@@ -119,74 +132,37 @@ export default function AdminPanel() {
     try {
       await apiRequest(`/api/admin/users/${userId}/status`, {
         method: "PATCH",
-        body: JSON.stringify({ isActive }),
+        body: JSON.stringify({ isActive: !isActive }),
       });
 
       toast({
-        title: "Success",
-        description: `User ${isActive ? "activated" : "suspended"} successfully`,
+        title: "Sucesso",
+        description: `Usuário ${!isActive ? "ativado" : "suspenso"} com sucesso`,
       });
 
       fetchData();
     } catch (error: any) {
       toast({
-        title: "Error",
-        description: error.message || "Failed to update user status",
+        title: "Erro",
+        description: error.message || "Erro ao alterar status do usuário",
         variant: "destructive",
       });
     }
   };
 
-  const createPlan = async () => {
-    try {
-      const features = newPlan.features.split("\n").filter(f => f.trim());
-      
-      await apiRequest("/api/admin/plans", {
-        method: "POST",
-        body: JSON.stringify({
-          name: newPlan.name,
-          price: parseFloat(newPlan.price),
-          features,
-        }),
-      });
-
-      toast({
-        title: "Success",
-        description: "Plan created successfully",
-      });
-
-      setNewPlan({ name: "", price: "0", features: "" });
-      setIsPlanDialogOpen(false);
-      fetchData();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to create plan",
-        variant: "destructive",
-      });
-    }
+  const handleEditUser = (user: User) => {
+    setSelectedUser(user);
+    setEditForm({
+      name: user.name,
+      email: user.email,
+      phone: user.phone || "",
+    });
+    setIsUserDialogOpen(true);
   };
 
-  const deletePlan = async (planId: string) => {
-    if (!confirm("Are you sure you want to delete this plan?")) return;
-
-    try {
-      await apiRequest(`/api/admin/plans/${planId}`, {
-        method: "DELETE",
-      });
-
-      toast({
-        title: "Success",
-        description: "Plan deleted successfully",
-      });
-
-      fetchData();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete plan",
-        variant: "destructive",
-      });
+  const handleUpdateUser = () => {
+    if (selectedUser) {
+      updateUser(selectedUser.id, editForm);
     }
   };
 
@@ -198,258 +174,182 @@ export default function AdminPanel() {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">Loading admin panel...</p>
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-4 text-gray-400">Carregando painel administrativo...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background p-6">
-      <div className="mx-auto max-w-7xl space-y-6">
-        <div className="flex items-center justify-between">
-          <h1 className="text-3xl font-bold">Admin Panel</h1>
-          <div className="text-sm text-muted-foreground">
-            ScreenTrade Administration
+    <div className="dashboard-bg text-white min-h-screen p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center space-x-3">
+            <Shield className="w-8 h-8 text-primary" />
+            <h1 className="text-3xl font-bold">Painel Administrativo</h1>
           </div>
+          <Badge variant="secondary" className="px-3 py-1">
+            {users.length} usuários
+          </Badge>
         </div>
 
         {/* Stats Cards */}
         {stats && (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            <Card>
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Users</CardTitle>
+                <CardTitle className="text-sm font-medium text-gray-400">Total de Usuários</CardTitle>
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.totalUsers}</div>
-                <p className="text-xs text-muted-foreground">
-                  +{stats.activeUsers} active
-                </p>
+                <div className="text-2xl font-bold text-white">{stats.totalUsers}</div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Active Users</CardTitle>
-                <UserCheck className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium text-gray-400">Usuários Ativos</CardTitle>
+                <UserCheck className="h-4 w-4 text-green-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.activeUsers}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stats.suspendedUsers} suspended
-                </p>
+                <div className="text-2xl font-bold text-green-500">{stats.activeUsers}</div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Plans</CardTitle>
-                <Package className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium text-gray-400">Usuários Suspensos</CardTitle>
+                <UserX className="h-4 w-4 text-red-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.totalPlans}</div>
-                <p className="text-xs text-muted-foreground">
-                  Available plans
-                </p>
+                <div className="text-2xl font-bold text-red-500">{stats.suspendedUsers}</div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Admins</CardTitle>
-                <BarChart3 className="h-4 w-4 text-muted-foreground" />
+                <CardTitle className="text-sm font-medium text-gray-400">Administradores</CardTitle>
+                <Shield className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold">{stats.adminUsers}</div>
-                <p className="text-xs text-muted-foreground">
-                  Administrator accounts
-                </p>
+                <div className="text-2xl font-bold text-primary">{stats.adminUsers}</div>
               </CardContent>
             </Card>
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          {/* Users Management */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Users Management</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Actions</TableHead>
+        {/* Users Table */}
+        <Card className="bg-card border-border">
+          <CardHeader>
+            <CardTitle className="text-xl text-white">Gerenciamento de Usuários</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow className="border-border">
+                  <TableHead className="text-gray-400">Nome</TableHead>
+                  <TableHead className="text-gray-400">Email</TableHead>
+                  <TableHead className="text-gray-400">Telefone</TableHead>
+                  <TableHead className="text-gray-400">Role</TableHead>
+                  <TableHead className="text-gray-400">Status</TableHead>
+                  <TableHead className="text-gray-400">Criado em</TableHead>
+                  <TableHead className="text-gray-400">Ações</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {users.map((user) => (
+                  <TableRow key={user.id} className="border-border">
+                    <TableCell className="text-white font-medium">{user.name}</TableCell>
+                    <TableCell className="text-gray-300">{user.email}</TableCell>
+                    <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
+                    <TableCell>
+                      <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                        {user.role}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={user.isActive ? "default" : "destructive"}>
+                        {user.isActive ? "Ativo" : "Suspenso"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-gray-300">
+                      {new Date(user.createdAt).toLocaleDateString("pt-BR")}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEditUser(user)}
+                          className="h-8 w-8 p-0"
+                        >
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          variant={user.isActive ? "destructive" : "default"}
+                          size="sm"
+                          onClick={() => toggleUserStatus(user.id, user.isActive)}
+                          className="h-8 w-8 p-0"
+                        >
+                          {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                        </Button>
+                      </div>
+                    </TableCell>
                   </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {users.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell>
-                        <div>
-                          <p className="font-medium">{user.email}</p>
-                          <p className="text-sm text-muted-foreground">{user.name}</p>
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
-                          {user.role}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <Badge variant={user.isActive ? "default" : "destructive"}>
-                          {user.isActive ? "Active" : "Suspended"}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex space-x-2">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => {
-                              setSelectedUser(user);
-                              setIsUserDialogOpen(true);
-                            }}
-                          >
-                            <Edit className="h-3 w-3" />
-                          </Button>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => toggleUserStatus(user.id, !user.isActive)}
-                          >
-                            {user.isActive ? (
-                              <UserX className="h-3 w-3" />
-                            ) : (
-                              <UserCheck className="h-3 w-3" />
-                            )}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
-
-          {/* Plans Management */}
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <CardTitle>Plans Management</CardTitle>
-              <Dialog open={isPlanDialogOpen} onOpenChange={setIsPlanDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button size="sm">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Add Plan
-                  </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Create New Plan</DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-4">
-                    <div>
-                      <Label htmlFor="planName">Plan Name</Label>
-                      <Input
-                        id="planName"
-                        value={newPlan.name}
-                        onChange={(e) => setNewPlan({ ...newPlan, name: e.target.value })}
-                        placeholder="e.g., Premium"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="planPrice">Price ($)</Label>
-                      <Input
-                        id="planPrice"
-                        type="number"
-                        step="0.01"
-                        value={newPlan.price}
-                        onChange={(e) => setNewPlan({ ...newPlan, price: e.target.value })}
-                        placeholder="0.00"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="planFeatures">Features (one per line)</Label>
-                      <Textarea
-                        id="planFeatures"
-                        value={newPlan.features}
-                        onChange={(e) => setNewPlan({ ...newPlan, features: e.target.value })}
-                        placeholder="Feature 1&#10;Feature 2&#10;Feature 3"
-                        rows={4}
-                      />
-                    </div>
-                    <Button onClick={createPlan} className="w-full">
-                      Create Plan
-                    </Button>
-                  </div>
-                </DialogContent>
-              </Dialog>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {plans.map((plan) => (
-                  <div key={plan.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <h3 className="font-medium">{plan.name}</h3>
-                      <p className="text-sm text-muted-foreground">${plan.price}/month</p>
-                      <p className="text-xs text-muted-foreground mt-1">
-                        {plan.features.length} features
-                      </p>
-                    </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => deletePlan(plan.id)}
-                    >
-                      <Trash2 className="h-3 w-3" />
-                    </Button>
-                  </div>
                 ))}
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
 
-        {/* User Edit Dialog */}
+        {/* Edit User Dialog */}
         <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-          <DialogContent>
+          <DialogContent className="bg-card border-border text-white">
             <DialogHeader>
-              <DialogTitle>Edit User</DialogTitle>
+              <DialogTitle>Editar Usuário</DialogTitle>
             </DialogHeader>
-            {selectedUser && (
-              <div className="space-y-4">
-                <div>
-                  <Label>Email</Label>
-                  <Input value={selectedUser.email} disabled />
-                </div>
-                <div>
-                  <Label>Name</Label>
-                  <Input value={selectedUser.name} disabled />
-                </div>
-                <div>
-                  <Label>Plan</Label>
-                  <select
-                    className="w-full p-2 border rounded"
-                    value={selectedUser.planId || ""}
-                    onChange={(e) => updateUserPlan(selectedUser.id, e.target.value || null)}
-                  >
-                    <option value="">No Plan</option>
-                    {plans.map((plan) => (
-                      <option key={plan.id} value={plan.id}>
-                        {plan.name} (${plan.price}/month)
-                      </option>
-                    ))}
-                  </select>
-                </div>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="name">Nome</Label>
+                <Input
+                  id="name"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="bg-surface-1 border-border text-white"
+                />
               </div>
-            )}
+              <div>
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="bg-surface-1 border-border text-white"
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone">Telefone</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  placeholder="(xx) xxxxx-xxxx"
+                  className="bg-surface-1 border-border text-white"
+                />
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button variant="outline" onClick={() => setIsUserDialogOpen(false)}>
+                  Cancelar
+                </Button>
+                <Button onClick={handleUpdateUser}>
+                  Salvar Alterações
+                </Button>
+              </div>
+            </div>
           </DialogContent>
         </Dialog>
       </div>

@@ -5,6 +5,8 @@ interface User {
   id: string;
   email: string;
   name: string;
+  phone?: string;
+  role: "USER" | "ADMIN";
   language?: string;
   timezone?: string;
   currency?: string;
@@ -16,7 +18,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
   login: (email: string, password: string) => Promise<void>;
-  register: (name: string, email: string, password: string) => Promise<void>;
+  register: (name: string, email: string, phone: string, password: string) => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => Promise<void>;
 }
@@ -59,9 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const register = async (name: string, email: string, password: string) => {
+  const register = async (name: string, email: string, phone: string, password: string) => {
     try {
-      const response = await apiRequest("POST", "/api/auth/register", { name, email, password });
+      const response = await apiRequest("POST", "/api/auth/register", { name, email, phone, password });
       const data = await response.json();
       
       // After registration, automatically login to get token

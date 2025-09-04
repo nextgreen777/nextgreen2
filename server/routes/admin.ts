@@ -18,6 +18,7 @@ adminRouter.get("/users", async (req, res) => {
         id: users.id,
         email: users.email,
         name: users.name,
+        phone: users.phone,
         role: users.role,
         planId: users.planId,
         isActive: users.isActive,
@@ -94,6 +95,40 @@ adminRouter.patch("/users/:userId/plan", async (req, res) => {
   } catch (error) {
     console.error("Error updating user plan:", error);
     res.status(500).json({ error: "Failed to update user plan" });
+  }
+});
+
+// Update user details
+adminRouter.patch("/users/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { name, email, phone } = req.body;
+
+    const updateData: any = {};
+    if (name !== undefined) updateData.name = name;
+    if (email !== undefined) updateData.email = email;
+    if (phone !== undefined) updateData.phone = phone;
+
+    const [updatedUser] = await db
+      .update(users)
+      .set(updateData)
+      .where(eq(users.id, userId))
+      .returning();
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json({ 
+      message: "User updated successfully",
+      user: updatedUser 
+    });
+  } catch (error: any) {
+    if (error.code === "23505") {
+      return res.status(409).json({ error: "Email already exists" });
+    }
+    console.error("Error updating user:", error);
+    res.status(500).json({ error: "Failed to update user" });
   }
 });
 

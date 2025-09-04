@@ -20,6 +20,7 @@ export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull().unique(),
   name: text("name").notNull(),
+  phone: text("phone"), // Campo para telefone
   passwordHash: text("password_hash").notNull(), // Changed from password to passwordHash
   role: userRoleEnum("role").default("USER").notNull(),
   planId: varchar("plan_id").references(() => plans.id),

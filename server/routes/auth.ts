@@ -7,13 +7,13 @@ export const authRouter = Router();
 // Register
 authRouter.post("/register", async (req, res) => {
   try {
-    const { email, name, password, role } = req.body;
+    const { email, name, phone, password, role } = req.body;
 
     if (!email || !name || !password) {
       return res.status(400).json({ error: "Email, name and password are required" });
     }
 
-    const user = await registerUser({ email, name, password, role });
+    const user = await registerUser({ email, name, phone, password, role });
     
     res.status(201).json({ 
       message: "User registered successfully",
