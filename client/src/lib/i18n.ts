@@ -960,6 +960,11 @@ export const translations: Translations = {
     pt: "Março 2024",
     es: "Marzo 2024"
   },
+  "settings.journalEntries": {
+    en: "Journal Entries",
+    pt: "Entradas do Diário",
+    es: "Entradas del Diario"
+  },
   "settings.easternTime": {
     en: "UTC-5 (Eastern Time)",
     pt: "UTC-5 (Horário do Leste)",
@@ -986,6 +991,121 @@ export const translations: Translations = {
     en: "April 15, 2024",
     pt: "15 de Abril, 2024",
     es: "15 de Abril, 2024"
+  },
+  "plans.subscriptionPlans": {
+    en: "Subscription Plans",
+    pt: "Planos de Assinatura",
+    es: "Planes de Suscripción"
+  },
+  "plans.manageSubscription": {
+    en: "Manage Subscription",
+    pt: "Gerenciar Assinatura",
+    es: "Gestionar Suscripción"
+  },
+  "plans.currentPlan": {
+    en: "Current Plan",
+    pt: "Plano Atual",
+    es: "Plan Actual"
+  },
+  "plans.currentlyOnPro": {
+    en: "You're currently on the Pro plan",
+    pt: "Você está atualmente no plano Pro",
+    es: "Actualmente estás en el plan Pro"
+  },
+  "plans.proPlan": {
+    en: "Pro Plan",
+    pt: "Plano Pro",
+    es: "Plan Pro"
+  },
+  "plans.nextBilling": {
+    en: "Next Billing",
+    pt: "Próxima Cobrança",
+    es: "Próxima Facturación"
+  },
+  "plans.amount": {
+    en: "Amount",
+    pt: "Valor",
+    es: "Cantidad"
+  },
+  "plans.status": {
+    en: "Status",
+    pt: "Status",
+    es: "Estado"
+  },
+  "plans.active": {
+    en: "Active",
+    pt: "Ativo",
+    es: "Activo"
+  },
+  "plans.upgradeAnnual": {
+    en: "Upgrade to Annual",
+    pt: "Atualizar para Anual",
+    es: "Actualizar a Anual"
+  },
+  "plans.cancelSubscription": {
+    en: "Cancel Subscription",
+    pt: "Cancelar Assinatura",
+    es: "Cancelar Suscripción"
+  },
+  "plans.tradesAnalyzed": {
+    en: "Trades Analyzed",
+    pt: "Trades Analisados",
+    es: "Operaciones Analizadas"
+  },
+  "plans.unlimited": {
+    en: "Unlimited",
+    pt: "Ilimitado",
+    es: "Ilimitado"
+  },
+  "plans.lessonsCompleted": {
+    en: "Lessons Completed",
+    pt: "Lições Concluídas",
+    es: "Lecciones Completadas"
+  },
+  "plans.proPlanFeatures": {
+    en: "Pro Plan Features",
+    pt: "Recursos do Plano Pro",
+    es: "Características del Plan Pro"
+  },
+  "plans.feature1": {
+    en: "Unlimited chart analysis",
+    pt: "Análise ilimitada de gráficos",
+    es: "Análisis ilimitado de gráficos"
+  },
+  "plans.feature2": {
+    en: "Advanced pattern recognition",
+    pt: "Reconhecimento avançado de padrões",
+    es: "Reconocimiento avanzado de patrones"
+  },
+  "plans.feature3": {
+    en: "Real-time trading signals",
+    pt: "Sinais de trading em tempo real",
+    es: "Señales de trading en tiempo real"
+  },
+  "plans.feature4": {
+    en: "Personalized risk management",
+    pt: "Gestão de risco personalizada",
+    es: "Gestión de riesgo personalizada"
+  },
+  "plans.feature5": {
+    en: "Trading journal with analytics",
+    pt: "Diário de trading com análises",
+    es: "Diario de trading con análisis"
+  },
+  "plans.feature6": {
+    en: "Educational content library",
+    pt: "Biblioteca de conteúdo educacional",
+    es: "Biblioteca de contenido educativo"
+  },
+  "plans.feature7": {
+    en: "Priority customer support",
+    pt: "Suporte prioritário ao cliente",
+    es: "Soporte prioritario al cliente"
+  },
+  "plans.feature8": {
+    en: "Mobile app access",
+    pt: "Acesso ao aplicativo móvel",
+    es: "Acceso a la aplicación móvil"
   },
 
   // Trade Reviews
