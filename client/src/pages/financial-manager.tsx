@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/hooks/use-language";
 import { useAuth } from "@/hooks/use-auth";
 import { TrendingUp, Calculator, RotateCcw, DollarSign, Target, Calendar, TrendingDown, ArrowLeft } from "lucide-react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useLocation } from "wouter";
 
 interface FinancialSettings {
@@ -26,6 +26,7 @@ export default function FinancialManager() {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+  const [selectedPeriod, setSelectedPeriod] = useState("1 Ano");
   
   // Estados dos inputs
   const [settings, setSettings] = useState<FinancialSettings>({
@@ -90,12 +91,33 @@ export default function FinancialManager() {
     let currentBalance = settings.balance;
     const dailyProfit = calculations.dailyProfitProjection();
     
-    for (let month = 0; month <= 12; month++) {
+    // Gerar mais pontos para uma curva mais suave
+    const periods = selectedPeriod === "7 Dias" ? 7 : selectedPeriod === "1 Mês" ? 30 : 365;
+    const dataPoints = selectedPeriod === "7 Dias" ? 7 : selectedPeriod === "1 Mês" ? 30 : 52; // 52 semanas para o ano
+    
+    for (let i = 0; i <= dataPoints; i++) {
+      let label = "";
+      if (selectedPeriod === "7 Dias") {
+        label = i === 0 ? "Hoje" : `${i}d`;
+      } else if (selectedPeriod === "1 Mês") {
+        label = i === 0 ? "Hoje" : `${i}d`;
+      } else {
+        label = i === 0 ? "Atual" : `${i}s`;
+      }
+      
       data.push({
-        month: month === 0 ? "Atual" : `${month}m`,
+        month: label,
         balance: currentBalance
       });
-      currentBalance += dailyProfit * 22; // 22 dias úteis por mês
+      
+      // Incremento baseado no período
+      if (selectedPeriod === "7 Dias") {
+        currentBalance += dailyProfit;
+      } else if (selectedPeriod === "1 Mês") {
+        currentBalance += dailyProfit;
+      } else {
+        currentBalance += dailyProfit * 7; // 7 dias por semana
+      }
     }
     
     return data;
@@ -326,45 +348,85 @@ export default function FinancialManager() {
               </CardContent>
             </Card>
 
-            {/* Gráfico de Evolução Projetada */}
+            {/* Gráfico de Performance */}
             <Card className="bg-card border-border">
               <CardHeader>
-                <CardTitle className="text-white">Evolução Projetada do Saldo</CardTitle>
+                <CardTitle className="text-white flex items-center">
+                  <TrendingUp className="w-5 h-5 mr-2" />
+                  Gráfico de Performance
+                </CardTitle>
+                {/* Botões de Período */}
+                <div className="flex gap-2 mt-4">
+                  {["7 Dias", "Todos", "1 Ano", "Mês Específico"].map((period) => (
+                    <Button
+                      key={period}
+                      size="sm"
+                      variant={selectedPeriod === period ? "default" : "outline"}
+                      onClick={() => setSelectedPeriod(period)}
+                      className={`text-xs ${
+                        selectedPeriod === period
+                          ? "bg-green-600 text-white border-green-600"
+                          : "border-gray-600 text-gray-300 hover:bg-gray-700"
+                      }`}
+                    >
+                      {period}
+                    </Button>
+                  ))}
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="h-80 w-full">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={projectionData}>
+                    <AreaChart data={projectionData}>
+                      <defs>
+                        <linearGradient id="colorBalance" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#10B981" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#10B981" stopOpacity={0.1}/>
+                        </linearGradient>
+                      </defs>
                       <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                       <XAxis 
                         dataKey="month" 
                         stroke="#9CA3AF"
-                        fontSize={12}
+                        fontSize={10}
+                        axisLine={false}
+                        tickLine={false}
                       />
                       <YAxis 
                         stroke="#9CA3AF"
-                        fontSize={12}
-                        tickFormatter={(value) => `R$ ${(value / 1000).toFixed(0)}k`}
+                        fontSize={10}
+                        axisLine={false}
+                        tickLine={false}
+                        tickFormatter={(value) => {
+                          const percentage = ((value - settings.balance) / settings.balance * 100);
+                          return `${percentage >= 0 ? '+' : ''}${percentage.toFixed(1)}%`;
+                        }}
                       />
                       <Tooltip 
-                        formatter={(value: number) => [`R$ ${value.toFixed(2)}`, 'Saldo']}
+                        formatter={(value: number) => {
+                          const percentage = ((value - settings.balance) / settings.balance * 100);
+                          return [
+                            `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} (${percentage >= 0 ? '+' : ''}${percentage.toFixed(1)}%)`, 
+                            'Saldo'
+                          ];
+                        }}
                         labelStyle={{ color: '#000' }}
                         contentStyle={{ 
                           backgroundColor: '#1F2937', 
                           border: '1px solid #374151',
-                          borderRadius: '8px'
+                          borderRadius: '8px',
+                          color: '#fff'
                         }}
                       />
-                      <Legend />
-                      <Line 
+                      <Area 
                         type="monotone" 
                         dataKey="balance" 
                         stroke="#10B981" 
-                        strokeWidth={3}
-                        dot={{ fill: '#10B981', strokeWidth: 2, r: 4 }}
-                        name="Saldo Projetado"
+                        strokeWidth={2}
+                        fill="url(#colorBalance)"
+                        dot={false}
                       />
-                    </LineChart>
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </CardContent>
