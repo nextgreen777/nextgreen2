@@ -53,6 +53,11 @@ export const translations: Translations = {
     pt: "Sair",
     es: "Cerrar Sesión"
   },
+  "nav.tradingJournal": {
+    en: "Trading Journal",
+    pt: "Diário de Trading",
+    es: "Diario de Trading"
+  },
   "nav.pricing": {
     en: "Pricing",
     pt: "Preços",
