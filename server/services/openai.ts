@@ -41,7 +41,7 @@ RESPONDA EM FORMATO JSON:
   "signalConfidence": 85,
   "entryZone": "Faixa de preço para entrada (ex: 1.3320-1.3340)",
   "currentPrice": "Preço atual identificado",
-  "timeframe": "Timeframe do gráfico",
+  "timeframe": "1min",
   "pattern": "Padrão identificado",
   "reasoning": "Por que entrar neste ponto específico - COMPRA ou VENDA",
   "entryDetails": "Detalhes específicos da entrada - quando e como executar a COMPRA ou VENDA",
@@ -74,7 +74,7 @@ RESPONDA EM FORMATO JSON:
   "signalConfidence": 85,
   "entryZone": "Zona de entrada analisada",
   "currentPrice": "Preço identificado",
-  "timeframe": "Timeframe do gráfico",
+  "timeframe": "1min",
   "pattern": "Padrão identificado",
   "reasoning": "Análise detalhada do que foi feito certo e errado no trade - especifique se foi COMPRA ou VENDA",
   "entryDetails": "Feedback específico sobre a execução da entrada - COMPRA ou VENDA",
@@ -177,9 +177,9 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
 
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing'): Promise<ChartAnalysisResult> {
     try {
-      const timeframePrompt = tradingType === 'scalp' 
-        ? "Foque em análise de scalping (operações de curto prazo, timeframes de 1m-15m)."
-        : "Foque em análise de swing trading (operações de médio prazo, timeframes de 1h-1d).";
+      const timeframePrompt = `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 
+        ? "Foque em análise de scalping (operações de curto prazo)."
+        : "Foque em análise de swing trading (operações de médio prazo)."}`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // Using GPT-4 Vision
@@ -232,7 +232,7 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
         signalConfidence: 0,
         entryZone: "Análise indisponível",
         currentPrice: "N/A",
-        timeframe: "Desconhecido",
+        timeframe: "1min",
         pattern: "Erro na análise",
         reasoning: "Não foi possível analisar o gráfico no momento. Tente novamente.",
         entryDetails: "Tente enviar o gráfico novamente com melhor qualidade.",
