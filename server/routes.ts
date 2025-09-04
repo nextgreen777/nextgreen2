@@ -172,11 +172,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/journal", requireAuth, async (req, res) => {
     try {
+      console.log("Journal POST request body:", JSON.stringify(req.body, null, 2));
       const entryData = insertTradeJournalSchema.parse(req.body);
+      console.log("Parsed entry data:", JSON.stringify(entryData, null, 2));
       const entry = await storage.createTradeJournal(entryData);
       res.status(201).json(entry);
     } catch (error) {
-      res.status(400).json({ message: "Failed to create journal entry" });
+      console.error("Journal creation error:", error);
+      if (error instanceof Error) {
+        console.error("Error details:", error.message);
+      }
+      res.status(400).json({ 
+        message: "Failed to create journal entry", 
+        error: error instanceof Error ? error.message : "Unknown error" 
+      });
     }
   });
 

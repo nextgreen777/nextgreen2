@@ -36,11 +36,15 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
 
   const createTradeMutation = useMutation({
     mutationFn: async (data: typeof formData) => {
-      const response = await apiRequest("POST", "/api/journal", {
+      const payload = {
         ...data,
         userId: user?.id,
-        date: new Date(data.date),
-      });
+        date: new Date(data.date).toISOString(),
+        risk: parseFloat(data.risk) || 0,
+        result: data.result ? parseFloat(data.result) : null,
+      };
+      console.log("Sending journal data:", payload);
+      const response = await apiRequest("POST", "/api/journal", payload);
       return response.json();
     },
     onSuccess: () => {
