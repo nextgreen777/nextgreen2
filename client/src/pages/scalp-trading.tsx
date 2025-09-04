@@ -148,98 +148,68 @@ export default function ScalpTrading() {
               <FinancialDisclaimer />
             </div>
             
-            {/* Layout responsivo com sidebar em mobile */}
-            <div className="grid grid-cols-1 xl:grid-cols-4 gap-4 lg:gap-6 max-w-7xl mx-auto">
-              {/* Conteúdo principal */}
-              <div className="xl:col-span-3">
-                {/* Chart Analysis */}
-                <Card className="border border-border">
-                  <CardContent className="p-4 sm:p-6">
-                    <div className="flex flex-col space-y-4 mb-6">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold">{t("nav.scalpTrading")}</h2>
-                        <div className="flex flex-col xs:flex-row space-y-2 xs:space-y-0 xs:space-x-2">
-                          <Button
-                            variant={activeTab === "setup" ? "default" : "secondary"}
-                            onClick={() => setActiveTab("setup")}
-                            className="w-full xs:w-auto text-sm"
-                            data-testid="button-trade-setup"
-                          >
-                            {t("trading.tradeSetup")}
-                          </Button>
-                          <Button
-                            variant={activeTab === "history" ? "default" : "secondary"}
-                            onClick={() => setActiveTab("history")}
-                            className="w-full xs:w-auto text-sm"
-                            data-testid="button-history"
-                          >
-                            {t("trading.history")}
-                          </Button>
-                        </div>
+            {/* Layout otimizado - sidebar removida pois não é necessária */}
+            <div className="w-full max-w-6xl mx-auto">
+              {/* Chart Analysis */}
+              <Card className="border border-border">
+                <CardContent className="p-4 sm:p-6">
+                  <div className="flex flex-col space-y-4 mb-6">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                      <h2 className="text-lg sm:text-xl lg:text-2xl font-semibold">{t("nav.scalpTrading")}</h2>
+                      <div className="flex flex-col xs:flex-row space-y-2 xs:space-y-0 xs:space-x-2">
+                        <Button
+                          variant={activeTab === "setup" ? "default" : "secondary"}
+                          onClick={() => setActiveTab("setup")}
+                          className="w-full xs:w-auto text-sm"
+                          data-testid="button-trade-setup"
+                        >
+                          {t("trading.tradeSetup")}
+                        </Button>
+                        <Button
+                          variant={activeTab === "history" ? "default" : "secondary"}
+                          onClick={() => setActiveTab("history")}
+                          className="w-full xs:w-auto text-sm"
+                          data-testid="button-history"
+                        >
+                          {t("trading.history")}
+                        </Button>
                       </div>
-                      
-                      <p className="text-gray-400 text-sm sm:text-base">
-                        {t("trading.scalpDescription")}
-                      </p>
                     </div>
                     
-                    {/* Chart Information */}
-                    <div className="bg-secondary/50 rounded-lg p-3 sm:p-4 mb-6">
-                      <h3 className="font-semibold mb-2 flex items-center text-sm sm:text-base">
-                        <Info className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
-                        {t("trading.chartAnalysisInfo")}
-                      </h3>
-                      <p className="text-xs sm:text-sm text-gray-400">
-                        {t("trading.chartAnalysisDesc")}
-                      </p>
-                    </div>
-                    
-                    {/* Chart Upload */}
-                    <div className="w-full">
-                      {activeTab === "setup" && (
-                        <ChartUpload
-                          onFileSelect={handleFileSelect}
-                          onAnalyze={handleAnalyze}
-                          isAnalyzing={analysisMutation.isPending}
-                        />
-                      )}
-                      
-                      {activeTab === "history" && (
-                        <div className="text-center py-8 sm:py-12">
-                          <p className="text-gray-400 text-sm sm:text-base">{t("trading.noHistoryYet")}</p>
-                        </div>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-              
-              {/* Sidebar - Dicas de Scalping */}
-              <div className="xl:col-span-1 space-y-4 lg:space-y-6">
-                <Card className="border border-border">
-                  <CardContent className="p-4 sm:p-6">
-                    <h3 className="text-base sm:text-lg font-semibold mb-4 flex items-center">
-                      <Zap className="w-4 h-4 sm:w-5 sm:h-5 mr-2 text-primary flex-shrink-0" />
-                      <span className="text-sm sm:text-base">{t("trading.scalpTips")}</span>
+                    <p className="text-gray-400 text-sm sm:text-base">
+                      {t("trading.scalpDescription")}
+                    </p>
+                  </div>
+                  
+                  {/* Chart Information */}
+                  <div className="bg-secondary/50 rounded-lg p-3 sm:p-4 mb-6">
+                    <h3 className="font-semibold mb-2 flex items-center text-sm sm:text-base">
+                      <Info className="w-4 h-4 mr-2 text-primary flex-shrink-0" />
+                      {t("trading.chartAnalysisInfo")}
                     </h3>
+                    <p className="text-xs sm:text-sm text-gray-400">
+                      {t("trading.chartAnalysisDesc")}
+                    </p>
+                  </div>
+                  
+                  {/* Chart Upload */}
+                  <div className="w-full">
+                    {activeTab === "setup" && (
+                      <ChartUpload
+                        onFileSelect={handleFileSelect}
+                        onAnalyze={handleAnalyze}
+                        isAnalyzing={analysisMutation.isPending}
+                      />
+                    )}
                     
-                    <div className="space-y-3 sm:space-y-4">
-                      {scalpTips.map((tip, index) => (
-                        <div key={tip.number} className="flex items-start">
-                          <div className="w-5 h-5 sm:w-6 sm:h-6 bg-primary/20 rounded-full flex items-center justify-center mr-2 sm:mr-3 mt-0.5 flex-shrink-0">
-                            <span className="text-xs font-bold text-primary">{tip.number}</span>
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs sm:text-sm font-medium leading-relaxed" data-testid={`text-tip-${index}`}>
-                              {tip.text}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
+                    {activeTab === "history" && (
+                      <div className="text-center py-8 sm:py-12">
+                        <p className="text-gray-400 text-sm sm:text-base">{t("trading.noHistoryYet")}</p>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </motion.div>
         </div>
