@@ -96,6 +96,14 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                   </div>
                 </div>
               </div>
+              
+              {/* Click instruction */}
+              <div className="text-center">
+                <p className="text-gray-400 text-sm flex items-center justify-center gap-2">
+                  <ZoomIn className="w-4 h-4" />
+                  Clique na imagem para ver em tamanho grande
+                </p>
+              </div>
             </div>
           )}
 
