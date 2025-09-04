@@ -1,0 +1,365 @@
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { useLanguage } from "@/hooks/use-language";
+import { useAuth } from "@/hooks/use-auth";
+import { TrendingUp, Calculator, RotateCcw, DollarSign, Target, Calendar, TrendingDown } from "lucide-react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
+
+interface FinancialSettings {
+  balance: number;
+  riskPerTrade: number;
+  stopLossDaily: number;
+  stopGainDaily: number;
+  winRate: number;
+}
+
+interface ProjectionData {
+  month: string;
+  balance: number;
+}
+
+export default function FinancialManager() {
+  const { t } = useLanguage();
+  const { user } = useAuth();
+  
+  // Estados dos inputs
+  const [settings, setSettings] = useState<FinancialSettings>({
+    balance: 10000,
+    riskPerTrade: 2,
+    stopLossDaily: 6,
+    stopGainDaily: 10,
+    winRate: 70
+  });
+
+  // Carregar dados do localStorage
+  useEffect(() => {
+    const savedSettings = localStorage.getItem("screenTrade:financialSettings");
+    if (savedSettings) {
+      try {
+        const parsed = JSON.parse(savedSettings);
+        setSettings(parsed);
+      } catch (error) {
+        console.error("Erro ao carregar configurações:", error);
+      }
+    }
+  }, []);
+
+  // Salvar no localStorage sempre que as configurações mudarem
+  useEffect(() => {
+    localStorage.setItem("screenTrade:financialSettings", JSON.stringify(settings));
+  }, [settings]);
+
+  // Cálculos automáticos
+  const calculations = {
+    riskPerOperation: (settings.balance * settings.riskPerTrade) / 100,
+    maxTradesPerDay: Math.floor(settings.balance / ((settings.balance * settings.riskPerTrade) / 100)),
+    stopLossAmount: (settings.balance * settings.stopLossDaily) / 100,
+    stopGainAmount: (settings.balance * settings.stopGainDaily) / 100,
+    
+    // Projeções de lucro
+    dailyProfitProjection: function() {
+      const avgTradesPerDay = Math.min(this.maxTradesPerDay, 10); // Limite realista
+      const winTrades = avgTradesPerDay * (settings.winRate / 100);
+      const lossTrades = avgTradesPerDay - winTrades;
+      const winAmount = winTrades * this.riskPerOperation * 0.8; // 80% de retorno típico
+      const lossAmount = lossTrades * this.riskPerOperation;
+      return winAmount - lossAmount;
+    },
+    
+    weeklyProjection: function() {
+      return this.dailyProfitProjection() * 5;
+    },
+    
+    monthlyProjection: function() {
+      return this.dailyProfitProjection() * 22;
+    },
+    
+    yearlyProjection: function() {
+      return this.dailyProfitProjection() * 220;
+    }
+  };
+
+  // Dados para o gráfico de projeção
+  const generateProjectionData = (): ProjectionData[] => {
+    const data: ProjectionData[] = [];
+    let currentBalance = settings.balance;
+    const dailyProfit = calculations.dailyProfitProjection();
+    
+    for (let month = 0; month <= 12; month++) {
+      data.push({
+        month: month === 0 ? "Atual" : `${month}m`,
+        balance: currentBalance
+      });
+      currentBalance += dailyProfit * 22; // 22 dias úteis por mês
+    }
+    
+    return data;
+  };
+
+  const projectionData = generateProjectionData();
+
+  const handleInputChange = (field: keyof FinancialSettings, value: string) => {
+    const numValue = parseFloat(value) || 0;
+    setSettings(prev => ({
+      ...prev,
+      [field]: numValue
+    }));
+  };
+
+  const resetPlan = () => {
+    const defaultSettings: FinancialSettings = {
+      balance: 10000,
+      riskPerTrade: 2,
+      stopLossDaily: 6,
+      stopGainDaily: 10,
+      winRate: 70
+    };
+    setSettings(defaultSettings);
+    localStorage.removeItem("screenTrade:financialSettings");
+  };
+
+  return (
+    <div className="dashboard-bg text-white min-h-screen p-6">
+      <div className="max-w-7xl mx-auto">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center space-x-3">
+            <Calculator className="w-8 h-8 text-primary" />
+            <h1 className="text-3xl font-bold">Gestão Financeira</h1>
+          </div>
+          <Button
+            onClick={resetPlan}
+            variant="outline"
+            className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+          >
+            <RotateCcw className="w-4 h-4 mr-2" />
+            Resetar Plano
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Configurações (Input) */}
+          <div className="lg:col-span-1">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-white">Configurações</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <Label htmlFor="balance" className="text-gray-300">Saldo da Conta (R$)</Label>
+                  <Input
+                    id="balance"
+                    type="number"
+                    value={settings.balance}
+                    onChange={(e) => handleInputChange('balance', e.target.value)}
+                    className="bg-surface-1 border-border text-white"
+                    placeholder="10000"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="riskPerTrade" className="text-gray-300">Risco por Trade (%)</Label>
+                  <Input
+                    id="riskPerTrade"
+                    type="number"
+                    step="0.1"
+                    value={settings.riskPerTrade}
+                    onChange={(e) => handleInputChange('riskPerTrade', e.target.value)}
+                    className="bg-surface-1 border-border text-white"
+                    placeholder="2"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="stopLossDaily" className="text-gray-300">Stop Loss Diário (%)</Label>
+                  <Input
+                    id="stopLossDaily"
+                    type="number"
+                    step="0.1"
+                    value={settings.stopLossDaily}
+                    onChange={(e) => handleInputChange('stopLossDaily', e.target.value)}
+                    className="bg-surface-1 border-border text-white"
+                    placeholder="6"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="stopGainDaily" className="text-gray-300">Stop Gain Diário (%)</Label>
+                  <Input
+                    id="stopGainDaily"
+                    type="number"
+                    step="0.1"
+                    value={settings.stopGainDaily}
+                    onChange={(e) => handleInputChange('stopGainDaily', e.target.value)}
+                    className="bg-surface-1 border-border text-white"
+                    placeholder="10"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="winRate" className="text-gray-300">Taxa de Acerto (%)</Label>
+                  <Input
+                    id="winRate"
+                    type="number"
+                    step="1"
+                    value={settings.winRate}
+                    onChange={(e) => handleInputChange('winRate', e.target.value)}
+                    className="bg-surface-1 border-border text-white"
+                    placeholder="70"
+                  />
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Dashboard - Cards com Resultados */}
+          <div className="lg:col-span-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {/* Risco por Operação */}
+              <Card className="bg-card border-border">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Risco por Operação</p>
+                      <p className="text-2xl font-bold text-white">
+                        R$ {calculations.riskPerOperation.toFixed(2)}
+                      </p>
+                    </div>
+                    <DollarSign className="w-8 h-8 text-red-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Max Trades por Dia */}
+              <Card className="bg-card border-border">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Max Trades/Dia</p>
+                      <p className="text-2xl font-bold text-white">
+                        {calculations.maxTradesPerDay}
+                      </p>
+                    </div>
+                    <Target className="w-8 h-8 text-blue-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Stop Loss Diário */}
+              <Card className="bg-card border-border">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Stop Loss Diário</p>
+                      <p className="text-2xl font-bold text-red-500">
+                        R$ {calculations.stopLossAmount.toFixed(2)}
+                      </p>
+                    </div>
+                    <TrendingDown className="w-8 h-8 text-red-500" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Stop Gain Diário */}
+              <Card className="bg-card border-border">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-gray-400">Stop Gain Diário</p>
+                      <p className="text-2xl font-bold text-green-500">
+                        R$ {calculations.stopGainAmount.toFixed(2)}
+                      </p>
+                    </div>
+                    <TrendingUp className="w-8 h-8 text-green-500" />
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Projeções de Lucro */}
+            <Card className="bg-card border-border mb-6">
+              <CardHeader>
+                <CardTitle className="text-white">Projeções de Lucro</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="text-center">
+                    <p className="text-sm text-gray-400">Diário</p>
+                    <p className={`text-lg font-bold ${calculations.dailyProfitProjection() >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                      R$ {calculations.dailyProfitProjection().toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-400">Semanal</p>
+                    <p className={`text-lg font-bold ${calculations.weeklyProjection() >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                      R$ {calculations.weeklyProjection().toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-400">Mensal</p>
+                    <p className={`text-lg font-bold ${calculations.monthlyProjection() >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                      R$ {calculations.monthlyProjection().toFixed(2)}
+                    </p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-sm text-gray-400">Anual</p>
+                    <p className={`text-lg font-bold ${calculations.yearlyProjection() >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                      R$ {calculations.yearlyProjection().toFixed(2)}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Gráfico de Evolução Projetada */}
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-white">Evolução Projetada do Saldo</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="h-80 w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={projectionData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                      <XAxis 
+                        dataKey="month" 
+                        stroke="#9CA3AF"
+                        fontSize={12}
+                      />
+                      <YAxis 
+                        stroke="#9CA3AF"
+                        fontSize={12}
+                        tickFormatter={(value) => `R$ ${(value / 1000).toFixed(0)}k`}
+                      />
+                      <Tooltip 
+                        formatter={(value: number) => [`R$ ${value.toFixed(2)}`, 'Saldo']}
+                        labelStyle={{ color: '#000' }}
+                        contentStyle={{ 
+                          backgroundColor: '#1F2937', 
+                          border: '1px solid #374151',
+                          borderRadius: '8px'
+                        }}
+                      />
+                      <Legend />
+                      <Line 
+                        type="monotone" 
+                        dataKey="balance" 
+                        stroke="#10B981" 
+                        strokeWidth={3}
+                        dot={{ fill: '#10B981', strokeWidth: 2, r: 4 }}
+                        name="Saldo Projetado"
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

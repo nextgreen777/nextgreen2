@@ -48,6 +48,11 @@ export const translations: Translations = {
     pt: "Configurações", 
     es: "Configuración"
   },
+  "nav.financialManager": {
+    en: "Financial Management",
+    pt: "Gestão Financeira",
+    es: "Gestión Financiera"
+  },
   "nav.logout": {
     en: "Logout",
     pt: "Sair",
