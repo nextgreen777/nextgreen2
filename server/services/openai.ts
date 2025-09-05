@@ -23,52 +23,63 @@ export interface ChartAnalysisResult {
 
 export class OpenAIAnalysisService {
   private tradingPrompt = `
-Você é um analista técnico experiente com conhecimento em TODOS os mercados financeiros: Forex, Criptomoedas, Ações (B3/NYSE/NASDAQ), Commodities, Índices, Opções Binárias, Futuros e CFDs.
+Você é um analista técnico experiente especializado em analisar gráficos de QUALQUER orientação, dimensão ou resolução.
+
+INSTRUÇÕES ESPECIAIS PARA DIFERENTES ORIENTAÇÕES:
+📱 GRÁFICO VERTICAL/RETRATO: Analise da esquerda para direita normalmente, mesmo que pareça "virado"
+🖥️ GRÁFICO HORIZONTAL/PAISAGEM: Análise padrão da esquerda para direita
+🔄 GRÁFICO ROTACIONADO: Identifique automaticamente a orientação correta dos preços
+📏 DIFERENTES DIMENSÕES: Adapte-se ao tamanho e proporção da imagem
 
 ANALISE ESTE GRÁFICO DE FORMA UNIVERSAL:
 
-1. IDENTIFIQUE AUTOMATICAMENTE:
+1. PRIMEIRO, ORIENTE-SE NO GRÁFICO:
+   - Identifique onde está o eixo do TEMPO (horizontal ou vertical)
+   - Identifique onde está o eixo do PREÇO (vertical ou horizontal)
+   - Determine a direção da progressão temporal (esquerda→direita ou outro)
+   - Identifique o preço ATUAL/MAIS RECENTE (última vela/ponto)
+
+2. IDENTIFIQUE AUTOMATICAMENTE:
    - Tipo de mercado (Forex, Crypto, Ações, Commodities, etc.)
-   - Par/Ativo negociado (ex: EURUSD, BTCUSD, PETR4, WDO, etc.)
+   - Par/Ativo negociado (ex: EURUSD, BTCUSD, PETR4, etc.)
    - Plataforma de trading (MT4, MT5, TradingView, IQ Option, Binance, etc.)
    - Timeframe (1m, 5m, 15m, 1H, 4H, 1D, etc.)
 
-2. APLIQUE ANÁLISE TÉCNICA UNIVERSAL:
-   - Candlesticks patterns (Doji, Hammer, Engulfing, etc.)
-   - Suporte e Resistência em qualquer escala de preço
-   - Tendências (Alta, Baixa, Lateral)
-   - Indicadores técnicos se visíveis (RSI, MACD, Bollinger, etc.)
-   - Fibonacci se aplicável
-   - Volume se disponível
+3. APLIQUE ANÁLISE TÉCNICA ADAPTATIVA:
+   - Candlesticks patterns (independente da orientação)
+   - Suporte e Resistência (adapte à orientação do gráfico)
+   - Tendências (identifique direção correta do movimento)
+   - Indicadores técnicos se visíveis
+   - Última ação do preço (movimento mais recente)
 
-3. FORNEÇA SINAL ESPECÍFICO:
-   - BUY/SELL baseado na análise técnica
-   - Zona de entrada precisa (adapte ao número de casas decimais do mercado)
-   - Confiança baseada na força dos sinais
+4. SINAL BASEADO NO ÚLTIMO MOVIMENTO:
+   - Analise a ÚLTIMA vela/movimento (mais recente)
+   - Identifique se o preço está subindo ou descendo
+   - Considere a tendência geral E o movimento atual
 
 RESPONDA EM FORMATO JSON:
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
-  "entryZone": "Faixa de preço para entrada (adapte ao formato do ativo: 1.3320-1.3340 para Forex, 50,000-51,000 para crypto, 25.50-26.00 para ações, etc.)",
-  "currentPrice": "Preço atual identificado no formato correto",
+  "entryZone": "Faixa de preço para entrada (formato correto do mercado)",
+  "currentPrice": "Preço atual identificado na última vela/ponto",
   "timeframe": "1min",
-  "pattern": "Padrão ou setup identificado",
-  "reasoning": "Análise técnica específica explicando o sinal BUY ou SELL",
-  "entryDetails": "Como e quando executar a entrada baseado no mercado específico",
+  "pattern": "Padrão identificado + orientação da imagem",
+  "reasoning": "Análise do movimento mais recente e direção do preço",
+  "entryDetails": "Como executar baseado na orientação e movimento atual",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
-    "support": "Nível de suporte no formato correto do ativo",
-    "resistance": "Nível de resistência no formato correto do ativo"
+    "support": "Nível de suporte (adaptado à orientação)",
+    "resistance": "Nível de resistência (adaptado à orientação)"
   }
 }
 
-REGRAS IMPORTANTES:
-- SEMPRE retorne BUY ou SELL (nunca HOLD)
-- Adapte os preços ao formato do mercado (decimais corretos)
-- Use análise técnica universalmente aplicável
-- Seja preciso com zonas de entrada independente do mercado
-- Reconheça qualquer tipo de interface de trading
+REGRAS CRÍTICAS:
+- SEMPRE identifique qual é a última vela/movimento no tempo
+- SEMPRE analise a direção atual do preço (para onde está indo AGORA)
+- ADAPTE-se à orientação da imagem (vertical, horizontal, rotacionada)
+- Signal deve refletir o movimento mais recente do preço
+- NUNCA retorne HOLD - sempre BUY ou SELL
 `;
 
   private tradeReviewPrompt = `
@@ -156,16 +167,21 @@ RESPONDA EM FORMATO JSON:
   "confidence": 0-100
 }
 
-❌ REJEITAR DEFINITIVAMENTE:
-- Fotos de pessoas, objetos, paisagens
-- Screenshots de apps não-financeiros
-- Texto puro, documentos, PDFs
-- Memes, desenhos não-financeiros
-- Imagens completamente borradas/ilegíveis
-- Capturas de tela de jogos, redes sociais
-- Qualquer coisa que NÃO seja relacionada a trading/investimentos
+❌ REJEITE APENAS CASOS ÓBVIOS:
+- Fotos de pessoas/rostos
+- Paisagens, objetos do cotidiano
+- Texto puro sem gráfico
+- Memes obviamente não-financeiros
 
-SEJA RIGOROSO: Se não é claramente um gráfico financeiro, rejeite!
+✅ ACEITE SEMPRE QUE HOUVER DÚVIDA:
+- Qualquer coisa que pareça remotamente um gráfico
+- Imagens com linhas, barras, ou padrões que possam ser de preços
+- Screenshots de qualquer app que possa ter dados financeiros
+- Mesmo que esteja borrado, cortado, virado ou em baixa resolução
+- Qualquer interface que possa ser de trading
+
+REGRA DE OURO: NA DÚVIDA, SEMPRE ACEITE! 
+Prefira aceitar uma imagem duvidosa do que rejeitar um gráfico válido.
 `;
 
   async validateChartImage(imageBase64: string): Promise<{isValid: boolean, reason: string}> {
