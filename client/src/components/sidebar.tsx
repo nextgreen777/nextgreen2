@@ -47,6 +47,7 @@ const getAccountTools = (t: (key: string) => string): SidebarItem[] => [
 export function Sidebar() {
   const [location, setLocation] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const { logout } = useAuth();
   const { t } = useLanguage();
 
@@ -79,9 +80,11 @@ export function Sidebar() {
     setLocation("/");
   };
 
-  const SidebarSection = ({ title, items }: { title: string; items: SidebarItem[] }) => (
-    <div>
-      <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+  const ExpandedSidebarSection = ({ title, items }: { title: string; items: SidebarItem[] }) => (
+    <div className="mb-6">
+      <h3 className={`text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 transition-opacity duration-200 ${
+        isExpanded ? 'opacity-100' : 'opacity-0'
+      }`}>
         {title}
       </h3>
       <ul className="space-y-2">
@@ -89,15 +92,28 @@ export function Sidebar() {
           <li key={item.id}>
             <button
               onClick={() => setLocation(item.path)}
-              className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+              className={`w-full text-left py-2 rounded-lg transition-all duration-200 flex items-center group relative ${
+                isExpanded ? 'px-3' : 'px-2 justify-center'
+              } ${
                 isActive(item.path)
                   ? "bg-primary text-white"
                   : "hover:bg-gray-700 text-gray-300"
               }`}
               data-testid={`nav-${item.id}`}
             >
-              <item.icon className="w-4 h-4 mr-3" />
-              {item.title}
+              <item.icon className={`w-5 h-5 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} transition-all duration-200`} />
+              <span className={`transition-all duration-200 whitespace-nowrap ${
+                isExpanded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+              }`}>
+                {item.title}
+              </span>
+              
+              {/* Tooltip for collapsed state */}
+              {!isExpanded && (
+                <div className="absolute left-16 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
+                  {item.title}
+                </div>
+              )}
             </button>
           </li>
         ))}
@@ -105,7 +121,65 @@ export function Sidebar() {
     </div>
   );
 
-  const SidebarContent = () => (
+  const DesktopSidebarContent = () => (
+    <div className="h-full flex flex-col">
+      {/* Logo */}
+      <div className={`flex items-center mb-8 transition-all duration-200 ${
+        isExpanded ? 'space-x-2' : 'justify-center'
+      }`}>
+        <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0">
+          ST
+        </div>
+        {isExpanded && (
+          <span className="text-xl font-bold transition-all duration-200 whitespace-nowrap opacity-100">
+            ScreenTrade
+          </span>
+        )}
+      </div>
+      
+      {/* Navigation */}
+      <nav className="flex-1">
+        <ExpandedSidebarSection title={t("nav.tradingTools")} items={getTradingTools(t)} />
+        <ExpandedSidebarSection title={t("nav.analysisLearning")} items={getAnalysisTools(t)} />
+        <ExpandedSidebarSection title={t("nav.account")} items={getAccountTools(t)} />
+      </nav>
+      
+      {/* Bottom Section */}
+      <div className="pt-6 border-t border-gray-700">
+        {/* Language Switcher */}
+        <div className={`mb-4 transition-all duration-200 ${
+          isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}>
+          <LanguageSwitcher />
+        </div>
+        
+        {/* Logout Button */}
+        <button
+          onClick={handleLogout}
+          className={`w-full text-left py-2 rounded-lg hover:bg-gray-700 transition-all duration-200 text-gray-400 flex items-center group relative ${
+            isExpanded ? 'px-3' : 'px-2 justify-center'
+          }`}
+          data-testid="button-logout"
+        >
+          <LogOut className={`w-5 h-5 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} transition-all duration-200`} />
+          <span className={`transition-all duration-200 whitespace-nowrap ${
+            isExpanded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+          }`}>
+            {t("nav.logout")}
+          </span>
+          
+          {/* Tooltip for collapsed state */}
+          {!isExpanded && (
+            <div className="absolute left-16 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
+              {t("nav.logout")}
+            </div>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+
+  const MobileSidebarContent = () => (
     <>
       <div className="flex items-center space-x-2 mb-8">
         <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
@@ -115,9 +189,77 @@ export function Sidebar() {
       </div>
       
       <nav className="space-y-6">
-        <SidebarSection title={t("nav.tradingTools")} items={getTradingTools(t)} />
-        <SidebarSection title={t("nav.analysisLearning")} items={getAnalysisTools(t)} />
-        <SidebarSection title={t("nav.account")} items={getAccountTools(t)} />
+        <div>
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            {t("nav.tradingTools")}
+          </h3>
+          <ul className="space-y-2">
+            {getTradingTools(t).map((item) => (
+              <li key={item.id}>
+                <button
+                  onClick={() => setLocation(item.path)}
+                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+                    isActive(item.path)
+                      ? "bg-primary text-white"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                  data-testid={`nav-${item.id}`}
+                >
+                  <item.icon className="w-4 h-4 mr-3" />
+                  {item.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        
+        <div>
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            {t("nav.analysisLearning")}
+          </h3>
+          <ul className="space-y-2">
+            {getAnalysisTools(t).map((item) => (
+              <li key={item.id}>
+                <button
+                  onClick={() => setLocation(item.path)}
+                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+                    isActive(item.path)
+                      ? "bg-primary text-white"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                  data-testid={`nav-${item.id}`}
+                >
+                  <item.icon className="w-4 h-4 mr-3" />
+                  {item.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+        
+        <div>
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
+            {t("nav.account")}
+          </h3>
+          <ul className="space-y-2">
+            {getAccountTools(t).map((item) => (
+              <li key={item.id}>
+                <button
+                  onClick={() => setLocation(item.path)}
+                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+                    isActive(item.path)
+                      ? "bg-primary text-white"
+                      : "hover:bg-gray-700 text-gray-300"
+                  }`}
+                  data-testid={`nav-${item.id}`}
+                >
+                  <item.icon className="w-4 h-4 mr-3" />
+                  {item.title}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       </nav>
       
       <div className="mt-8 pt-6 border-t border-gray-700">
@@ -138,10 +280,21 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop Sidebar */}
-      <div className="hidden lg:block w-64 surface-2 p-6 h-screen fixed left-0 top-0 overflow-y-auto custom-scrollbar">
-        <SidebarContent />
+      {/* Desktop Sidebar - Collapsible with Hover */}
+      <div 
+        className={`hidden lg:block surface-2 h-screen fixed left-0 top-0 overflow-visible z-30 transition-all duration-200 ease-in-out ${
+          isExpanded ? 'w-64' : 'w-16'
+        }`}
+        onMouseEnter={() => setIsExpanded(true)}
+        onMouseLeave={() => setIsExpanded(false)}
+      >
+        <div className="p-4 h-full overflow-y-auto custom-scrollbar">
+          <DesktopSidebarContent />
+        </div>
       </div>
+
+      {/* Main content spacing adjustment */}
+      <div className={`hidden lg:block transition-all duration-200 ${isExpanded ? 'w-64' : 'w-16'}`} />
 
       {/* Mobile Menu Button */}
       <Button
@@ -165,7 +318,7 @@ export function Sidebar() {
           isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <SidebarContent />
+        <MobileSidebarContent />
       </div>
     </>
   );

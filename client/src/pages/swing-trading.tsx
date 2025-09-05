@@ -220,7 +220,7 @@ export default function SwingTrading() {
     <div className="dashboard-bg text-white min-h-screen flex">
       <Sidebar />
       
-      <div className="flex-1 lg:ml-64">
+      <div className="flex-1 lg:ml-16">
         {/* Topbar */}
         <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
