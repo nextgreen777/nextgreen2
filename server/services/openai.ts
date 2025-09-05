@@ -23,38 +23,56 @@ export interface ChartAnalysisResult {
 
 export class OpenAIAnalysisService {
   private tradingPrompt = `
-Você é um analista técnico experiente em trading. Analise este gráfico e forneça APENAS informações sobre o PONTO DE ENTRADA.
+Você é um analista técnico experiente em trading. Analise este gráfico CUIDADOSAMENTE e forneça APENAS informações sobre o PONTO DE ENTRADA.
+
+IMPORTANTE - TIPOS DE GRÁFICOS SUPORTADOS:
+✅ Gráficos desktop (layout horizontal tradicional)
+✅ Gráficos mobile (layout vertical, interface de celular)
+✅ Gráficos de diferentes plataformas (MT4, MT5, brokers variados)
+✅ Candlesticks, barras, linhas
+✅ Diferentes resoluções e dimensões
+
+INSTRUÇÕES DE ANÁLISE:
+1. OBSERVE ATENTAMENTE a direção dos preços nos candlesticks
+2. IDENTIFIQUE se o preço está subindo (BUY) ou descendo (SELL)
+3. ANALISE os últimos 3-5 candlesticks para determinar a tendência atual
+4. CONSIDERE o contexto geral do movimento de preços
+5. SEJA PRECISO na leitura da direção do mercado
 
 FOQUE APENAS EM:
-1. Sinal de entrada (BUY/SELL/HOLD)
+1. Sinal de entrada (BUY/SELL) baseado na DIREÇÃO REAL dos preços
 2. Zona de entrada específica
-3. Padrão identificado
-4. Razão da entrada
-5. Timeframe
-6. Níveis de suporte e resistência
-
-NÃO inclua stop loss, take profit ou gestão de risco.
+3. Padrão identificado nos candlesticks
+4. Razão da entrada baseada na análise técnica
+5. Timeframe identificado
+6. Níveis de suporte e resistência visíveis
 
 RESPONDA EM FORMATO JSON:
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
   "entryZone": "Faixa de preço para entrada (ex: 1.3320-1.3340)",
-  "currentPrice": "Preço atual identificado",
-  "timeframe": "1min",
-  "pattern": "Padrão identificado",
-  "reasoning": "Por que entrar neste ponto específico - COMPRA ou VENDA",
-  "entryDetails": "Detalhes específicos da entrada - quando e como executar a COMPRA ou VENDA",
+  "currentPrice": "Preço atual identificado no gráfico",
+  "timeframe": "Timeframe identificado",
+  "pattern": "Padrão específico identificado",
+  "reasoning": "Análise técnica detalhada - por que COMPRA ou VENDA baseado na direção dos preços",
+  "entryDetails": "Detalhes da entrada - momento e nível exato para executar",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
-    "support": "Nível de suporte próximo",
-    "resistance": "Nível de resistência próximo"
+    "support": "Nível de suporte identificado",
+    "resistance": "Nível de resistência identificado"
   }
 }
 
-IMPORTANTE: SEMPRE especifique BUY (compra) ou SELL (venda). Nunca retorne HOLD.
+REGRAS CRÍTICAS:
+- SEMPRE especifique BUY (compra) ou SELL (venda) baseado na DIREÇÃO REAL dos preços
+- SE o preço está descendo/caindo = SELL
+- SE o preço está subindo/subindo = BUY
+- ANALISE cuidadosamente a sequência de candlesticks
+- SEJA PRECISO na leitura da tendência atual
+- NUNCA retorne HOLD
 
-Seja específico sobre o PONTO EXATO de entrada baseado no que vê no gráfico.
+Analise com PRECISÃO a direção dos preços mostrada no gráfico.
 `;
 
   private tradeReviewPrompt = `
@@ -100,28 +118,42 @@ Seja honesto, construtivo e educativo. Ajude o trader a crescer!
   private chartValidationPrompt = `
 Você é um especialista em gráficos de trading. Analise esta imagem e determine se é um gráfico financeiro válido para análise de trading.
 
+TIPOS DE GRÁFICOS ACEITOS:
+✅ Gráficos desktop (layout horizontal tradicional)
+✅ Gráficos mobile (layout vertical, interface de aplicativo)
+✅ Screenshots de plataformas de trading (MT4, MT5, brokers)
+✅ Gráficos de diferentes resoluções e dimensões
+✅ Candlesticks, barras, linhas de preço
+✅ Gráficos com interface de trading visível
+✅ Gráficos com timeframes variados (1min, 5min, 1h, etc)
+
 RESPONDA APENAS EM FORMATO JSON:
 {
   "isValidChart": true|false,
   "reason": "Motivo específico - por que é ou não é um gráfico válido",
-  "chartType": "candlestick|line|bar|outros|none",
+  "chartType": "candlestick|line|bar|mobile_chart|desktop_chart|none",
   "hasTimeframe": true|false,
   "hasPriceData": true|false
 }
 
-CRITÉRIOS PARA GRÁFICO VÁLIDO:
-✅ Tem eixo de tempo (horizontal)
-✅ Tem eixo de preço (vertical) 
-✅ Mostra dados de preço (candlesticks, linha, barras)
-✅ É claramente um gráfico financeiro/trading
-✅ Tem escala de preços visível
+CRITÉRIOS PARA GRÁFICO VÁLIDO (FLEXÍVEL):
+✅ Mostra dados de preço em qualquer formato (candlesticks, linha, barras)
+✅ É claramente um gráfico financeiro/trading/forex/cripto
+✅ Tem elementos de interface de trading visíveis
+✅ Preços ou valores numéricos visíveis
+✅ Layout de plataforma de trading reconhecível
+✅ ACEITE gráficos mobile com layout vertical
+✅ ACEITE diferentes resoluções e qualidades
+✅ ACEITE gráficos com UI de diferentes brokers
 
-❌ REJEITAR SE:
-- Não é um gráfico financeiro
-- É texto, foto pessoal, meme, etc
-- Gráfico muito borrado ou ilegível
-- Não tem dados de preço visíveis
-- É screenshot de outra coisa
+❌ REJEITAR APENAS SE:
+- Claramente não é relacionado a trading/finanças
+- É texto puro, foto pessoal, meme não relacionado
+- Imagem completamente ilegível ou corrompida
+- Não contém nenhum dado de preço visível
+- É algo totalmente não relacionado a mercados financeiros
+
+SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos diferentes.
 `;
 
   async validateChartImage(imageBase64: string): Promise<{isValid: boolean, reason: string}> {
@@ -204,19 +236,29 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO:
         ? "Foque em análise de scalping (operações de curto prazo)."
         : "Foque em análise de swing trading (operações de médio prazo)."}`;
 
+      const mobileAnalysisPrompt = `
+INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
+- Se for um gráfico mobile (vertical), observe a sequência de candlesticks da esquerda para direita
+- Identifique o movimento de preços nos últimos candlesticks visíveis
+- Analise se há uma tendência de queda (SELL) ou subida (BUY) nos dados mais recentes
+- Ignore elementos da interface mobile, foque apenas nos dados de preço
+- Seja EXTRA cuidadoso na identificação da direção real dos preços
+- Considere o contexto completo do movimento, não apenas um candlestick isolado
+`;
+
       const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using GPT-4 Vision
+        model: "gpt-4o", // Using GPT-4 Vision for better image analysis
         messages: [
           {
             role: "system",
-            content: this.tradingPrompt + "\n\n" + timeframePrompt
+            content: this.tradingPrompt + "\n\n" + timeframePrompt + "\n\n" + mobileAnalysisPrompt
           },
           {
             role: "user",
             content: [
               {
                 type: "text",
-                text: "Analise este gráfico de trading e forneça uma análise técnica completa:"
+                text: "Analise CUIDADOSAMENTE este gráfico de trading. Se for um gráfico mobile, preste atenção especial na direção dos candlesticks e na tendência atual dos preços. Forneça uma análise técnica PRECISA:"
               },
               {
                 type: "image_url",
