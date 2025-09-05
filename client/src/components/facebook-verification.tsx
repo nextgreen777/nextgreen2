@@ -28,7 +28,7 @@ export function FacebookVerification() {
 
       // Teste 2: AddToCart
       console.log("🔍 Enviando evento AddToCart para teste...");
-      metaPixel.trackAddToCart("Plano Premium", "Subscription");
+      metaPixel.trackAddToCart("Plano Premium", 49.90);
       results.push({
         event: "AddToCart", 
         status: "success",

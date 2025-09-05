@@ -98,6 +98,11 @@ export class FacebookConversionsService {
         customData.setContentCategory(event.eventData.content_category);
       }
 
+      // Adicionar test_event_code se presente
+      if (event.customData?.test_event_code) {
+        customData.setCustomProperties({ test_event_code: event.customData.test_event_code });
+      }
+
       // Adicionar apenas dados customizados e UTM (sem campos padrão já tratados)
       const allCustomData = {
         ...event.customData,
