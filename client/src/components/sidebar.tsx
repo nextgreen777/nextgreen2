@@ -82,18 +82,18 @@ export function Sidebar() {
 
   const ExpandedSidebarSection = ({ title, items }: { title: string; items: SidebarItem[] }) => (
     <div className="mb-6">
-      <h3 className={`text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 transition-opacity duration-200 ${
-        isExpanded ? 'opacity-100' : 'opacity-0'
-      }`}>
-        {title}
-      </h3>
+      {isExpanded && (
+        <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 px-1 transition-opacity duration-300">
+          {title}
+        </h3>
+      )}
       <ul className="space-y-2">
         {items.map((item) => (
           <li key={item.id}>
             <button
               onClick={() => setLocation(item.path)}
-              className={`w-full text-left py-2 rounded-lg transition-all duration-200 flex items-center group relative ${
-                isExpanded ? 'px-3' : 'px-2 justify-center'
+              className={`w-full text-left rounded-lg transition-all duration-200 flex items-center group relative ${
+                isExpanded ? 'px-3 py-2.5' : 'p-2 justify-center'
               } ${
                 isActive(item.path)
                   ? "bg-primary text-white"
@@ -102,15 +102,15 @@ export function Sidebar() {
               data-testid={`nav-${item.id}`}
             >
               <item.icon className={`w-5 h-5 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} transition-all duration-200`} />
-              <span className={`transition-all duration-200 whitespace-nowrap ${
-                isExpanded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+              <span className={`transition-all duration-200 whitespace-nowrap overflow-hidden ${
+                isExpanded ? 'opacity-100 translate-x-0 w-auto' : 'opacity-0 -translate-x-2 w-0'
               }`}>
                 {item.title}
               </span>
               
               {/* Tooltip for collapsed state */}
               {!isExpanded && (
-                <div className="absolute left-16 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
+                <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
                   {item.title}
                 </div>
               )}
@@ -125,13 +125,13 @@ export function Sidebar() {
     <div className="h-full flex flex-col">
       {/* Logo */}
       <div className={`flex items-center mb-8 transition-all duration-200 ${
-        isExpanded ? 'space-x-2' : 'justify-center'
+        isExpanded ? 'space-x-3 px-1' : 'justify-center'
       }`}>
         <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0">
           ST
         </div>
         {isExpanded && (
-          <span className="text-xl font-bold transition-all duration-200 whitespace-nowrap opacity-100">
+          <span className="text-xl font-bold transition-all duration-300 whitespace-nowrap opacity-100">
             ScreenTrade
           </span>
         )}
@@ -156,21 +156,21 @@ export function Sidebar() {
         {/* Logout Button */}
         <button
           onClick={handleLogout}
-          className={`w-full text-left py-2 rounded-lg hover:bg-gray-700 transition-all duration-200 text-gray-400 flex items-center group relative ${
-            isExpanded ? 'px-3' : 'px-2 justify-center'
+          className={`w-full text-left rounded-lg hover:bg-gray-700 transition-all duration-200 text-gray-400 flex items-center group relative ${
+            isExpanded ? 'px-3 py-2.5' : 'p-2 justify-center'
           }`}
           data-testid="button-logout"
         >
           <LogOut className={`w-5 h-5 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} transition-all duration-200`} />
-          <span className={`transition-all duration-200 whitespace-nowrap ${
-            isExpanded ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2'
+          <span className={`transition-all duration-200 whitespace-nowrap overflow-hidden ${
+            isExpanded ? 'opacity-100 translate-x-0 w-auto' : 'opacity-0 -translate-x-2 w-0'
           }`}>
             {t("nav.logout")}
           </span>
           
           {/* Tooltip for collapsed state */}
           {!isExpanded && (
-            <div className="absolute left-16 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
+            <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
               {t("nav.logout")}
             </div>
           )}
@@ -198,14 +198,14 @@ export function Sidebar() {
               <li key={item.id}>
                 <button
                   onClick={() => setLocation(item.path)}
-                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-center ${
                     isActive(item.path)
                       ? "bg-primary text-white"
                       : "hover:bg-gray-700 text-gray-300"
                   }`}
                   data-testid={`nav-${item.id}`}
                 >
-                  <item.icon className="w-4 h-4 mr-3" />
+                  <item.icon className="w-5 h-5 mr-3 flex-shrink-0" />
                   {item.title}
                 </button>
               </li>
@@ -222,14 +222,14 @@ export function Sidebar() {
               <li key={item.id}>
                 <button
                   onClick={() => setLocation(item.path)}
-                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-center ${
                     isActive(item.path)
                       ? "bg-primary text-white"
                       : "hover:bg-gray-700 text-gray-300"
                   }`}
                   data-testid={`nav-${item.id}`}
                 >
-                  <item.icon className="w-4 h-4 mr-3" />
+                  <item.icon className="w-5 h-5 mr-3 flex-shrink-0" />
                   {item.title}
                 </button>
               </li>
@@ -246,14 +246,14 @@ export function Sidebar() {
               <li key={item.id}>
                 <button
                   onClick={() => setLocation(item.path)}
-                  className={`w-full text-left px-3 py-2 rounded-lg transition-colors flex items-center ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg transition-colors flex items-center ${
                     isActive(item.path)
                       ? "bg-primary text-white"
                       : "hover:bg-gray-700 text-gray-300"
                   }`}
                   data-testid={`nav-${item.id}`}
                 >
-                  <item.icon className="w-4 h-4 mr-3" />
+                  <item.icon className="w-5 h-5 mr-3 flex-shrink-0" />
                   {item.title}
                 </button>
               </li>
@@ -268,10 +268,10 @@ export function Sidebar() {
         </div>
         <button
           onClick={handleLogout}
-          className="w-full text-left px-3 py-2 rounded-lg hover:bg-gray-700 transition-colors text-gray-400 flex items-center"
+          className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-700 transition-colors text-gray-400 flex items-center"
           data-testid="button-logout"
         >
-          <LogOut className="w-4 h-4 mr-3" />
+          <LogOut className="w-5 h-5 mr-3 flex-shrink-0" />
           {t("nav.logout")}
         </button>
       </div>
@@ -282,7 +282,7 @@ export function Sidebar() {
     <>
       {/* Desktop Sidebar - Collapsible with Hover */}
       <div 
-        className={`hidden lg:block surface-2 h-screen fixed left-0 top-0 overflow-visible z-30 transition-all duration-200 ease-in-out ${
+        className={`hidden lg:block surface-2 h-screen fixed left-0 top-0 overflow-visible z-30 transition-all duration-300 ease-in-out ${
           isExpanded ? 'w-64' : 'w-16'
         }`}
         onMouseEnter={() => setIsExpanded(true)}
@@ -294,7 +294,7 @@ export function Sidebar() {
       </div>
 
       {/* Main content spacing adjustment */}
-      <div className={`hidden lg:block transition-all duration-200 ${isExpanded ? 'w-64' : 'w-16'}`} />
+      <div className={`hidden lg:block transition-all duration-300 ${isExpanded ? 'w-64' : 'w-16'}`} />
 
       {/* Mobile Menu Button */}
       <Button
