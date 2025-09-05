@@ -102,18 +102,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Trade description is required" });
       }
 
-      // Validate if image is a financial chart
+      // Validate if image is a trading chart
       const validation = await openaiService.validateChartImage(req.imageBase64);
-      
       if (!validation.isValid) {
         return res.status(400).json({ 
           message: "Imagem inválida para análise", 
           reason: validation.reason,
-          hint: "Por favor, envie apenas imagens de gráficos de trading (candlesticks, linhas de preço, etc.) de qualquer mercado financeiro."
+          hint: "Por favor, envie apenas imagens de gráficos de trading com dados de preço visíveis."
         });
       }
-      
-      console.log("Financial chart validated successfully, proceeding with analysis...");
       
       // Analyze trade with educational feedback
       const analysisDetails = await openaiService.analyzeTradeReview(
@@ -173,18 +170,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const tradingType = req.body.type || "swing";
       
-      // Validate if image is a financial chart
+      // Validate if image is a trading chart
       const validation = await openaiService.validateChartImage(req.imageBase64);
-      
       if (!validation.isValid) {
         return res.status(400).json({ 
           message: "Imagem inválida para análise", 
           reason: validation.reason,
-          hint: "Por favor, envie apenas imagens de gráficos de trading (candlesticks, linhas de preço, etc.) de qualquer mercado financeiro."
+          hint: "Por favor, envie apenas imagens de gráficos de trading com dados de preço visíveis."
         });
       }
-      
-      console.log("Financial chart validated successfully, proceeding with analysis...");
       
       // Analyze chart with OpenAI
       const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);
