@@ -46,13 +46,23 @@ export function FacebookConfig() {
     onSuccess: (data) => {
       toast({
         title: "Sucesso",
-        description: "Facebook SDK configurado com sucesso!",
+        description: "Facebook SDK configurado com sucesso com token do usuário!",
       });
       
-      // Configurar Meta Pixel no frontend se pixelId foi fornecido
+      // Configurar Meta Pixel no frontend
       if (pixelId) {
         metaPixel.setPixelId(pixelId);
       }
+      
+      // Inicializar Meta Pixel com configuração
+      metaPixel.initialize();
+      
+      // Rastrear evento de configuração como setup
+      metaPixel.trackViewContent('Facebook SDK Setup', 'Configuration', {
+        action: 'facebook_configured',
+        has_pixel_id: Boolean(pixelId),
+        has_test_code: Boolean(testEventCode)
+      });
       
       queryClient.invalidateQueries({ queryKey: ["/api/facebook/status"] });
       setAccessToken("");

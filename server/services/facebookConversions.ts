@@ -145,24 +145,249 @@ export class FacebookConversionsService {
     return crypto.createHash('sha256').update(data.toLowerCase().trim()).digest('hex');
   }
 
-  // Eventos específicos para ScreenTrade
+  // Eventos específicos selecionados no Facebook Business Manager
 
-  // Usuário se registrou
-  async trackRegistration(data: ConversionEventData): Promise<void> {
+  // 1. Ver conteúdo - páginas importantes, análises de gráfico
+  async trackViewContent(data: ConversionEventData, contentName?: string, contentCategory?: string): Promise<void> {
     await this.sendConversionEvent({
       ...data,
       event: {
-        eventName: 'CompleteRegistration',
+        eventName: 'ViewContent',
+        eventData: {
+          content_name: contentName || 'Trading Content',
+          content_category: contentCategory || 'Trading',
+          content_type: 'page',
+          ...data.event.eventData,
+        },
         customData: {
-          registration_method: 'email',
+          action: 'view_content',
           ...data.event.customData,
         },
       },
     });
   }
 
-  // Lead gerado
-  async trackLead(data: ConversionEventData, leadValue?: number): Promise<void> {
+  // 2. Pesquisar - buscas na plataforma
+  async trackSearch(data: ConversionEventData, searchString?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'Search',
+        eventData: {
+          search_string: searchString || '',
+          content_category: 'Trading',
+          ...data.event.eventData,
+        },
+        customData: {
+          action: 'search',
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 3. Adicionar à lista de desejos - salvar análises, estratégias
+  async trackAddToWishlist(data: ConversionEventData, contentName?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'AddToWishlist',
+        eventData: {
+          content_name: contentName || 'Trading Strategy',
+          content_category: 'Trading',
+          ...data.event.eventData,
+        },
+        customData: {
+          action: 'add_to_wishlist',
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 4. Adicionar ao carrinho - interesse em planos premium
+  async trackAddToCart(data: ConversionEventData, planName?: string, value?: number): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'AddToCart',
+        eventData: {
+          content_name: planName || 'Premium Plan',
+          content_category: 'Subscription',
+          value: value || 0,
+          currency: 'USD',
+          ...data.event.eventData,
+        },
+        customData: {
+          action: 'add_to_cart',
+          plan_type: planName,
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 5. Iniciar finalização da compra
+  async trackInitiateCheckout(data: ConversionEventData, value?: number): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'InitiateCheckout',
+        eventData: {
+          value: value || 0,
+          currency: 'USD',
+          content_category: 'Subscription',
+          ...data.event.eventData,
+        },
+        customData: {
+          action: 'initiate_checkout',
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 6. Adicionar informações de pagamento
+  async trackAddPaymentInfo(data: ConversionEventData): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'AddPaymentInfo',
+        customData: {
+          action: 'add_payment_info',
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 7. Comprar - conversão final
+  async trackPurchase(data: ConversionEventData, value: number, currency: string = 'USD', planName?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'Purchase',
+        eventData: {
+          value,
+          currency,
+          content_name: planName || 'Premium Plan',
+          content_category: 'Subscription',
+          ...data.event.eventData,
+        },
+        customData: {
+          subscription_type: 'premium',
+          plan_name: planName,
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 8. Assinar - início de assinatura
+  async trackSubscribe(data: ConversionEventData, value?: number, planName?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'Subscribe',
+        eventData: {
+          value: value || 0,
+          currency: 'USD',
+          content_name: planName || 'Premium Plan',
+          ...data.event.eventData,
+        },
+        customData: {
+          subscription_type: 'premium',
+          plan_name: planName,
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 9. Iniciar período de avaliação
+  async trackStartTrial(data: ConversionEventData, planName?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'StartTrial',
+        eventData: {
+          content_name: planName || 'Premium Trial',
+          content_category: 'Trial',
+          ...data.event.eventData,
+        },
+        customData: {
+          trial_type: 'premium',
+          plan_name: planName,
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 10. Concluir inscrição - registro de usuário
+  async trackCompleteRegistration(data: ConversionEventData, method: string = 'email'): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'CompleteRegistration',
+        customData: {
+          registration_method: method,
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 11. Contato - chat IA, formulários
+  async trackContact(data: ConversionEventData, contactType: string = 'ai_chat'): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'Contact',
+        customData: {
+          contact_type: contactType,
+          interaction_type: contactType,
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 12. Encontrar localização - recursos educacionais
+  async trackFindLocation(data: ConversionEventData, locationType?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'FindLocation',
+        eventData: {
+          content_name: 'Educational Resource',
+          content_category: 'Education',
+          ...data.event.eventData,
+        },
+        customData: {
+          location_type: locationType || 'educational_content',
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 13. Programar - agendamentos, lembretes
+  async trackSchedule(data: ConversionEventData, scheduleType?: string): Promise<void> {
+    await this.sendConversionEvent({
+      ...data,
+      event: {
+        eventName: 'Schedule',
+        customData: {
+          schedule_type: scheduleType || 'reminder',
+          ...data.event.customData,
+        },
+      },
+    });
+  }
+
+  // 14. Lead - interesse geral
+  async trackLead(data: ConversionEventData, leadValue?: number, leadType?: string): Promise<void> {
     await this.sendConversionEvent({
       ...data,
       event: {
@@ -173,64 +398,28 @@ export class FacebookConversionsService {
           ...data.event.eventData,
         },
         customData: {
-          lead_type: 'trading_interest',
+          lead_type: leadType || 'trading_interest',
           ...data.event.customData,
         },
       },
     });
   }
 
-  // Análise de gráfico (micro-conversão)
-  async trackChartAnalysis(data: ConversionEventData): Promise<void> {
-    await this.sendConversionEvent({
-      ...data,
-      event: {
-        eventName: 'ViewContent',
-        eventData: {
-          content_type: 'chart_analysis',
-          content_name: 'Trading Chart Analysis',
-          ...data.event.eventData,
-        },
-        customData: {
-          action: 'chart_analysis',
-          ...data.event.customData,
-        },
-      },
-    });
+  // Métodos de conveniência para ScreenTrade
+
+  // Análise de gráfico realizada
+  async trackChartAnalysis(data: ConversionEventData, tradingType?: string, signal?: string): Promise<void> {
+    await this.trackViewContent(data, 'Chart Analysis', 'Trading Analysis');
   }
 
   // Interação com chat IA
   async trackChatInteraction(data: ConversionEventData): Promise<void> {
-    await this.sendConversionEvent({
-      ...data,
-      event: {
-        eventName: 'Contact',
-        customData: {
-          interaction_type: 'ai_chat',
-          ...data.event.customData,
-        },
-      },
-    });
+    await this.trackContact(data, 'ai_chat');
   }
 
-  // Purchase/Assinatura
-  async trackPurchase(data: ConversionEventData, value: number, currency: string = 'USD'): Promise<void> {
-    await this.sendConversionEvent({
-      ...data,
-      event: {
-        eventName: 'Purchase',
-        eventData: {
-          value,
-          currency,
-          content_type: 'subscription',
-          ...data.event.eventData,
-        },
-        customData: {
-          subscription_type: 'premium',
-          ...data.event.customData,
-        },
-      },
-    });
+  // Usuário se registrou
+  async trackRegistration(data: ConversionEventData): Promise<void> {
+    await this.trackCompleteRegistration(data, 'email');
   }
 
   // Validar configuração

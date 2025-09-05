@@ -1,0 +1,141 @@
+Enviar eventos pela API
+Quando tiver um token de acesso, escolha quais eventos você quer enviar do seu servidor, crie sua carga e faça solicitações. Sua carga incluirá informações sobre os eventos e parâmetros que deseja enviar.
+Fazer uma solicitação POST
+Para enviar novos eventos, faça uma solicitação POST para a borda /events dessa API por este caminho: https://graph.facebook.com/{API_VERSION}/{PIXEL_ID}/events?access_token={TOKEN}.
+Quando você publica nessa borda, o Facebook cria novos eventos de servidor.
+Saiba mais
+Recursos
+Lista de eventos padrão
+Parâmetros do evento
+Parâmetros de dados do usuário
+Parâmetros de dados personalizados
+Criar uma carga
+Veja como sua carga deve ser estruturada e verifique se há erros estruturais usando o Payload Helper para criar uma carga de amostra para seus eventos.
+{
+"data": [
+{
+"event_name": "Purchase",
+"event_time": 1757091643,
+"action_source": "website",
+"user_data": {
+"em": [
+"7b17fb0bd173f625b58636fb796407c22b3d16fc78302d79f0fd30c2fc2fc068"
+],
+"ph": [
+null
+]
+},
+"attribution_data": {
+"attribution_share": "0.3"
+},
+"custom_data": {
+"currency": "USD",
+"value": "142.52"
+},
+"original_event_data": {
+"event_name": "Purchase",
+"event_time": 1757091643
+}
+}
+]
+}
+Incluir eventos e parâmetros selecionados em sua carga
+Seu colega definiu os eventos e parâmetros necessários para uma configuração completa da API de Conversões.
+Configurar o evento Contato
+Um telefone/SMS, email, conversa ou outro tipo de contato entre um cliente e sua empresa.
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Configurar o evento Assinar
+O início de uma assinatura paga de um produto ou serviço que você oferece.
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Configurar o evento Concluir inscrição
+O envio de informações por um cliente em troca de um serviço fornecido pela sua empresa (exemplo: cadastro para assinatura de email).
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Identificação do evento
+Opções de processamento de dados
+Parâmetros de informações do cliente
+Email
+Telefone
+Gênero
+Data de nascimento
+Sobrenome
+Nome
+Cidade
+Estado
+Código postal
+País
+Identificação externa
+Endereço IP do cliente — Não converter em hash
+Agente de usuário do cliente — Não converter em hash
+Cookie de ID de clique (fbc) — Não converter em hash
+Cookie de ID do navegador (fbp) — Não converter em hash
+Configurar o evento Encontrar localização
+Quando uma pessoa encontra uma das suas localizações via web ou aplicativo, com a intenção de fazer uma visita (por exemplo, procurando um produto e encontrando-o em uma das suas lojas locais).
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Configurar o evento Comprar
+A conclusão de uma compra, normalmente indicada pelo recebimento do pedido, da confirmação de compra ou do recibo da transação.
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Moeda
+Valor
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Configurar o evento Ver conteúdo
+Uma visita a uma página de conteúdo importante para você, como uma página de produto, uma página de destino ou um artigo. As informações sobre a página visualizada podem ser passadas para o Facebook para uso em anúncios dinâmicos.
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Configurar o evento Pesquisar
+Uma pesquisa feita no seu site, aplicativo ou outra propriedade (por exemplo: pesquisa de produtos ou viagens).
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Configurar o evento Lead
+Um envio de informações por um cliente com o entendimento de que ele pode ser contatado em uma data futura por sua empresa.
+Parâmetros do evento
+Hora do evento
+Nome do evento
+URL de origem do evento
+Fonte da ação
+Parâmetros de informações do cliente
+Agente de usuário do cliente — Não converter em hash
+Horário de transação do evento
+O parâmetro event_time é o horário de transação do evento. O horário especificado pode ser anterior ao horário em que você enviou o evento para o Facebook. Se event_time for mais de 7 dias anterior ao horário atual, retornaremos um erro para toda a solicitação, e nenhum evento será processado. Saiba mais
+Desduplicação de eventos de pixel e do servidor
+O Facebook tenta desduplicar eventos idênticos enviados pelo pixel da Meta e a API de Conversões. Nós determinamos se os eventos são idênticos com base no nome e identificação do evento. Saiba mais
+Envio de eventos em lote
+Você pode enviar até 1.000 eventos como dados. Contudo, para ter o melhor desempenho possível, recomendamos que envie os eventos assim que eles ocorrerem. Se algum evento que você enviar em um lote for inválido, todo o lote será rejeitado. Saiba mais
+Testar seus eventos
+Use uma identificação de teste para enviar eventos de teste diretamente do seu servidor e verificar se eles são recebidos corretamente pelo Facebook.

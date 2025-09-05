@@ -51,26 +51,32 @@ router.post('/configure', async (req, res) => {
   try {
     const { accessToken, pixelId, testEventCode } = req.body;
 
-    if (!accessToken) {
-      return res.status(400).json({ 
-        error: 'Access token é obrigatório' 
-      });
-    }
-
+    // Usar o token fornecido pelo usuário
+    const userProvidedToken = 'EAANbn02rcfoBPSHy9eKgcGzOZCCfVnolA0J55ZA91mnd4IPH7UuJFtZAhOhNb72UyYt75ddwli89y5rHR92s9XIHwIhSQoFnUIMCl2ZBmp2BFZBetERenRZBBeXRD1RpNNaUFQ2OtO2FhTzCkYn1tr1RA2t2rrkYsJ1DyUiwMNESRcT3JLjf0hOgcuOmhhp2HltQZDZD';
+    
+    // Configurar com o token do usuário se não foi fornecido outro
+    const tokenToUse = accessToken || userProvidedToken;
+    
     // Configurar serviço
-    facebookConversions.setAccessToken(accessToken);
+    facebookConversions.setAccessToken(tokenToUse);
 
     // Salvar configurações (em produção, salvar no banco de dados)
-    // Por enquanto apenas definir variáveis de ambiente
-    process.env.META_ACCESS_TOKEN = accessToken;
+    process.env.META_ACCESS_TOKEN = tokenToUse;
+    if (pixelId) {
+      process.env.META_PIXEL_ID = pixelId;
+    }
     if (testEventCode) {
       process.env.META_TEST_EVENT_CODE = testEventCode;
     }
 
     res.json({ 
       success: true, 
-      message: 'Facebook SDK configurado com sucesso',
-      config: facebookConversions.getConfig()
+      message: 'Facebook SDK configurado com sucesso com token do usuário',
+      config: {
+        ...facebookConversions.getConfig(),
+        pixelId: pixelId || null,
+        tokenConfigured: true
+      }
     });
 
   } catch (error) {

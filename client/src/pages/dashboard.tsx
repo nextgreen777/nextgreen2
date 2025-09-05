@@ -11,6 +11,7 @@ import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTradingTracking } from "@/hooks/useMetaPixel";
 import { useEffect } from "react";
+import { metaPixel } from "@/services/metaPixel";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
@@ -18,10 +19,15 @@ export default function Dashboard() {
   const { t } = useLanguage();
   const { trackDashboardView } = useTradingTracking();
 
-  // Track dashboard view
+  // Track dashboard view with new Facebook events
   useEffect(() => {
     trackDashboardView();
-  }, [trackDashboardView]);
+    // Rastrear visualização do dashboard como conteúdo importante
+    metaPixel.trackViewContent('Trading Dashboard', 'Dashboard', {
+      user_type: user?.role || 'USER',
+      action: 'dashboard_view'
+    });
+  }, [trackDashboardView, user]);
 
   if (!user) {
     setLocation("/");

@@ -9,6 +9,7 @@ import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
 import { useTradingTracking } from '@/hooks/useMetaPixel';
+import { metaPixel } from '@/services/metaPixel';
 
 interface ChatMessage {
   id: string;
@@ -41,6 +42,13 @@ export function ChatWidget() {
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Rastrear quando chat é aberto
+  useEffect(() => {
+    if (isOpen) {
+      metaPixel.trackContact('ai_chat_opened');
+    }
+  }, [isOpen]);
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {

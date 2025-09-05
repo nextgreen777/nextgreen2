@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus, Target, BarChart3, ZoomIn, X } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useTradingTracking } from "@/hooks/useMetaPixel";
+import { metaPixel } from "@/services/metaPixel";
 
 interface AnalysisResult {
   signal: 'BUY' | 'SELL' | 'HOLD';
@@ -37,6 +38,19 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
   // Track quando modal é aberto com análise
   useEffect(() => {
     if (isOpen && analysis) {
+      // Rastrear visualização da análise como conteúdo valioso
+      metaPixel.trackViewContent(
+        `Chart Analysis - ${analysis.signal}`,
+        'Trading Analysis',
+        {
+          signal: analysis.signal,
+          confidence: analysis.signalConfidence,
+          pattern: analysis.pattern,
+          trend: analysis.marketTrend,
+          action: 'analysis_opened'
+        }
+      );
+      
       // Determinar trading type baseado no timeframe ou outros fatores
       const tradingType = analysis.timeframe === '1min' ? 'scalp' : 'swing';
       trackAnalysisCompleted(tradingType, analysis.signal, analysis.signalConfidence);
@@ -197,7 +211,21 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
             {/* Action Button */}
             <Button 
-              onClick={onClose} 
+              onClick={() => {
+                // Rastrear conclusão da visualização da análise
+                metaPixel.trackViewContent(
+                  `Analysis Complete - ${analysis.signal}`,
+                  'Trading Analysis',
+                  {
+                    signal: analysis.signal,
+                    confidence: analysis.signalConfidence,
+                    pattern: analysis.pattern,
+                    trend: analysis.marketTrend,
+                    action: 'analysis_closed'
+                  }
+                );
+                onClose();
+              }} 
               className="w-full bg-blue-600 hover:bg-blue-700 text-white"
               data-testid="button-close-analysis"
             >

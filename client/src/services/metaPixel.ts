@@ -189,8 +189,8 @@ export class MetaPixelService {
     }
   }
 
-  // Eventos pré-definidos para ScreenTrade
-  
+  // Eventos específicos selecionados no Facebook Business Manager
+
   // Page View
   trackPageView(pageName?: string): void {
     this.trackEvent({
@@ -202,74 +202,101 @@ export class MetaPixelService {
     });
   }
 
-  // Usuário se registrou
-  trackSignUp(method: string = 'email'): void {
-    this.trackEvent({
-      eventName: 'CompleteRegistration',
-      customData: {
-        registration_method: method,
-        timestamp: new Date().toISOString(),
-      },
-    });
-  }
-
-  // Lead - usuário interessado
-  trackLead(leadType: string = 'contact'): void {
-    this.trackEvent({
-      eventName: 'Lead',
-      customData: {
-        lead_type: leadType,
-        timestamp: new Date().toISOString(),
-      },
-    });
-  }
-
-  // Análise de gráfico realizada
-  trackChartAnalysis(tradingType: 'swing' | 'scalp', signal: string): void {
+  // 1. Ver conteúdo - páginas importantes, análises
+  trackViewContent(contentName?: string, contentCategory?: string, customData?: Record<string, any>): void {
     this.trackEvent({
       eventName: 'ViewContent',
       eventData: {
-        content_name: 'Chart Analysis',
-        content_category: 'Trading',
+        content_name: contentName || 'Trading Content',
+        content_category: contentCategory || 'Trading',
         custom_data: {
-          trading_type: tradingType,
-          signal: signal,
+          content_type: 'page',
         },
       },
       customData: {
-        action: 'chart_analysis',
+        action: 'view_content',
         timestamp: new Date().toISOString(),
+        ...customData,
       },
     });
   }
 
-  // Usuário iniciou chat com IA
-  trackChatInteraction(): void {
+  // 2. Pesquisar
+  trackSearch(searchString?: string): void {
     this.trackEvent({
-      eventName: 'Contact',
-      customData: {
-        interaction_type: 'ai_chat',
-        timestamp: new Date().toISOString(),
-      },
-    });
-  }
-
-  // Usuário visualizou painel de trading
-  trackDashboardView(): void {
-    this.trackEvent({
-      eventName: 'ViewContent',
+      eventName: 'Search',
       eventData: {
-        content_name: 'Trading Dashboard',
+        search_string: searchString || '',
         content_category: 'Trading',
       },
       customData: {
-        action: 'dashboard_view',
+        action: 'search',
         timestamp: new Date().toISOString(),
       },
     });
   }
 
-  // Purchase - conversão premium (se implementado)
+  // 3. Adicionar à lista de desejos
+  trackAddToWishlist(contentName?: string): void {
+    this.trackEvent({
+      eventName: 'AddToWishlist',
+      eventData: {
+        content_name: contentName || 'Trading Strategy',
+        content_category: 'Trading',
+      },
+      customData: {
+        action: 'add_to_wishlist',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 4. Adicionar ao carrinho
+  trackAddToCart(planName?: string, value?: number): void {
+    this.trackEvent({
+      eventName: 'AddToCart',
+      eventData: {
+        content_name: planName || 'Premium Plan',
+        content_category: 'Subscription',
+        value: value || 0,
+        currency: 'USD',
+      },
+      customData: {
+        action: 'add_to_cart',
+        plan_type: planName,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 5. Iniciar finalização da compra
+  trackInitiateCheckout(value?: number): void {
+    this.trackEvent({
+      eventName: 'InitiateCheckout',
+      eventData: {
+        value: value || 0,
+        currency: 'USD',
+        content_category: 'Subscription',
+      },
+      customData: {
+        action: 'initiate_checkout',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 6. Adicionar informações de pagamento
+  trackAddPaymentInfo(): void {
+    this.trackEvent({
+      eventName: 'AddPaymentInfo',
+      customData: {
+        action: 'add_payment_info',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 7. Comprar
   trackPurchase(value: number, currency: string = 'USD', planName?: string): void {
     this.trackEvent({
       eventName: 'Purchase',
@@ -280,9 +307,135 @@ export class MetaPixelService {
         content_category: 'Subscription',
       },
       customData: {
+        subscription_type: 'premium',
         plan_name: planName,
         timestamp: new Date().toISOString(),
       },
+    });
+  }
+
+  // 8. Assinar
+  trackSubscribe(value?: number, planName?: string): void {
+    this.trackEvent({
+      eventName: 'Subscribe',
+      eventData: {
+        value: value || 0,
+        currency: 'USD',
+        content_name: planName || 'Premium Plan',
+      },
+      customData: {
+        subscription_type: 'premium',
+        plan_name: planName,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 9. Iniciar período de avaliação
+  trackStartTrial(planName?: string): void {
+    this.trackEvent({
+      eventName: 'StartTrial',
+      eventData: {
+        content_name: planName || 'Premium Trial',
+        content_category: 'Trial',
+      },
+      customData: {
+        trial_type: 'premium',
+        plan_name: planName,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 10. Concluir inscrição - registro
+  trackCompleteRegistration(method: string = 'email'): void {
+    this.trackEvent({
+      eventName: 'CompleteRegistration',
+      customData: {
+        registration_method: method,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 11. Contato
+  trackContact(contactType: string = 'ai_chat'): void {
+    this.trackEvent({
+      eventName: 'Contact',
+      customData: {
+        contact_type: contactType,
+        interaction_type: contactType,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 12. Encontrar localização
+  trackFindLocation(locationType?: string): void {
+    this.trackEvent({
+      eventName: 'FindLocation',
+      eventData: {
+        content_name: 'Educational Resource',
+        content_category: 'Education',
+      },
+      customData: {
+        location_type: locationType || 'educational_content',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 13. Programar
+  trackSchedule(scheduleType?: string): void {
+    this.trackEvent({
+      eventName: 'Schedule',
+      customData: {
+        schedule_type: scheduleType || 'reminder',
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // 14. Lead - usuário interessado
+  trackLead(leadType: string = 'contact', leadValue?: number): void {
+    this.trackEvent({
+      eventName: 'Lead',
+      eventData: {
+        value: leadValue || 0,
+        currency: 'USD',
+      },
+      customData: {
+        lead_type: leadType,
+        timestamp: new Date().toISOString(),
+      },
+    });
+  }
+
+  // Métodos de conveniência para ScreenTrade
+
+  // Análise de gráfico realizada
+  trackChartAnalysis(tradingType: 'swing' | 'scalp', signal: string): void {
+    this.trackViewContent('Chart Analysis', 'Trading Analysis', {
+      trading_type: tradingType,
+      signal: signal,
+      action: 'chart_analysis',
+    });
+  }
+
+  // Chat com IA
+  trackChatInteraction(): void {
+    this.trackContact('ai_chat');
+  }
+
+  // Usuário se registrou
+  trackSignUp(method: string = 'email'): void {
+    this.trackCompleteRegistration(method);
+  }
+
+  // Dashboard visualizado
+  trackDashboardView(): void {
+    this.trackViewContent('Trading Dashboard', 'Trading', {
+      action: 'dashboard_view',
     });
   }
 

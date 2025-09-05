@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { metaPixel } from "@/services/metaPixel";
 
 interface AuthModalProps {
   type: "login" | "signup";
@@ -36,12 +37,17 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
     try {
       if (type === "login") {
         await login(formData.email, formData.password);
+        // Rastrear lead de login
+        metaPixel.trackLead('login_interest');
         toast({
           title: "Welcome back!",
           description: "You have been successfully logged in.",
         });
       } else {
         await register(formData.name, formData.email, formData.phone, formData.password);
+        // Rastrear registro completo
+        metaPixel.trackCompleteRegistration('email');
+        metaPixel.trackLead('registration', 10); // Lead com valor de $10
         toast({
           title: "Account created!",
           description: "Welcome to ScreenTrade. Let's start analyzing charts!",
