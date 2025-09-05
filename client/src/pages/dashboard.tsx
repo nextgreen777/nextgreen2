@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChatWidget } from "@/components/chat-widget";
+import { FacebookVerification } from "@/components/facebook-verification";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -268,6 +269,15 @@ export default function Dashboard() {
       
       {/* Chat Widget */}
       <ChatWidget />
+      
+      {/* Facebook Verification - Dev Only */}
+      {process.env.NODE_ENV === 'development' && (
+        <div className="fixed bottom-4 right-4 z-50">
+          <div className="w-80">
+            <FacebookVerification />
+          </div>
+        </div>
+      )}
     </div>
   );
 }
