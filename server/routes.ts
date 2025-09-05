@@ -102,14 +102,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Trade description is required" });
       }
 
-      // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64);
-      if (!validation.isValid) {
-        return res.status(400).json({ 
-          message: "Imagem inválida para análise", 
-          reason: validation.reason,
-          hint: "Por favor, envie apenas imagens de gráficos de trading com dados de preço visíveis."
-        });
+      // Validate if image is a trading chart (liberal validation)
+      try {
+        const validation = await openaiService.validateChartImage(req.imageBase64);
+        if (!validation.isValid) {
+          console.log(`Validation failed but proceeding: ${validation.reason}`);
+          // Only reject if it's clearly not a financial image
+          if (validation.reason.toLowerCase().includes('meme') || 
+              validation.reason.toLowerCase().includes('pessoa') ||
+              validation.reason.toLowerCase().includes('texto puro')) {
+            return res.status(400).json({ 
+              message: "Imagem inválida para análise", 
+              reason: validation.reason,
+              hint: "Por favor, envie apenas imagens de gráficos de trading."
+            });
+          }
+        }
+      } catch (error) {
+        console.log("Validation error, but proceeding with analysis:", error);
       }
       
       // Analyze trade with educational feedback
@@ -170,14 +180,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const tradingType = req.body.type || "swing";
       
-      // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64);
-      if (!validation.isValid) {
-        return res.status(400).json({ 
-          message: "Imagem inválida para análise", 
-          reason: validation.reason,
-          hint: "Por favor, envie apenas imagens de gráficos de trading com dados de preço visíveis."
-        });
+      // Validate if image is a trading chart (liberal validation)
+      try {
+        const validation = await openaiService.validateChartImage(req.imageBase64);
+        if (!validation.isValid) {
+          console.log(`Validation failed but proceeding: ${validation.reason}`);
+          // Only reject if it's clearly not a financial image
+          if (validation.reason.toLowerCase().includes('meme') || 
+              validation.reason.toLowerCase().includes('pessoa') ||
+              validation.reason.toLowerCase().includes('texto puro')) {
+            return res.status(400).json({ 
+              message: "Imagem inválida para análise", 
+              reason: validation.reason,
+              hint: "Por favor, envie apenas imagens de gráficos de trading."
+            });
+          }
+        }
+      } catch (error) {
+        console.log("Validation error, but proceeding with analysis:", error);
       }
       
       // Analyze chart with OpenAI

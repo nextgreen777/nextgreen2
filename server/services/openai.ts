@@ -148,19 +148,24 @@ RESPONDA EM FORMATO JSON:
   "platform": "plataforma identificada ou unknown"
 }
 
-CRITÉRIOS PARA ACEITAR:
-✅ Qualquer gráfico com dados de preço/tempo
-✅ Interfaces de qualquer plataforma de trading
-✅ Screenshots de celular, desktop, tablet
-✅ Gráficos com indicadores técnicos
-✅ Qualquer timeframe (1m a 1M)
-✅ Qualquer formato de preço (decimais, inteiros, notação científica)
+CRITÉRIOS PARA ACEITAR (SEJA LIBERAL):
+✅ Qualquer gráfico de candlesticks (colorido ou preto/branco)
+✅ Gráficos de linha simples com dados de preço
+✅ Barras de preço (OHLC)
+✅ Screenshots de qualquer plataforma
+✅ Gráficos minimalistas ou clean
+✅ Gráficos sem escalas visíveis (mas com formato de trading)
+✅ Mesmo que esteja cortado ou incompleto
+✅ Qualquer interface mobile ou desktop
+✅ Gráficos em fundo cinza, branco ou preto
 
-❌ REJEITAR APENAS SE:
-- Não contém dados financeiros
-- É texto puro, meme, foto pessoal
-- Completamente ilegível
-- Não é relacionado a trading/investimentos
+❌ REJEITAR APENAS SE FOR ÓBVIO:
+- Foto de pessoa, paisagem, objeto
+- Texto puro sem gráfico
+- Meme ou imagem não-financeira
+- Desenho à mão que não seja gráfico
+
+IMPORTANTE: NA DÚVIDA, ACEITE! Prefira falsos positivos a falsos negativos.
 `;
 
   async validateChartImage(imageBase64: string): Promise<{isValid: boolean, reason: string}> {
