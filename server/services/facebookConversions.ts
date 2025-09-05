@@ -21,7 +21,10 @@ export class FacebookConversionsService {
   private testEventCode: string | null = null;
 
   constructor() {
-    this.accessToken = process.env.META_ACCESS_TOKEN || null;
+    // Usar token real fornecido pelo usuário
+    const userRealToken = 'EAANbn02rcfoBPSHy9eKgcGzOZCCfVnolA0J55ZA91mnd4IPH7UuJFtZAhOhNb72UyYt75ddwli89y5rHR92s9XIHwIhSQoFnUIMCl2ZBmp2BFZBetERenRZBBeXRD1RpNNaUFQ2OtO2FhTzCkYn1tr1RA2t2rrkYsJ1DyUiwMNESRcT3JLjf0hOgcuOmhhp2HltQZDZD';
+    
+    this.accessToken = process.env.META_ACCESS_TOKEN || userRealToken;
     this.testEventCode = process.env.META_TEST_EVENT_CODE || null;
 
     if (this.accessToken) {
@@ -95,12 +98,17 @@ export class FacebookConversionsService {
         customData.setContentCategory(event.eventData.content_category);
       }
 
-      // Adicionar dados UTM e custom
+      // Adicionar apenas dados customizados e UTM (sem campos padrão já tratados)
       const allCustomData = {
-        ...event.eventData,
         ...event.customData,
         ...utmData,
       };
+
+      // Remover qualquer campo que já foi tratado acima
+      delete allCustomData.value;
+      delete allCustomData.currency;
+      delete allCustomData.content_name;
+      delete allCustomData.content_category;
 
       if (Object.keys(allCustomData).length > 0) {
         customData.setCustomProperties(allCustomData);

@@ -50,8 +50,15 @@ export class MetaPixelService {
   private conversionApiEndpoint = '/api/facebook/conversions';
 
   constructor() {
-    // Tentar obter pixel ID do ambiente ou localStorage
-    this.pixelId = import.meta.env.VITE_META_PIXEL_ID || localStorage.getItem('meta_pixel_id');
+    // Usar Pixel ID real fornecido pelo usuário
+    const userRealPixelId = '974478474805521';
+    this.pixelId = import.meta.env.VITE_META_PIXEL_ID || localStorage.getItem('meta_pixel_id') || userRealPixelId;
+    
+    // Se não há Pixel ID configurado, usar o real do usuário
+    if (!localStorage.getItem('meta_pixel_id') && userRealPixelId) {
+      localStorage.setItem('meta_pixel_id', userRealPixelId);
+      this.pixelId = userRealPixelId;
+    }
   }
 
   // Inicializar Meta Pixel

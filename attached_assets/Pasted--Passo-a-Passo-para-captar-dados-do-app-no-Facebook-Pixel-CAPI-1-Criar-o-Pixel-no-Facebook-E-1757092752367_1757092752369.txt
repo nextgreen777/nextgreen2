@@ -1,0 +1,173 @@
+🚀 Passo a Passo para captar dados do app no Facebook (Pixel + CAPI)
+1. Criar o Pixel no Facebook
+
+Entre no Meta Business Suite → Gerenciador de Eventos
+.
+
+Clique em Conectar Fonte de Dados → Web.
+
+Escolha Pixel do Facebook.
+
+Dê um nome (ex: “Pixel_MeuApp”), insira seu domínio (se tiver).
+
+Guarde o Pixel ID (número tipo 1234567890).
+
+👉 Esse ID vai no front-end do seu app.
+
+2. Gerar o Token da Conversions API
+
+Ainda no Gerenciador de Eventos → selecione o Pixel criado.
+
+Vá em Configurações.
+
+Role até Conversions API → Gerar token de acesso.
+
+Copie esse token.
+
+👉 Esse token vai no backend (server.js) do seu Replit.
+👉 Salve como Secret no Replit:
+
+META_PIXEL_ID → (o ID do seu Pixel)
+
+META_ACCESS_TOKEN → (o token que você gerou)
+
+3. Backend no Replit (Node.js + Express)
+
+Você precisa de uma rota que receba os eventos do front e envie ao Facebook via Conversions API.
+
+Crie um arquivo server.js assim:
+
+import express from "express";
+import fetch from "node-fetch";
+import crypto from "crypto";
+
+const app = express();
+app.use(express.json());
+
+const PIXEL_ID = process.env.META_PIXEL_ID;
+const ACCESS_TOKEN = process.env.META_ACCESS_TOKEN;
+
+// Função para hash de dados sensíveis (email, telefone)
+function sha256(v) {
+  return crypto.createHash("sha256").update(v.trim().toLowerCase()).digest("hex");
+}
+
+app.post("/capi/event", async (req, res) => {
+  const { eventName, eventId, eventSourceUrl, email, phone, value, currency } = req.body;
+
+  const payload = {
+    data: [
+      {
+        event_name: eventName,
+        event_time: Math.floor(Date.now() / 1000),
+        event_source_url: eventSourceUrl,
+        action_source: "website",
+        event_id: eventId,
+        user_data: {
+          em: email ? [sha256(email)] : undefined,
+          ph: phone ? [sha256(phone.replace(/\D/g, ""))] : undefined,
+          client_user_agent: req.headers["user-agent"],
+          client_ip_address: req.headers["x-forwarded-for"] || req.socket.remoteAddress,
+        },
+        custom_data: {
+          value,
+          currency: currency || "BRL",
+        },
+      },
+    ],
+  };
+
+  const response = await fetch(
+    `https://graph.facebook.com/v21.0/${PIXEL_ID}/events?access_token=${ACCESS_TOKEN}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }
+  );
+
+  const result = await response.json();
+  res.json(result);
+});
+
+app.listen(3000, () => console.log("Servidor rodando na porta 3000 🚀"));
+
+
+👉 Esse código:
+
+Recebe eventos do front (/capi/event).
+
+Hash de email/telefone.
+
+Envia para o Meta (Conversions API).
+
+4. Front-end: instalar o Pixel
+
+No seu index.html, coloque APÓS consentimento do usuário (LGPD):
+
+<script>
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', 'SEU_PIXEL_ID_AQUI');
+  fbq('track', 'PageView');
+</script>
+
+5. Disparando eventos (front-end → backend)
+
+Agora você pode disparar eventos quando o usuário fizer uma ação (exemplo: cadastro).
+
+<script>
+  async function sendEvent(name, params = {}) {
+    const eventId = Date.now() + "-" + Math.random();
+
+    // 1) Envia para o Pixel
+    fbq('track', name, params, { eventID: eventId });
+
+    // 2) Envia para o backend (CAPI)
+    await fetch("/capi/event", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        eventName: name,
+        eventId,
+        eventSourceUrl: location.href,
+        email: params.email,
+        phone: params.phone,
+        value: params.value,
+        currency: params.currency
+      }),
+    });
+  }
+
+  // Exemplo: enviar quando o usuário se cadastrar
+  function cadastroFinalizado(email) {
+    sendEvent("Lead", { email });
+  }
+</script>
+
+6. Testar no Meta
+
+Vá no Events Manager.
+
+Clique em Test Events.
+
+Acesse seu app e faça a ação (cadastro, clique, etc.).
+
+Você verá os eventos chegando (Pixel + CAPI).
+
+Se aparecer duplicado, configure eventID corretamente (já está no código acima).
+
+7. Checklist
+
+✅ Criar Pixel no Meta
+✅ Gerar Access Token (CAPI)
+✅ Configurar Secrets no Replit
+✅ Criar server.js para receber eventos e mandar para o Meta
+✅ Instalar Pixel no index.html
+✅ Criar função sendEvent para mandar eventos para Pixel e CAPI
+✅ Testar no Gerenciador de Eventos

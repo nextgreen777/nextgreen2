@@ -49,13 +49,12 @@ export function FacebookConfig() {
         description: "Facebook SDK configurado com sucesso com token do usuário!",
       });
       
-      // Configurar Meta Pixel no frontend
-      if (pixelId) {
-        metaPixel.setPixelId(pixelId);
-      }
+      // Configurar Meta Pixel no frontend com Pixel ID real
+      const realPixelId = pixelId || '974478474805521';
+      metaPixel.setPixelId(realPixelId);
       
       // Inicializar Meta Pixel com configuração
-      metaPixel.initialize();
+      metaPixel.initialize(realPixelId);
       
       // Rastrear evento de configuração como setup
       metaPixel.trackViewContent('Facebook SDK Setup', 'Configuration', {

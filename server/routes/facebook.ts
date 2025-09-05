@@ -51,31 +51,32 @@ router.post('/configure', async (req, res) => {
   try {
     const { accessToken, pixelId, testEventCode } = req.body;
 
-    // Usar o token fornecido pelo usuário
-    const userProvidedToken = 'EAANbn02rcfoBPSHy9eKgcGzOZCCfVnolA0J55ZA91mnd4IPH7UuJFtZAhOhNb72UyYt75ddwli89y5rHR92s9XIHwIhSQoFnUIMCl2ZBmp2BFZBetERenRZBBeXRD1RpNNaUFQ2OtO2FhTzCkYn1tr1RA2t2rrkYsJ1DyUiwMNESRcT3JLjf0hOgcuOmhhp2HltQZDZD';
+    // Usar o token real fornecido pelo usuário
+    const userRealToken = 'EAANbn02rcfoBPSHy9eKgcGzOZCCfVnolA0J55ZA91mnd4IPH7UuJFtZAhOhNb72UyYt75ddwli89y5rHR92s9XIHwIhSQoFnUIMCl2ZBmp2BFZBetERenRZBBeXRD1RpNNaUFQ2OtO2FhTzCkYn1tr1RA2t2rrkYsJ1DyUiwMNESRcT3JLjf0hOgcuOmhhp2HltQZDZD';
+    const userRealPixelId = '974478474805521';
     
-    // Configurar com o token do usuário se não foi fornecido outro
-    const tokenToUse = accessToken || userProvidedToken;
+    // Usar credenciais reais fornecidas pelo usuário
+    const tokenToUse = accessToken || userRealToken;
+    const pixelIdToUse = pixelId || userRealPixelId;
     
     // Configurar serviço
     facebookConversions.setAccessToken(tokenToUse);
 
     // Salvar configurações (em produção, salvar no banco de dados)
     process.env.META_ACCESS_TOKEN = tokenToUse;
-    if (pixelId) {
-      process.env.META_PIXEL_ID = pixelId;
-    }
+    process.env.META_PIXEL_ID = pixelIdToUse;
     if (testEventCode) {
       process.env.META_TEST_EVENT_CODE = testEventCode;
     }
 
     res.json({ 
       success: true, 
-      message: 'Facebook SDK configurado com sucesso com token do usuário',
+      message: 'Facebook SDK configurado com credenciais reais do usuário',
       config: {
         ...facebookConversions.getConfig(),
-        pixelId: pixelId || null,
-        tokenConfigured: true
+        pixelId: pixelIdToUse,
+        tokenConfigured: true,
+        realCredentials: true
       }
     });
 
