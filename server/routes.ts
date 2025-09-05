@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { insertUserSchema, insertChartAnalysisSchema, insertTradeJournalSchema } from "@shared/schema";
 import { authRouter } from "./routes/auth";
 import { adminRouter } from "./routes/admin";
+import facebookRouter from "./routes/facebook";
 import { requireAuth, requireUserOwnership } from "./middleware";
 import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
@@ -29,9 +30,10 @@ function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Mount auth and admin routes
+  // Mount auth, admin and facebook routes
   app.use("/api/auth", authRouter);
   app.use("/api/admin", adminRouter);
+  app.use("/api/facebook", facebookRouter);
   // Legacy routes - keeping for backward compatibility but adding auth
 
   // User routes (protected)

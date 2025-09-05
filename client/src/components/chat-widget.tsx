@@ -8,6 +8,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useMutation } from '@tanstack/react-query';
 import { apiRequest } from '@/lib/queryClient';
 import { useToast } from '@/hooks/use-toast';
+import { useTradingTracking } from '@/hooks/useMetaPixel';
 
 interface ChatMessage {
   id: string;
@@ -19,6 +20,7 @@ interface ChatMessage {
 export function ChatWidget() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { trackChatInteraction } = useTradingTracking();
   const [isOpen, setIsOpen] = useState(false);
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -76,6 +78,9 @@ export function ChatWidget() {
       role: 'user',
       timestamp: new Date()
     };
+
+    // Track chat interaction
+    trackChatInteraction();
 
     setMessages(prev => [...prev, userMessage]);
     chatMutation.mutate(inputMessage.trim());

@@ -1,0 +1,135 @@
+import { Router } from 'express';
+import { facebookConversions } from '../services/facebookConversions';
+
+const router = Router();
+
+// Endpoint para receber eventos do frontend e enviar para Conversions API
+router.post('/conversions', async (req, res) => {
+  try {
+    const { pixelId, event, utmData, userAgent, timestamp, userId, userEmail, userPhone } = req.body;
+
+    if (!pixelId || !event) {
+      return res.status(400).json({ 
+        error: 'pixelId e event são obrigatórios' 
+      });
+    }
+
+    // Capturar IP real do usuário
+    const userIp = req.ip || 
+                   req.connection?.remoteAddress || 
+                   req.socket?.remoteAddress || 
+                   (req.headers['x-forwarded-for'] as string)?.split(',')[0];
+
+    // Enviar evento para Facebook Conversions API
+    await facebookConversions.sendConversionEvent({
+      pixelId,
+      event,
+      utmData,
+      userAgent,
+      timestamp,
+      userId,
+      userEmail,
+      userPhone,
+    }, userIp);
+
+    res.json({ 
+      success: true, 
+      message: 'Evento enviado para Facebook Conversions API' 
+    });
+
+  } catch (error) {
+    console.error('Erro no endpoint de conversões:', error);
+    res.status(500).json({ 
+      error: 'Erro interno do servidor',
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    });
+  }
+});
+
+// Endpoint para configurar Facebook Pixel
+router.post('/configure', async (req, res) => {
+  try {
+    const { accessToken, pixelId, testEventCode } = req.body;
+
+    if (!accessToken) {
+      return res.status(400).json({ 
+        error: 'Access token é obrigatório' 
+      });
+    }
+
+    // Configurar serviço
+    facebookConversions.setAccessToken(accessToken);
+
+    // Salvar configurações (em produção, salvar no banco de dados)
+    // Por enquanto apenas definir variáveis de ambiente
+    process.env.META_ACCESS_TOKEN = accessToken;
+    if (testEventCode) {
+      process.env.META_TEST_EVENT_CODE = testEventCode;
+    }
+
+    res.json({ 
+      success: true, 
+      message: 'Facebook SDK configurado com sucesso',
+      config: facebookConversions.getConfig()
+    });
+
+  } catch (error) {
+    console.error('Erro ao configurar Facebook SDK:', error);
+    res.status(500).json({ 
+      error: 'Erro ao configurar Facebook SDK',
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    });
+  }
+});
+
+// Endpoint para verificar status da configuração
+router.get('/status', (req, res) => {
+  const config = facebookConversions.getConfig();
+  
+  res.json({
+    configured: facebookConversions.isConfigured(),
+    config: {
+      hasAccessToken: config.hasAccessToken,
+      hasTestEventCode: config.hasTestEventCode,
+    }
+  });
+});
+
+// Endpoint para testar conexão
+router.post('/test', async (req, res) => {
+  try {
+    if (!facebookConversions.isConfigured()) {
+      return res.status(400).json({
+        error: 'Facebook SDK não configurado'
+      });
+    }
+
+    // Enviar evento de teste
+    await facebookConversions.sendConversionEvent({
+      pixelId: req.body.pixelId || process.env.META_PIXEL_ID || 'test',
+      event: {
+        eventName: 'PageView',
+        customData: {
+          test: true,
+          timestamp: new Date().toISOString(),
+        }
+      },
+      userAgent: req.headers['user-agent'],
+      timestamp: Math.floor(Date.now() / 1000),
+    }, req.ip);
+
+    res.json({
+      success: true,
+      message: 'Evento de teste enviado com sucesso'
+    });
+
+  } catch (error) {
+    console.error('Erro no teste:', error);
+    res.status(500).json({
+      error: 'Erro ao enviar evento de teste',
+      details: process.env.NODE_ENV === 'development' ? (error as Error).message : undefined
+    });
+  }
+});
+
+export default router;

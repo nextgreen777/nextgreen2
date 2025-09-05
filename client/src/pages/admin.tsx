@@ -7,10 +7,12 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut } from "lucide-react";
+import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut, Settings } from "lucide-react";
+import { FacebookConfig } from "@/components/facebook-config";
 
 interface User {
   id: string;
@@ -270,144 +272,165 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* Users Table */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="text-xl text-white">Gerenciamento de Usuários</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow className="border-border">
-                  <TableHead className="text-gray-400">Nome</TableHead>
-                  <TableHead className="text-gray-400">Email</TableHead>
-                  <TableHead className="text-gray-400">Telefone</TableHead>
-                  <TableHead className="text-gray-400">Role</TableHead>
-                  <TableHead className="text-gray-400">Status</TableHead>
-                  <TableHead className="text-gray-400">Criado em</TableHead>
-                  <TableHead className="text-gray-400">Ações</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {users.map((user) => (
-                  <TableRow key={user.id} className="border-border">
-                    <TableCell className="text-white font-medium">{user.name}</TableCell>
-                    <TableCell className="text-gray-300">{user.email}</TableCell>
-                    <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
-                    <TableCell>
-                      <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
-                        {user.role}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={user.isActive ? "default" : "destructive"}>
-                        {user.isActive ? "Ativo" : "Suspenso"}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="text-gray-300">
-                      {new Date(user.createdAt).toLocaleDateString("pt-BR")}
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex space-x-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEditUser(user)}
-                          className="h-8 w-8 p-0"
-                        >
-                          <Edit className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant={user.isActive ? "destructive" : "default"}
-                          size="sm"
-                          onClick={() => toggleUserStatus(user.id, user.isActive)}
-                          className="h-8 w-8 p-0"
-                        >
-                          {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                        </Button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </CardContent>
-        </Card>
+        {/* Main Content Tabs */}
+        <Tabs defaultValue="users" className="space-y-6">
+          <TabsList className="bg-muted/10 border border-border">
+            <TabsTrigger value="users" className="data-[state=active]:bg-primary">
+              <Users className="w-4 h-4 mr-2" />
+              Usuários
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="data-[state=active]:bg-primary">
+              <Settings className="w-4 h-4 mr-2" />
+              Configurações
+            </TabsTrigger>
+          </TabsList>
 
-        {/* Edit User Dialog */}
-        <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-          <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-md">
-            <DialogHeader>
-              <DialogTitle className="text-xl font-semibold text-white">Editar Usuário</DialogTitle>
-            </DialogHeader>
-            <div className="space-y-4 mt-4">
-              <div>
-                <Label htmlFor="name" className="text-gray-200">Nome</Label>
-                <Input
-                  id="name"
-                  value={editForm.name}
-                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                  className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="email" className="text-gray-200">Email</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={editForm.email}
-                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                  className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="phone" className="text-gray-200">Telefone</Label>
-                <Input
-                  id="phone"
-                  type="tel"
-                  value={editForm.phone}
-                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                  placeholder="(xx) xxxxx-xxxx"
-                  className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
-                />
-              </div>
-              <div>
-                <Label htmlFor="plan" className="text-gray-200">Plano</Label>
-                <Select value={editForm.planId} onValueChange={(value) => setEditForm({ ...editForm, planId: value })}>
-                  <SelectTrigger className="bg-gray-800 border-gray-600 text-white mt-1">
-                    <SelectValue placeholder="Selecione um plano" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-600">
-                    {plans.map((plan) => (
-                      <SelectItem 
-                        key={plan.id} 
-                        value={plan.id}
-                        className="text-white hover:bg-gray-700 focus:bg-gray-700"
-                      >
-                        {plan.name} - ${plan.price}
-                      </SelectItem>
+          <TabsContent value="users">
+            {/* Users Table */}
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-xl text-white">Gerenciamento de Usuários</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <Table>
+                  <TableHeader>
+                    <TableRow className="border-border">
+                      <TableHead className="text-gray-400">Nome</TableHead>
+                      <TableHead className="text-gray-400">Email</TableHead>
+                      <TableHead className="text-gray-400">Telefone</TableHead>
+                      <TableHead className="text-gray-400">Role</TableHead>
+                      <TableHead className="text-gray-400">Status</TableHead>
+                      <TableHead className="text-gray-400">Criado em</TableHead>
+                      <TableHead className="text-gray-400">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {users.map((user) => (
+                      <TableRow key={user.id} className="border-border">
+                        <TableCell className="text-white font-medium">{user.name}</TableCell>
+                        <TableCell className="text-gray-300">{user.email}</TableCell>
+                        <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
+                        <TableCell>
+                          <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                            {user.role}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={user.isActive ? "default" : "destructive"}>
+                            {user.isActive ? "Ativo" : "Suspenso"}
+                          </Badge>
+                        </TableCell>
+                        <TableCell className="text-gray-300">
+                          {new Date(user.createdAt).toLocaleDateString("pt-BR")}
+                        </TableCell>
+                        <TableCell>
+                          <div className="flex space-x-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEditUser(user)}
+                              className="h-8 w-8 p-0"
+                            >
+                              <Edit className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant={user.isActive ? "destructive" : "default"}
+                              size="sm"
+                              onClick={() => toggleUserStatus(user.id, user.isActive)}
+                              className="h-8 w-8 p-0"
+                            >
+                              {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="flex justify-end space-x-2 pt-4">
-                <Button 
-                  variant="outline" 
-                  onClick={() => setIsUserDialogOpen(false)}
-                  className="border-gray-600 text-gray-300 hover:bg-gray-800"
-                >
-                  Cancelar
-                </Button>
-                <Button 
-                  onClick={handleUpdateUser}
-                  className="bg-primary hover:bg-primary/90 text-white"
-                >
-                  Salvar Alterações
-                </Button>
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+
+            {/* Edit User Dialog */}
+            <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
+              <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-md">
+                <DialogHeader>
+                  <DialogTitle className="text-xl font-semibold text-white">Editar Usuário</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 mt-4">
+                  <div>
+                    <Label htmlFor="name" className="text-gray-200">Nome</Label>
+                    <Input
+                      id="name"
+                      value={editForm.name}
+                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                      className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="email" className="text-gray-200">Email</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={editForm.email}
+                      onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                      className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="phone" className="text-gray-200">Telefone</Label>
+                    <Input
+                      id="phone"
+                      type="tel"
+                      value={editForm.phone}
+                      onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                      placeholder="(xx) xxxxx-xxxx"
+                      className="bg-gray-800 border-gray-600 text-white placeholder-gray-400 mt-1"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="plan" className="text-gray-200">Plano</Label>
+                    <Select value={editForm.planId} onValueChange={(value) => setEditForm({ ...editForm, planId: value })}>
+                      <SelectTrigger className="bg-gray-800 border-gray-600 text-white mt-1">
+                        <SelectValue placeholder="Selecione um plano" />
+                      </SelectTrigger>
+                      <SelectContent className="bg-gray-800 border-gray-600">
+                        {plans.map((plan) => (
+                          <SelectItem 
+                            key={plan.id} 
+                            value={plan.id}
+                            className="text-white hover:bg-gray-700 focus:bg-gray-700"
+                          >
+                            {plan.name} - ${plan.price}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="flex justify-end space-x-2 pt-4">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setIsUserDialogOpen(false)}
+                      className="border-gray-600 text-gray-300 hover:bg-gray-800"
+                    >
+                      Cancelar
+                    </Button>
+                    <Button 
+                      onClick={handleUpdateUser}
+                      className="bg-primary hover:bg-primary/90 text-white"
+                    >
+                      Salvar Alterações
+                    </Button>
+                  </div>
+                </div>
+              </DialogContent>
+            </Dialog>
+          </TabsContent>
+
+          <TabsContent value="settings">
+            {/* Facebook SDK Configuration */}
+            <FacebookConfig />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

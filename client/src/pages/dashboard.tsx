@@ -9,11 +9,19 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
+import { useTradingTracking } from "@/hooks/useMetaPixel";
+import { useEffect } from "react";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { t } = useLanguage();
+  const { trackDashboardView } = useTradingTracking();
+
+  // Track dashboard view
+  useEffect(() => {
+    trackDashboardView();
+  }, [trackDashboardView]);
 
   if (!user) {
     setLocation("/");

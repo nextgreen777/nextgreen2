@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus, Target, BarChart3, ZoomIn, X } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
+import { useTradingTracking } from "@/hooks/useMetaPixel";
 
 interface AnalysisResult {
   signal: 'BUY' | 'SELL' | 'HOLD';
@@ -31,6 +32,16 @@ interface AnalysisModalProps {
 export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: AnalysisModalProps) {
   const { t } = useLanguage();
   const [showImageModal, setShowImageModal] = useState(false);
+  const { trackAnalysisCompleted } = useTradingTracking();
+
+  // Track quando modal é aberto com análise
+  useEffect(() => {
+    if (isOpen && analysis) {
+      // Determinar trading type baseado no timeframe ou outros fatores
+      const tradingType = analysis.timeframe === '1min' ? 'scalp' : 'swing';
+      trackAnalysisCompleted(tradingType, analysis.signal, analysis.signalConfidence);
+    }
+  }, [isOpen, analysis, trackAnalysisCompleted]);
 
   const getSignalIcon = (signal: string) => {
     switch (signal) {

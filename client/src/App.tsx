@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "./hooks/use-auth";
 import { LanguageProvider } from "./hooks/use-language";
+import { useMetaPixel } from "./hooks/useMetaPixel";
 
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -40,6 +41,13 @@ function Router() {
   );
 }
 
+function AppContent() {
+  // Inicializar Meta Pixel
+  useMetaPixel();
+  
+  return <Router />;
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -47,7 +55,7 @@ function App() {
         <LanguageProvider>
           <TooltipProvider>
             <Toaster />
-            <Router />
+            <AppContent />
           </TooltipProvider>
         </LanguageProvider>
       </AuthProvider>
