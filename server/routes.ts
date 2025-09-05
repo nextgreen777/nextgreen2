@@ -102,15 +102,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Trade description is required" });
       }
 
-      // Simplified validation - accept almost all images
-      if (!req.imageBase64 || req.imageBase64.length < 100) {
+      // Validate if image is a financial chart
+      const validation = await openaiService.validateChartImage(req.imageBase64);
+      
+      if (!validation.isValid) {
         return res.status(400).json({ 
-          message: "Imagem não fornecida ou corrompida",
-          hint: "Por favor, envie uma imagem válida."
+          message: "Imagem inválida para análise", 
+          reason: validation.reason,
+          hint: "Por favor, envie apenas imagens de gráficos de trading (candlesticks, linhas de preço, etc.) de qualquer mercado financeiro."
         });
       }
       
-      console.log("Image validation passed, proceeding with analysis...");
+      console.log("Financial chart validated successfully, proceeding with analysis...");
       
       // Analyze trade with educational feedback
       const analysisDetails = await openaiService.analyzeTradeReview(
@@ -170,15 +173,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const tradingType = req.body.type || "swing";
       
-      // Simplified validation - accept almost all images
-      if (!req.imageBase64 || req.imageBase64.length < 100) {
+      // Validate if image is a financial chart
+      const validation = await openaiService.validateChartImage(req.imageBase64);
+      
+      if (!validation.isValid) {
         return res.status(400).json({ 
-          message: "Imagem não fornecida ou corrompida",
-          hint: "Por favor, envie uma imagem válida."
+          message: "Imagem inválida para análise", 
+          reason: validation.reason,
+          hint: "Por favor, envie apenas imagens de gráficos de trading (candlesticks, linhas de preço, etc.) de qualquer mercado financeiro."
         });
       }
       
-      console.log("Image validation passed, proceeding with analysis...");
+      console.log("Financial chart validated successfully, proceeding with analysis...");
       
       // Analyze chart with OpenAI
       const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);

@@ -124,48 +124,48 @@ Seja honesto, construtivo e educativo. Ajude o trader a crescer!
 `;
 
   private chartValidationPrompt = `
-Você é um especialista em análise de gráficos de TODOS os mercados financeiros: Forex, Criptomoedas, Ações, Commodities, Índices, Opções Binárias, Futuros e CFDs.
+Você é um especialista em reconhecimento de gráficos financeiros. Sua missão é identificar SE esta imagem contém um gráfico do mercado financeiro, independente da orientação, resolução ou qualidade.
 
-ANALISE ESTA IMAGEM E DETERMINE SE É UM GRÁFICO FINANCEIRO VÁLIDO:
+ACEITE APENAS GRÁFICOS FINANCEIROS:
+✅ Candlesticks (qualquer cor, orientação, resolução)
+✅ Gráficos de linha de preços
+✅ Barras OHLC
+✅ Gráficos de área com dados de preço
+✅ Interfaces de trading (MT4, MT5, TradingView, IQ Option, Binance, etc.)
+✅ Qualquer mercado: Forex, Crypto, Ações, Commodities, Índices, Opções Binárias
+✅ Mesmo com baixa resolução, tela virada, cortado ou zoom
+✅ Gráficos em smartphones, tablets, desktops
+✅ Qualquer cor de fundo (preto, branco, cinza, colorido)
 
-ACEITE QUALQUER TIPO DE GRÁFICO FINANCEIRO:
-✅ Forex (MT4, MT5, TradingView, etc.)
-✅ Criptomoedas (Binance, Coinbase, TradingView, etc.)
-✅ Ações B3/Internacional (Home Broker, Bloomberg, etc.)
-✅ Opções Binárias (IQ Option, Quotex, Pocket Option, etc.)
-✅ Commodities (ouro, petróleo, etc.)
-✅ Índices (Bovespa, S&P500, etc.)
-✅ Qualquer plataforma de trading
+IDENTIFIQUE ELEMENTOS-CHAVE:
+🔍 Padrões de velas (candlesticks) 
+🔍 Linhas de preço com variação temporal
+🔍 Eixos de tempo e preço (mesmo que não visíveis os números)
+🔍 Interface de plataforma de trading
+🔍 Indicadores técnicos (médias móveis, RSI, etc.)
+🔍 Volume bars
+🔍 Escalas de preço ou tempo
 
 RESPONDA EM FORMATO JSON:
 {
   "isValidChart": true|false,
-  "reason": "Motivo específico detalhado",
-  "chartType": "candlestick|line|bar|area|outros|none",
-  "hasTimeframe": true|false,
-  "hasPriceData": true|false,
+  "reason": "Explicação detalhada do que você vê na imagem",
+  "chartType": "candlestick|line|bar|area|interface|none",
+  "hasFinancialData": true|false,
   "marketType": "forex|crypto|stocks|commodities|binary_options|futures|indices|unknown",
-  "platform": "plataforma identificada ou unknown"
+  "confidence": 0-100
 }
 
-CRITÉRIOS PARA ACEITAR (SEJA LIBERAL):
-✅ Qualquer gráfico de candlesticks (colorido ou preto/branco)
-✅ Gráficos de linha simples com dados de preço
-✅ Barras de preço (OHLC)
-✅ Screenshots de qualquer plataforma
-✅ Gráficos minimalistas ou clean
-✅ Gráficos sem escalas visíveis (mas com formato de trading)
-✅ Mesmo que esteja cortado ou incompleto
-✅ Qualquer interface mobile ou desktop
-✅ Gráficos em fundo cinza, branco ou preto
+❌ REJEITAR DEFINITIVAMENTE:
+- Fotos de pessoas, objetos, paisagens
+- Screenshots de apps não-financeiros
+- Texto puro, documentos, PDFs
+- Memes, desenhos não-financeiros
+- Imagens completamente borradas/ilegíveis
+- Capturas de tela de jogos, redes sociais
+- Qualquer coisa que NÃO seja relacionada a trading/investimentos
 
-❌ REJEITAR APENAS SE FOR ÓBVIO:
-- Foto de pessoa, paisagem, objeto
-- Texto puro sem gráfico
-- Meme ou imagem não-financeira
-- Desenho à mão que não seja gráfico
-
-IMPORTANTE: NA DÚVIDA, ACEITE! Prefira falsos positivos a falsos negativos.
+SEJA RIGOROSO: Se não é claramente um gráfico financeiro, rejeite!
 `;
 
   async validateChartImage(imageBase64: string): Promise<{isValid: boolean, reason: string}> {
