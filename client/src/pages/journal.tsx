@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { BarChart3, Target, TrendingUp, DollarSign, Plus } from "lucide-react";
+import { BarChart3, Target, TrendingUp, DollarSign, Plus, Calendar, Eye, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { TradeForm } from "@/components/trade-form";
@@ -18,6 +19,9 @@ export default function Journal() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const [showForm, setShowForm] = useState(false);
+  const [selectedTrade, setSelectedTrade] = useState<TradeJournal | null>(null);
+  const [selectedDate, setSelectedDate] = useState<Date>(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date());
   const queryClient = useQueryClient();
 
   if (!user) {
@@ -66,6 +70,37 @@ export default function Journal() {
   };
 
   const stats = calculateStats();
+
+  // Filter trades by selected date
+  const getTradesForDate = (date: Date) => {
+    const dateString = date.toISOString().split('T')[0];
+    return trades.filter(trade => 
+      new Date(trade.date).toISOString().split('T')[0] === dateString
+    );
+  };
+
+  // Calendar functions
+  const getDaysInMonth = (date: Date) => {
+    return new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+  };
+
+  const getFirstDayOfMonth = (date: Date) => {
+    return new Date(date.getFullYear(), date.getMonth(), 1).getDay();
+  };
+
+  const navigateMonth = (direction: 'prev' | 'next') => {
+    const newDate = new Date(currentDate);
+    if (direction === 'prev') {
+      newDate.setMonth(newDate.getMonth() - 1);
+    } else {
+      newDate.setMonth(newDate.getMonth() + 1);
+    }
+    setCurrentDate(newDate);
+  };
+
+  const hasTradesOnDate = (date: Date) => {
+    return getTradesForDate(date).length > 0;
+  };
 
   const journalStats = [
     {
@@ -211,7 +246,12 @@ export default function Journal() {
                           const riskReward = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
                           
                           return (
-                            <tr key={trade.id} className="border-b border-gray-800">
+                            <tr 
+                              key={trade.id} 
+                              className="border-b border-gray-800 hover:bg-gray-800/50 cursor-pointer transition-colors"
+                              onClick={() => setSelectedTrade(trade)}
+                              data-testid={`row-trade-${index}`}
+                            >
                               <td className="py-3" data-testid={`text-trade-date-${index}`}>
                                 {new Date(trade.date).toLocaleDateString()}
                               </td>
@@ -237,14 +277,30 @@ export default function Journal() {
                                 {riskReward}:1
                               </td>
                               <td className="py-3">
-                                <Button
-                                  variant="outline"
-                                  size="sm"
-                                  onClick={() => deleteTradeJournal.mutate(trade.id)}
-                                  data-testid={`button-delete-trade-${index}`}
-                                >
-                                  {t("journal.delete")}
-                                </Button>
+                                <div className="flex gap-2">
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setSelectedTrade(trade);
+                                    }}
+                                    data-testid={`button-view-trade-${index}`}
+                                  >
+                                    <Eye className="w-4 h-4" />
+                                  </Button>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      deleteTradeJournal.mutate(trade.id);
+                                    }}
+                                    data-testid={`button-delete-trade-${index}`}
+                                  >
+                                    {t("journal.delete")}
+                                  </Button>
+                                </div>
                               </td>
                             </tr>
                           );
@@ -255,6 +311,222 @@ export default function Journal() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Calendar */}
+            <Card className="border border-border p-6 mt-8">
+              <CardContent className="p-0">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="text-xl font-semibold flex items-center gap-2">
+                    <Calendar className="w-5 h-5" />
+                    {t("journal.calendar")}
+                  </h3>
+                  <div className="flex items-center gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigateMonth('prev')}
+                      data-testid="button-prev-month"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </Button>
+                    <span className="text-lg font-semibold min-w-[200px] text-center">
+                      {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+                    </span>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => navigateMonth('next')}
+                      data-testid="button-next-month"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </Button>
+                  </div>
+                </div>
+                
+                <div className="grid grid-cols-7 gap-2">
+                  {/* Week headers */}
+                  {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
+                    <div key={day} className="text-center py-2 text-sm font-semibold text-gray-400">
+                      {day}
+                    </div>
+                  ))}
+                  
+                  {/* Empty cells for days before month starts */}
+                  {Array.from({ length: getFirstDayOfMonth(currentDate) }, (_, i) => (
+                    <div key={`empty-${i}`} className="h-12"></div>
+                  ))}
+                  
+                  {/* Calendar days */}
+                  {Array.from({ length: getDaysInMonth(currentDate) }, (_, i) => {
+                    const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), i + 1);
+                    const isToday = date.toDateString() === new Date().toDateString();
+                    const isSelected = date.toDateString() === selectedDate.toDateString();
+                    const hasTrades = hasTradesOnDate(date);
+                    
+                    return (
+                      <button
+                        key={i}
+                        onClick={() => setSelectedDate(date)}
+                        className={`h-12 rounded-lg border transition-all duration-200 relative ${
+                          isSelected
+                            ? 'bg-primary text-white border-primary'
+                            : isToday
+                            ? 'bg-blue-900/20 border-blue-500 text-blue-300'
+                            : hasTrades
+                            ? 'bg-green-900/20 border-green-500/30 text-green-300 hover:bg-green-900/30'
+                            : 'border-gray-700 hover:bg-gray-800'
+                        }`}
+                        data-testid={`calendar-day-${i + 1}`}
+                      >
+                        <span className="text-sm">{i + 1}</span>
+                        {hasTrades && (
+                          <div className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full"></div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+                
+                {/* Selected date trades */}
+                {selectedDate && (
+                  <div className="mt-6 p-4 border border-gray-700 rounded-lg">
+                    <h4 className="font-semibold mb-3">
+                      Trades em {selectedDate.toLocaleDateString('pt-BR')}
+                    </h4>
+                    {(() => {
+                      const dayTrades = getTradesForDate(selectedDate);
+                      return dayTrades.length === 0 ? (
+                        <p className="text-gray-400 text-sm">Nenhum trade registrado nesta data</p>
+                      ) : (
+                        <div className="space-y-2">
+                          {dayTrades.map((trade) => (
+                            <div 
+                              key={trade.id}
+                              className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-800 transition-colors"
+                              onClick={() => setSelectedTrade(trade)}
+                              data-testid={`day-trade-${trade.id}`}
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="font-medium">{trade.asset}</span>
+                                <span className="text-sm text-gray-400">{trade.type}</span>
+                                <span className={`text-sm ${parseFloat(trade.result || '0') >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                  {parseFloat(trade.result || '0') >= 0 ? '+' : ''}${trade.result || '0'}
+                                </span>
+                              </div>
+                              <Eye className="w-4 h-4 text-gray-400" />
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Trade Details Modal */}
+            {selectedTrade && (
+              <Dialog open={!!selectedTrade} onOpenChange={() => setSelectedTrade(null)}>
+                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700">
+                  <DialogHeader>
+                    <DialogTitle className="text-xl font-bold text-white flex items-center gap-2">
+                      <BarChart3 className="w-5 h-5 text-primary" />
+                      Detalhes do Trade - {selectedTrade.asset}
+                    </DialogTitle>
+                  </DialogHeader>
+                  
+                  <div className="space-y-6 mt-4">
+                    {/* Trade Summary */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-3">
+                        <div>
+                          <span className="text-sm text-gray-400">Data:</span>
+                          <div className="font-semibold">
+                            {new Date(selectedTrade.date).toLocaleDateString('pt-BR')}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-400">Ativo:</span>
+                          <div className="font-semibold">{selectedTrade.asset}</div>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-400">Tipo:</span>
+                          <div className="font-semibold capitalize">{selectedTrade.type}</div>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-400">Setup:</span>
+                          <div className="font-semibold">{selectedTrade.setup}</div>
+                        </div>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        <div>
+                          <span className="text-sm text-gray-400">Risco:</span>
+                          <div className="font-semibold text-red-400">${selectedTrade.risk}</div>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-400">Resultado:</span>
+                          <div className={`font-semibold ${parseFloat(selectedTrade.result || '0') >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                            {parseFloat(selectedTrade.result || '0') >= 0 ? '+' : ''}${selectedTrade.result || '0'}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-400">Outcome:</span>
+                          <div className={`font-semibold capitalize ${selectedTrade.outcome === 'win' ? 'text-green-500' : 'text-red-500'}`}>
+                            {selectedTrade.outcome}
+                          </div>
+                        </div>
+                        <div>
+                          <span className="text-sm text-gray-400">R:R:</span>
+                          <div className="font-semibold">
+                            {(() => {
+                              const risk = parseFloat(selectedTrade.risk);
+                              const result = parseFloat(selectedTrade.result || "0");
+                              const rr = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
+                              return `${rr}:1`;
+                            })()}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Notes Section */}
+                    {selectedTrade.notes && (
+                      <div className="border border-gray-700 rounded-lg p-4">
+                        <h4 className="font-semibold mb-3 text-primary">Anotações:</h4>
+                        <div className="bg-gray-800/50 p-4 rounded-lg">
+                          <p className="text-gray-300 leading-relaxed whitespace-pre-wrap">
+                            {selectedTrade.notes}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Action Buttons */}
+                    <div className="flex justify-end gap-3 pt-4 border-t border-gray-700">
+                      <Button 
+                        variant="outline" 
+                        onClick={() => setSelectedTrade(null)}
+                        data-testid="button-close-trade-details"
+                      >
+                        Fechar
+                      </Button>
+                      <Button 
+                        variant="outline" 
+                        className="text-red-400 border-red-400 hover:bg-red-400/10"
+                        onClick={() => {
+                          deleteTradeJournal.mutate(selectedTrade.id);
+                          setSelectedTrade(null);
+                        }}
+                        data-testid="button-delete-selected-trade"
+                      >
+                        Excluir Trade
+                      </Button>
+                    </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
           </motion.div>
         </div>
       </div>
