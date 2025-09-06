@@ -26,7 +26,7 @@ export function UsageIndicator() {
     enabled: true,
   });
 
-  const usage = usageData?.usage as UsageStatus | undefined;
+  const usage = usageData as UsageStatus | undefined;
 
   if (isLoading) {
     return (
