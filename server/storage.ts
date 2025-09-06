@@ -429,7 +429,12 @@ export class MemStorage implements IStorage {
     const entry = this.tradeJournals.get(id);
     if (!entry) return undefined;
     
-    const updatedEntry = { ...entry, ...updates };
+    const updatedEntry = { 
+      ...entry, 
+      ...updates,
+      risk: typeof updates.risk === 'number' ? updates.risk.toString() : updates.risk || entry.risk,
+      result: typeof updates.result === 'number' ? updates.result.toString() : updates.result ?? entry.result
+    };
     this.tradeJournals.set(id, updatedEntry);
     return updatedEntry;
   }
