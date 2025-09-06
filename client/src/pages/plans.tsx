@@ -138,7 +138,10 @@ export default function Plans() {
                 
                 {planInfo.isActive && (
                   <div className="flex space-x-4">
-                    <Button data-testid="button-upgrade-annual">
+                    <Button 
+                      onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                      data-testid="button-upgrade-annual"
+                    >
                       {t("plans.upgradeAnnual")}
                     </Button>
                     <Button 
@@ -277,7 +280,10 @@ export default function Plans() {
                       </div>
                     </div>
                     
-                    <Button className="w-full">
+                    <Button 
+                      className="w-full"
+                      onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                    >
                       Começar Agora
                     </Button>
                   </CardContent>
@@ -331,7 +337,10 @@ export default function Plans() {
                       </div>
                     </div>
                     
-                    <Button className="w-full">
+                    <Button 
+                      className="w-full"
+                      onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                    >
                       Assinar Agora
                     </Button>
                   </CardContent>
@@ -386,7 +395,10 @@ export default function Plans() {
                     </div>
                   </div>
                   
-                  <Button className="w-full">
+                  <Button 
+                    className="w-full"
+                    onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                  >
                     Assinar Anual
                   </Button>
                 </CardContent>

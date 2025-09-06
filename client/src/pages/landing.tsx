@@ -415,7 +415,7 @@ export default function Landing() {
                   </ul>
                   
                   <Button 
-                    onClick={() => setAuthModal("signup")} 
+                    onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
                     className="w-full py-3"
                     variant="outline"
                     data-testid="button-mensal-plan"
@@ -473,7 +473,7 @@ export default function Landing() {
                   </ul>
                   
                   <Button 
-                    onClick={() => setAuthModal("signup")} 
+                    onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
                     className="w-full py-3"
                     data-testid="button-semestral-plan"
                   >
@@ -529,7 +529,7 @@ export default function Landing() {
                   </ul>
                   
                   <Button 
-                    onClick={() => setAuthModal("signup")} 
+                    onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
                     className="w-full py-3"
                     variant="outline"
                     data-testid="button-anual-plan"

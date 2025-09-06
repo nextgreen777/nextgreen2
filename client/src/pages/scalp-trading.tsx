@@ -85,9 +85,6 @@ export default function ScalpTrading() {
       queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
     },
     onError: (error: any) => {
-      console.log("Analysis error caught:", error);
-      console.log("Error message:", error.message);
-      
       // Check if it's a limit exceeded error (status 403 or 429 or specific messages)
       const isLimitError = error.message?.includes("Analysis limit reached") || 
                           error.message?.includes("Request limit reached") ||
@@ -96,18 +93,8 @@ export default function ScalpTrading() {
                           error.message?.includes("429") || 
                           error.message?.includes("403");
       
-      console.log("Is limit error?", isLimitError);
-      
       if (isLimitError) {
-        console.log("Limit exceeded, showing upgrade modal");
-        console.log("showUpgradeModal state before:", showUpgradeModal);
         setShowUpgradeModal(true);
-        console.log("setShowUpgradeModal(true) called");
-        
-        // Force state update and return immediately
-        setTimeout(() => {
-          console.log("showUpgradeModal state after timeout:", showUpgradeModal);
-        }, 100);
         return;
       }
       
@@ -362,13 +349,9 @@ export default function ScalpTrading() {
       )}
 
       {/* Upgrade Modal */}
-      {console.log("Rendering UpgradeModal, isOpen:", showUpgradeModal)}
       <UpgradeModal 
         isOpen={showUpgradeModal} 
-        onClose={() => {
-          console.log("UpgradeModal onClose called");
-          setShowUpgradeModal(false);
-        }} 
+        onClose={() => setShowUpgradeModal(false)} 
       />
     </div>
   );
