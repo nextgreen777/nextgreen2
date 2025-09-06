@@ -51,6 +51,30 @@ adminRouter.patch("/users/:userId", async (req, res) => {
   }
 });
 
+// Update user status (activate/suspend)
+adminRouter.patch("/users/:userId/status", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const { isActive } = req.body;
+
+    const updatedUser = await storage.updateUser(userId, { isActive });
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Remove password hash from response
+    const { passwordHash: _, ...userResponse } = updatedUser;
+    res.json({ 
+      message: "User status updated successfully",
+      user: userResponse 
+    });
+  } catch (error) {
+    console.error("Error updating user status:", error);
+    res.status(500).json({ error: "Failed to update user status" });
+  }
+});
+
 // Get all plans
 adminRouter.get("/plans", async (req, res) => {
   try {
@@ -72,27 +96,46 @@ adminRouter.get("/plans", async (req, res) => {
   }
 });
 
-// Basic stats (simplified)
+// Get admin stats
 adminRouter.get("/stats", async (req, res) => {
   try {
-    res.json({ 
-      message: "Detailed stats not available with in-memory storage",
-      totalUsers: 1, // Sample user exists
-      activeUsers: 1,
-      totalPlans: 4
-    });
+    const allUsers = await storage.getAllUsers();
+    
+    const totalUsers = allUsers.length;
+    const activeUsers = allUsers.filter(user => user.isActive).length;
+    const suspendedUsers = allUsers.filter(user => !user.isActive).length;
+    const adminUsers = allUsers.filter(user => user.role === "ADMIN").length;
+
+    const stats = {
+      totalUsers,
+      activeUsers,
+      suspendedUsers,
+      adminUsers
+    };
+
+    res.json({ stats });
   } catch (error) {
     console.error("Error fetching admin stats:", error);
     res.status(500).json({ error: "Failed to fetch stats" });
   }
 });
 
-// Simplified endpoints for features not supported by in-memory storage
+// Get all users
 adminRouter.get("/users", async (req, res) => {
-  res.json({ 
-    users: [], 
-    message: "User listing not available with in-memory storage" 
-  });
+  try {
+    const allUsers = await storage.getAllUsers();
+    
+    // Remove password hashes from response
+    const users = allUsers.map(user => {
+      const { passwordHash: _, ...userResponse } = user;
+      return userResponse;
+    });
+
+    res.json({ users });
+  } catch (error) {
+    console.error("Error fetching users:", error);
+    res.status(500).json({ error: "Failed to fetch users" });
+  }
 });
 
 adminRouter.get("/migrations", async (req, res) => {
