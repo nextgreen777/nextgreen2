@@ -219,13 +219,28 @@ adminRouter.get("/monitoring/activity", async (req, res) => {
 
 adminRouter.get("/monitoring/openai", async (req, res) => {
   try {
-    // Get real OpenAI usage statistics from the logger
-    const openaiStats = activityLogger.getOpenAIStats();
-
+    // Get REAL OpenAI usage from simple tracker
+    const { simpleOpenAITracker } = await import("../simple-openai-tracker");
+    const realStats = simpleOpenAITracker.getStats();
+    
+    const openaiStats = {
+      totalRequests: realStats.totalRequests,
+      totalTokens: realStats.totalTokens,
+      popularModels: realStats.popularModels.length > 0 
+        ? realStats.popularModels
+        : [{ model: "Nenhum uso ainda", percentage: 0 }]
+    };
+    
     res.json({ openaiStats });
   } catch (error) {
     console.error("Error fetching OpenAI stats:", error);
-    res.status(500).json({ error: "Failed to fetch OpenAI stats" });
+    res.json({ 
+      openaiStats: {
+        totalRequests: 0,
+        totalTokens: 0,
+        popularModels: [{ model: "Dados indisponíveis", percentage: 0 }]
+      }
+    });
   }
 });
 

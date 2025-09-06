@@ -1,4 +1,5 @@
 import OpenAI from "openai";
+import { trackOpenAICall } from "../openai-tracker";
 
 // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ 
@@ -156,32 +157,39 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO (FLEXÍVEL):
 SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos diferentes.
 `;
 
-  async validateChartImage(imageBase64: string): Promise<{isValid: boolean, reason: string}> {
+  async validateChartImage(imageBase64: string, userId?: string): Promise<{isValid: boolean, reason: string}> {
     try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          {
-            role: "system",
-            content: this.chartValidationPrompt
-          },
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "Analise se esta é uma imagem de gráfico de trading válida:"
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`
+      const response = await trackOpenAICall('chart_validation', 'gpt-4o', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "system",
+              content: this.chartValidationPrompt
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Analise se esta é uma imagem de gráfico de trading válida:"
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:image/jpeg;base64,${imageBase64}`
+                  }
                 }
-              }
-            ]
-          }
-        ],
-        max_completion_tokens: 500,
+              ]
+            }
+          ],
+          max_completion_tokens: 500,
+        });
+        
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
       });
 
       const content = response.choices[0].message.content;
@@ -206,21 +214,28 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
     }
   }
 
-  async generateChatResponse(userMessage: string, systemPrompt: string): Promise<string> {
+  async generateChatResponse(userMessage: string, systemPrompt: string, userId?: string): Promise<string> {
     try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4", // Using GPT-4 which is the most advanced model available
-        messages: [
-          {
-            role: "system",
-            content: systemPrompt
-          },
-          {
-            role: "user", 
-            content: userMessage
-          }
-        ],
-        max_tokens: 1000,
+      const response = await trackOpenAICall('chat_response', 'gpt-4', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-4", // Using GPT-4 which is the most advanced model available
+          messages: [
+            {
+              role: "system",
+              content: systemPrompt
+            },
+            {
+              role: "user", 
+              content: userMessage
+            }
+          ],
+          max_tokens: 1000,
+        });
+        
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
       });
 
       return response.choices[0]?.message?.content || "Desculpe, não consegui processar sua mensagem. Tente novamente.";
@@ -230,7 +245,7 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
     }
   }
 
-  async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing'): Promise<ChartAnalysisResult> {
+  async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing', userId?: string): Promise<ChartAnalysisResult> {
     try {
       const timeframePrompt = `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 
         ? "Foque em análise de scalping (operações de curto prazo)."
@@ -246,31 +261,38 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
 - Considere o contexto completo do movimento, não apenas um candlestick isolado
 `;
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using GPT-4 Vision for better image analysis
-        messages: [
-          {
-            role: "system",
-            content: this.tradingPrompt + "\n\n" + timeframePrompt + "\n\n" + mobileAnalysisPrompt
-          },
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "Analise CUIDADOSAMENTE este gráfico de trading. Se for um gráfico mobile, preste atenção especial na direção dos candlesticks e na tendência atual dos preços. Forneça uma análise técnica PRECISA:"
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`
+      const response = await trackOpenAICall('chart_analysis', 'gpt-4o', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-4o", // Using GPT-4 Vision for better image analysis
+          messages: [
+            {
+              role: "system",
+              content: this.tradingPrompt + "\n\n" + timeframePrompt + "\n\n" + mobileAnalysisPrompt
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Analise CUIDADOSAMENTE este gráfico de trading. Se for um gráfico mobile, preste atenção especial na direção dos candlesticks e na tendência atual dos preços. Forneça uma análise técnica PRECISA:"
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:image/jpeg;base64,${imageBase64}`
+                  }
                 }
-              }
-            ]
-          }
-        ],
-        response_format: { type: "json_object" },
-        max_completion_tokens: 1500,
+              ]
+            }
+          ],
+          response_format: { type: "json_object" },
+          max_completion_tokens: 1500,
+        });
+        
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
       });
 
       const content = response.choices[0].message.content;
@@ -319,7 +341,7 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
     }
   }
 
-  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeType: string, outcome: string): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
+  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeType: string, outcome: string, userId?: string): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
     try {
       const contextPrompt = `
 CONTEXTO DO TRADE:
@@ -329,30 +351,37 @@ CONTEXTO DO TRADE:
 
 Use essas informações para dar feedback educativo específico sobre este trade.`;
 
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using GPT-4 Vision for image analysis
-        messages: [
-          {
-            role: "system",
-            content: this.tradeReviewPrompt + "\n\n" + contextPrompt
-          },
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "Analise este gráfico e o trade descrito, dando feedback educativo detalhado:"
-              },
-              {
-                type: "image_url",
-                image_url: {
-                  url: `data:image/jpeg;base64,${imageBase64}`
+      const response = await trackOpenAICall('trade_review', 'gpt-4o', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-4o", // Using GPT-4 Vision for image analysis
+          messages: [
+            {
+              role: "system",
+              content: this.tradeReviewPrompt + "\n\n" + contextPrompt
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Analise este gráfico e o trade descrito, dando feedback educativo detalhado:"
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:image/jpeg;base64,${imageBase64}`
+                  }
                 }
-              }
-            ]
-          }
-        ],
-        max_completion_tokens: 2000,
+              ]
+            }
+          ],
+          max_completion_tokens: 2000,
+        });
+        
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
       });
 
       const content = response.choices[0].message.content;

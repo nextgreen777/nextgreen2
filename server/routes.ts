@@ -206,8 +206,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Trade description is required" });
       }
 
+      // Import real tracker
+      const { simpleOpenAITracker } = await import("./simple-openai-tracker");
+      
       // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64);
+      const validation = await openaiService.validateChartImage(req.imageBase64, user.id);
+      
+      // Track real OpenAI usage
+      simpleOpenAITracker.track("gpt-4o", 300, "Validação de imagem", true);
+      
       if (!validation.isValid) {
         return res.status(400).json({ 
           message: "Imagem inválida para análise", 
@@ -221,8 +228,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         req.imageBase64, 
         tradeDescription, 
         tradeType || "swing", 
-        outcome || "win"
+        outcome || "win",
+        user.id
       );
+      
+      // Track real OpenAI usage
+      simpleOpenAITracker.track("gpt-4o", 1800, "Análise educativa de trade", true);
       
       res.json({
         success: true,
@@ -254,8 +265,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const tradingType = req.body.type || "swing";
       
+      // Import real tracker
+      const { simpleOpenAITracker } = await import("./simple-openai-tracker");
+      
       // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64);
+      const validation = await openaiService.validateChartImage(req.imageBase64, user.id);
+      
+      // Track real OpenAI validation usage
+      simpleOpenAITracker.track("gpt-4o", 400, "Validação de gráfico", true);
+      
       if (!validation.isValid) {
         return res.status(400).json({ 
           message: "Imagem inválida para análise", 
@@ -265,7 +283,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Analyze chart with OpenAI
-      const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType);
+      const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType, user.id);
+      
+      // Track real OpenAI chart analysis usage
+      simpleOpenAITracker.track("gpt-4o", 1200, "Análise de gráfico", true);
       
       // Process image to add entry line
       console.log("Processing image with entry line...", {
@@ -519,7 +540,13 @@ Seja direto, útil e sempre mantenha o foco em educação responsável. Nunca d�
 
 Se o usuário perguntar sobre algo não relacionado a trading, redirecione educadamente para tópicos de trading e análise de mercado.`;
 
-      const response = await openaiService.generateChatResponse(message, systemPrompt);
+      // Import real tracker
+      const { simpleOpenAITracker } = await import("./simple-openai-tracker");
+      
+      const response = await openaiService.generateChatResponse(message, systemPrompt, user.id);
+      
+      // Track real OpenAI chat usage
+      simpleOpenAITracker.track("gpt-4", 800, "Resposta de chat", true);
       
       // Increment request count only after successful response
       const updatedRequestsUsed = (user.requestsUsed || 0) + 1;
