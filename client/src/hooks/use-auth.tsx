@@ -26,6 +26,7 @@ interface AuthContextType {
   logout: () => void;
   updateUser: (updates: Partial<User>) => Promise<void>;
   refreshUser: () => Promise<void>;
+  incrementRequestCount: () => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -125,8 +126,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Function to increment request count locally (for instant UI feedback)
+  const incrementRequestCount = () => {
+    if (!user) return;
+    
+    const updatedUser = {
+      ...user,
+      requestsUsed: (user.requestsUsed || 0) + 1
+    };
+    
+    setUser(updatedUser);
+    
+    // Update localStorage
+    const savedAuth = localStorage.getItem("screenTrade:auth");
+    if (savedAuth) {
+      const authData = JSON.parse(savedAuth);
+      authData.user = updatedUser;
+      localStorage.setItem("screenTrade:auth", JSON.stringify(authData));
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, updateUser, refreshUser }}>
+    <AuthContext.Provider value={{ user, login, register, logout, updateUser, refreshUser, incrementRequestCount }}>
       {children}
     </AuthContext.Provider>
   );

@@ -17,14 +17,7 @@ export default function Plans() {
   const { user, refreshUser } = useAuth();
   const { t } = useLanguage();
 
-  // Refresh user data on component mount and every 10 seconds
-  useEffect(() => {
-    if (user) {
-      refreshUser();
-      const interval = setInterval(refreshUser, 10000); // Refresh every 10 seconds
-      return () => clearInterval(interval);
-    }
-  }, [user?.id, refreshUser]);
+  // Remove automatic refresh - data will be updated when needed
 
   if (!user) {
     setLocation("/");
