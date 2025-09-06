@@ -16,6 +16,16 @@ export const plans = pgTable("plans", {
   requestLimit: integer("request_limit").notNull().default(3000), // Monthly request limit
   cycleType: text("cycle_type").notNull().default("mensal"), // 'mensal', 'semestral', 'anual'
   cycleDays: integer("cycle_days").notNull().default(30), // Duration in days
+  // Feature access controls
+  hasJournalAccess: boolean("has_journal_access").default(false),
+  hasSignalsAccess: boolean("has_signals_access").default(false),
+  hasEducationalAccess: boolean("has_educational_access").default(false),
+  hasAIAccess: boolean("has_ai_access").default(false),
+  hasChatAccess: boolean("has_chat_access").default(false),
+  hasAdvancedReports: boolean("has_advanced_reports").default(false),
+  hasPrioritySupport: boolean("has_priority_support").default(false),
+  hasVipSupport: boolean("has_vip_support").default(false),
+  hasBetaAccess: boolean("has_beta_access").default(false),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });

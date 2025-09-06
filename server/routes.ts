@@ -8,6 +8,7 @@ import facebookRouter from "./routes/facebook";
 import { usageRouter } from "./routes/usage";
 import { requireAuth, requireUserOwnership } from "./middleware";
 import { trackUserRequest } from "./middleware/requestTracking";
+import { requirePlanFeature, checkAnalysisLimit } from "./middleware/planLimits";
 import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
@@ -122,7 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chart analysis routes (protected)
-  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
+  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), requirePlanFeature('hasAIAccess'), async (req, res) => {
     try {
       const analyses = await storage.getChartAnalyses(req.params.userId);
       res.json(analyses);
@@ -192,37 +193,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/analyses", requireAuth, trackUserRequest("chart_analysis"), uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
+  app.post("/api/analyses", requireAuth, checkAnalysisLimit, trackUserRequest("chart_analysis"), uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
         return res.status(400).json({ message: "Chart image is required" });
       }
 
-      // Check user's plan and analysis limit - use authenticated user
-      const user = req.user; // User is already loaded by requireAuth middleware
-      if (!user) {
-        return res.status(404).json({ message: "User not found" });
-      }
-
-      // Count this month's analyses
-      const currentAnalyses = await storage.getChartAnalyses(user.id);
-      const thisMonth = new Date();
-      thisMonth.setDate(1);
-      thisMonth.setHours(0, 0, 0, 0);
-      
-      const monthlyAnalyses = currentAnalyses.filter(a => 
-        a.createdAt && new Date(a.createdAt) >= thisMonth
-      );
-
-      // Check if user has reached their limit
-      const plan = await storage.getPlan(user.planId);
-      if (plan?.analysisLimit && monthlyAnalyses.length >= plan.analysisLimit) {
-        return res.status(403).json({ 
-          message: "Monthly analysis limit reached. Upgrade your plan for unlimited analyses.",
-          limit: plan.analysisLimit,
-          used: monthlyAnalyses.length
-        });
-      }
+      // User limits are already checked by checkAnalysisLimit middleware
+      const user = req.user;
 
       const tradingType = req.body.type || "swing";
       
@@ -286,8 +264,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Trade journal routes (protected)
-  app.get("/api/journal/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
+  // Trade journal routes (protected and requires journal access)
+  app.get("/api/journal/:userId", requireAuth, requireUserOwnership("userId"), requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
       const entries = await storage.getTradeJournals(req.params.userId);
       res.json(entries);
@@ -296,7 +274,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/journal", requireAuth, async (req, res) => {
+  app.post("/api/journal", requireAuth, requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
       console.log("Journal POST request body:", JSON.stringify(req.body, null, 2));
       const entryData = insertTradeJournalSchema.parse(req.body);
@@ -315,7 +293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch("/api/journal/:id", requireAuth, async (req, res) => {
+  app.patch("/api/journal/:id", requireAuth, requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
       const updates = req.body;
       const entry = await storage.updateTradeJournal(req.params.id, updates);
@@ -330,7 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete("/api/journal/:id", requireAuth, async (req, res) => {
+  app.delete("/api/journal/:id", requireAuth, requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
       const success = await storage.deleteTradeJournal(req.params.id);
       

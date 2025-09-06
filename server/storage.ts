@@ -36,6 +36,9 @@ export interface IStorage {
 
   // Plans
   getPlan(id: string | null): Promise<Plan | undefined>;
+  
+  // Analysis count for limits
+  getAnalysisCount(userId: string, cycleStart: Date): Promise<number>;
 }
 
 export class MemStorage implements IStorage {
@@ -51,33 +54,98 @@ export class MemStorage implements IStorage {
   }
 
   private initializeSampleData() {
-    // Create sample plans
+    // Create sample plans with proper limits
     const freePlan: Plan = {
       id: "plan-free",
-      name: "Free",
+      name: "Gratuito",
       price: "0.00",
-      features: ["5 chart analyses per month", "Basic trading signals"],
+      features: ["5 análises de gráfico por mês"],
       analysisLimit: 5,
-      requestLimit: 3000,
+      requestLimit: 100, // Very limited requests
       cycleType: "mensal",
       cycleDays: 30,
+      hasJournalAccess: false,
+      hasSignalsAccess: false,
+      hasEducationalAccess: false,
+      hasAIAccess: false,
+      hasChatAccess: false,
+      hasAdvancedReports: false,
+      hasPrioritySupport: false,
+      hasVipSupport: false,
+      hasBetaAccess: false,
       isActive: true,
       createdAt: new Date(),
     };
-    const proPlan: Plan = {
-      id: "plan-pro", 
-      name: "Pro",
-      price: "19.99",
-      features: ["Unlimited chart analyses", "Advanced AI signals", "Risk management tools"],
-      analysisLimit: null,
+    
+    const monthlyPlan: Plan = {
+      id: "plan-monthly",
+      name: "Mensal",
+      price: "97.80",
+      features: ["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte básico"],
+      analysisLimit: null, // unlimited
+      requestLimit: 3000,
+      cycleType: "mensal",
+      cycleDays: 30,
+      hasJournalAccess: true,
+      hasSignalsAccess: true,
+      hasEducationalAccess: true,
+      hasAIAccess: true,
+      hasChatAccess: true,
+      hasAdvancedReports: false,
+      hasPrioritySupport: false,
+      hasVipSupport: false,
+      hasBetaAccess: false,
+      isActive: true,
+      createdAt: new Date(),
+    };
+    
+    const semesterPlan: Plan = {
+      id: "plan-semester",
+      name: "Semestral", 
+      price: "497.00",
+      features: ["15.000 requisições por semestre", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte prioritário", "Relatórios avançados"],
+      analysisLimit: null, // unlimited
       requestLimit: 15000,
       cycleType: "semestral",
       cycleDays: 180,
+      hasJournalAccess: true,
+      hasSignalsAccess: true,
+      hasEducationalAccess: true,
+      hasAIAccess: true,
+      hasChatAccess: true,
+      hasAdvancedReports: true,
+      hasPrioritySupport: true,
+      hasVipSupport: false,
+      hasBetaAccess: false,
+      isActive: true,
+      createdAt: new Date(),
+    };
+    
+    const annualPlan: Plan = {
+      id: "plan-annual",
+      name: "Anual",
+      price: "897.00", 
+      features: ["40.000 requisições por ano", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte VIP", "Relatórios avançados", "Acesso a recursos beta"],
+      analysisLimit: null, // unlimited
+      requestLimit: 40000,
+      cycleType: "anual",
+      cycleDays: 365,
+      hasJournalAccess: true,
+      hasSignalsAccess: true,
+      hasEducationalAccess: true,
+      hasAIAccess: true,
+      hasChatAccess: true,
+      hasAdvancedReports: true,
+      hasPrioritySupport: false,
+      hasVipSupport: true,
+      hasBetaAccess: true,
       isActive: true,
       createdAt: new Date(),
     };
     this.plans.set(freePlan.id, freePlan);
-    this.plans.set(proPlan.id, proPlan);
+    this.plans.set(monthlyPlan.id, monthlyPlan);
+    this.plans.set(semesterPlan.id, semesterPlan);
+    this.plans.set(annualPlan.id, annualPlan);
 
     // Reset all users to free plan - start fresh
     const currentUser: User = {
@@ -177,6 +245,15 @@ export class MemStorage implements IStorage {
   async getPlan(id: string | null): Promise<Plan | undefined> {
     if (!id) return undefined;
     return this.plans.get(id);
+  }
+
+  async getAnalysisCount(userId: string, cycleStart: Date): Promise<number> {
+    const userAnalyses = Array.from(this.chartAnalyses.values())
+      .filter(analysis => 
+        analysis.userId === userId && 
+        analysis.createdAt >= cycleStart
+      );
+    return userAnalyses.length;
   }
 
   // Chart analysis methods
