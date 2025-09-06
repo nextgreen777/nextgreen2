@@ -183,9 +183,9 @@ export function Sidebar() {
     <>
       <div className="flex items-center space-x-2 mb-8">
         <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
-          ST
+          NG
         </div>
-        <span className="text-xl font-bold">ScreenTrade</span>
+        <span className="text-xl font-bold">NEXTGREEN</span>
       </div>
       
       <nav className="space-y-6">

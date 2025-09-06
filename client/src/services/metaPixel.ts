@@ -418,7 +418,7 @@ export class MetaPixelService {
     });
   }
 
-  // Métodos de conveniência para ScreenTrade
+  // Métodos de conveniência para NEXTGREEN
 
   // Análise de gráfico realizada
   trackChartAnalysis(tradingType: 'swing' | 'scalp', signal: string): void {

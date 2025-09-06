@@ -27,9 +27,9 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
       <div className="max-w-7xl mx-auto flex items-center justify-between h-16">
         <div className="flex items-center space-x-2">
           <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
-            ST
+            NG
           </div>
-          <span className="text-xl font-bold">ScreenTrade</span>
+          <span className="text-xl font-bold">NEXTGREEN</span>
         </div>
         
         <div className="hidden md:flex items-center space-x-8">

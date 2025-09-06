@@ -50,7 +50,7 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
         metaPixel.trackLead('registration', 10); // Lead com valor de $10
         toast({
           title: "Account created!",
-          description: "Welcome to ScreenTrade. Let's start analyzing charts!",
+          description: "Welcome to NEXTGREEN. Let's start analyzing charts!",
         });
       }
       onClose();

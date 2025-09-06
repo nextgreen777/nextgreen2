@@ -306,14 +306,14 @@ export default function Landing() {
                 role: "Day Trader",
                 age: "28 anos",
                 image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
-                quote: "Em 3 meses usando o ScreenTrade, consegui aumentar minha taxa de acerto de 55% para 78%. A IA consegue detectar padrões que eu nem percebia antes!"
+                quote: "Em 3 meses usando o NEXTGREEN, consegui aumentar minha taxa de acerto de 55% para 78%. A IA consegue detectar padrões que eu nem percebia antes!"
               },
               {
                 name: "Ana Rodrigues", 
                 role: "Swing Trader",
                 age: "25 anos",
                 image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
-                quote: "Trabalho o dia todo e só consigo operar à noite. O ScreenTrade me ajuda a identificar as melhores oportunidades em poucos minutos. Já fiz mais de R$ 15.000 só este mês!"
+                quote: "Trabalho o dia todo e só consigo operar à noite. O NEXTGREEN me ajuda a identificar as melhores oportunidades em poucos minutos. Já fiz mais de R$ 15.000 só este mês!"
               },
               {
                 name: "Pedro Costa",
@@ -604,9 +604,9 @@ export default function Landing() {
             <div>
               <div className="flex items-center space-x-2 mb-4">
                 <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
-                  ST
+                  NG
                 </div>
-                <span className="text-xl font-bold">ScreenTrade</span>
+                <span className="text-xl font-bold">NEXTGREEN</span>
               </div>
               <p className="text-gray-400">{t("footer.tagline")}</p>
             </div>
@@ -650,10 +650,10 @@ export default function Landing() {
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
               <div className="flex items-center gap-2">
                 <div className="w-6 h-6 bg-primary rounded flex items-center justify-center text-xs font-bold">
-                  ST
+                  NG
                 </div>
                 <p className="text-gray-400">
-                  © 2025 <span className="text-white font-medium">ScreenTrade</span>. Todos os direitos reservados.
+                  © 2025 <span className="text-white font-medium">NEXTGREEN</span>. Todos os direitos reservados.
                 </p>
               </div>
               <div className="flex items-center gap-6 text-sm text-gray-500">

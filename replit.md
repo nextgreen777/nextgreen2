@@ -1,6 +1,6 @@
 # Overview
 
-ScreenTrade is a multilingual trading application focused on AI-assisted chart analysis for swing and scalp trading. The platform provides traders with automated chart pattern recognition, risk calculations, trade journaling, and educational resources. Built as a full-stack web application, it features a dark-themed interface optimized for traders and supports English, Portuguese, and Spanish languages.
+NEXTGREEN is a multilingual trading application focused on AI-assisted chart analysis for swing and scalp trading. The platform provides traders with automated chart pattern recognition, risk calculations, trade journaling, and educational resources. Built as a full-stack web application, it features a dark-themed interface optimized for traders and supports English, Portuguese, and Spanish languages.
 
 # User Preferences
 

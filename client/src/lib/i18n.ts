@@ -692,9 +692,9 @@ export const translations: Translations = {
     es: "¿Funciona para diferentes estilos de trading?"
   },
   "faq.a2": {
-    en: "Yes! ScreenTrade supports both swing trading (multi-day holds) and scalp trading (short-term moves). Our AI adapts its analysis based on the timeframe and style you specify.",
-    pt: "Sim! O ScreenTrade suporta tanto swing trading (posições de vários dias) quanto scalp trading (movimentos de curto prazo). Nossa IA adapta sua análise com base no timeframe e estilo que você especificar.",
-    es: "¡Sí! ScreenTrade soporta tanto swing trading (posiciones de varios días) como scalp trading (movimientos a corto plazo). Nuestra IA adapta su análisis según el marco temporal y estilo que especifiques."
+    en: "Yes! NEXTGREEN supports both swing trading (multi-day holds) and scalp trading (short-term moves). Our AI adapts its analysis based on the timeframe and style you specify.",
+    pt: "Sim! O NEXTGREEN suporta tanto swing trading (posições de vários dias) quanto scalp trading (movimentos de curto prazo). Nossa IA adapta sua análise com base no timeframe e estilo que você especificar.",
+    es: "¡Sí! NEXTGREEN soporta tanto swing trading (posiciones de varios días) como scalp trading (movimientos a corto plazo). Nuestra IA adapta su análisis según el marco temporal y estilo que especifiques."
   },
   "faq.q3": {
     en: "What markets are supported?",
@@ -702,9 +702,9 @@ export const translations: Translations = {
     es: "¿Qué mercados son compatibles?"
   },
   "faq.a3": {
-    en: "ScreenTrade works with all markets including stocks, forex, crypto, commodities, and indices. Our AI recognizes universal chart patterns across all asset classes.",
-    pt: "O ScreenTrade funciona com todos os mercados incluindo ações, forex, crypto, commodities e índices. Nossa IA reconhece padrões universais de gráficos em todas as classes de ativos.",
-    es: "ScreenTrade funciona con todos los mercados incluyendo acciones, forex, crypto, materias primas e índices. Nuestra IA reconoce patrones universales de gráficos en todas las clases de activos."
+    en: "NEXTGREEN works with all markets including stocks, forex, crypto, commodities, and indices. Our AI recognizes universal chart patterns across all asset classes.",
+    pt: "O NEXTGREEN funciona com todos os mercados incluindo ações, forex, crypto, commodities e índices. Nossa IA reconhece padrões universais de gráficos em todas as classes de ativos.",
+    es: "NEXTGREEN funciona con todos los mercados incluyendo acciones, forex, crypto, materias primas e índices. Nuestra IA reconoce patrones universales de gráficos en todas las clases de activos."
   },
 
   // Trading Pages
@@ -798,14 +798,14 @@ export const translations: Translations = {
 
   // Testimonials
   "testimonials.quote1": {
-    en: "ScreenTrade's AI analysis has improved my win rate by 30%. The pattern recognition is incredibly accurate and saves me hours of manual analysis.",
-    pt: "A análise por IA do ScreenTrade melhorou minha taxa de acerto em 30%. O reconhecimento de padrões é incrivelmente preciso e me economiza horas de análise manual.",
-    es: "El análisis de IA de ScreenTrade ha mejorado mi tasa de acierto en un 30%. El reconocimiento de patrones es increíblemente preciso y me ahorra horas de análisis manual."
+    en: "NEXTGREEN's AI analysis has improved my win rate by 30%. The pattern recognition is incredibly accurate and saves me hours of manual analysis.",
+    pt: "A análise por IA do NEXTGREEN melhorou minha taxa de acerto em 30%. O reconhecimento de padrões é incrivelmente preciso e me economiza horas de análise manual.",
+    es: "El análisis de IA de NEXTGREEN ha mejorado mi tasa de acierto en un 30%. El reconocimiento de patrones es increíblemente preciso y me ahorra horas de análisis manual."
   },
   "testimonials.quote2": {
-    en: "The risk management tools are game-changing. I never enter a trade without using ScreenTrade's position calculator first.",
-    pt: "As ferramentas de gerenciamento de risco são revolucionárias. Nunca entro em um trade sem usar primeiro a calculadora de posição do ScreenTrade.",
-    es: "Las herramientas de gestión de riesgo son revolucionarias. Nunca entro en una operación sin usar primero la calculadora de posición de ScreenTrade."
+    en: "The risk management tools are game-changing. I never enter a trade without using NEXTGREEN's position calculator first.",
+    pt: "As ferramentas de gerenciamento de risco são revolucionárias. Nunca entro em um trade sem usar primeiro a calculadora de posição do NEXTGREEN.",
+    es: "Las herramientas de gestión de riesgo son revolucionarias. Nunca entro en una operación sin usar primero la calculadora de posición de NEXTGREEN."
   },
   "testimonials.name1": {
     en: "Marcus Johnson",
@@ -942,9 +942,9 @@ export const translations: Translations = {
     es: "Idioma"
   },
   "footer.copyright": {
-    en: "© 2024 ScreenTrade AI. All rights reserved.",
-    pt: "© 2024 ScreenTrade AI. Todos os direitos reservados.",
-    es: "© 2024 ScreenTrade AI. Todos los derechos reservados."
+    en: "© 2025 NEXTGREEN. All rights reserved.",
+    pt: "© 2025 NEXTGREEN. Todos os direitos reservados.",
+    es: "© 2025 NEXTGREEN. Todos los derechos reservados."
   },
 
   // Additional dashboard translations

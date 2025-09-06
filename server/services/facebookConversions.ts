@@ -418,7 +418,7 @@ export class FacebookConversionsService {
     });
   }
 
-  // Métodos de conveniência para ScreenTrade
+  // Métodos de conveniência para NEXTGREEN
 
   // Análise de gráfico realizada
   async trackChartAnalysis(data: ConversionEventData, tradingType?: string, signal?: string): Promise<void> {
