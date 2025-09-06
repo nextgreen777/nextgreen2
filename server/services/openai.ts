@@ -23,7 +23,11 @@ export interface ChartAnalysisResult {
 }
 
 export class OpenAIAnalysisService {
-  private tradingPrompt = `
+  
+  private getPrompts(language: 'en' | 'pt' | 'es' = 'pt') {
+    const prompts = {
+      pt: {
+        tradingPrompt: `
 Você é um analista técnico experiente em trading. Analise este gráfico CUIDADOSAMENTE e forneça APENAS informações sobre o PONTO DE ENTRADA.
 
 IMPORTANTE - TIPOS DE GRÁFICOS SUPORTADOS:
@@ -104,10 +108,8 @@ REGRAS CRÍTICAS:
 - NUNCA retorne HOLD
 
 Analise com PRECISÃO a direção dos preços mostrada no gráfico.
-`;
-
-  private tradeReviewPrompt = `
-Você é um mentor de trading experiente analisando o trade de um aluno. Analise este gráfico junto com a descrição do trade para dar feedback educativo detalhado.
+`,
+        tradeReviewPrompt: `Você é um mentor de trading experiente analisando o trade de um aluno. Analise este gráfico junto com a descrição do trade para dar feedback educativo detalhado.
 
 FOQUE EM ANÁLISE EDUCATIVA:
 1. O que o trader fez CERTO (pontos positivos)
@@ -144,10 +146,8 @@ RESPONDA EM FORMATO JSON:
 IMPORTANTE: SEMPRE especifique BUY (compra) ou SELL (venda). Analise o gráfico e determine a melhor direção de entrada.
 
 Seja honesto, construtivo e educativo. Ajude o trader a crescer!
-`;
-
-  private chartValidationPrompt = `
-Você é um especialista em gráficos de trading. Analise esta imagem e determine se é um gráfico financeiro válido para análise de trading.
+`,
+        chartValidationPrompt: `Você é um especialista em gráficos de trading. Analise esta imagem e determine se é um gráfico financeiro válido para análise de trading.
 
 TIPOS DE GRÁFICOS ACEITOS:
 ✅ Gráficos desktop (layout horizontal tradicional)
@@ -185,24 +185,357 @@ CRITÉRIOS PARA GRÁFICO VÁLIDO (FLEXÍVEL):
 - É algo totalmente não relacionado a mercados financeiros
 
 SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos diferentes.
-`;
+`
+      },
+      en: {
+        tradingPrompt: `You are an experienced technical analyst in trading. Analyze this chart CAREFULLY and provide information about ENTRY POINT only.
 
-  async validateChartImage(imageBase64: string, userId?: string): Promise<{isValid: boolean, reason: string}> {
+IMPORTANT - SUPPORTED CHART TYPES:
+✅ Desktop charts (traditional horizontal layout)
+✅ Mobile charts (vertical, phone interface)
+✅ Charts from different platforms (MT4, MT5, various brokers)
+✅ Candlesticks, bars, lines
+✅ Different resolutions and dimensions
+
+ADVANCED ANALYSIS INSTRUCTIONS:
+1. OBSERVE CAREFULLY the price direction in candlesticks
+2. IDENTIFY if price is rising (BUY) or falling (SELL)
+3. ANALYZE multiple timeframes and technical confluences
+4. CONSIDER harmonic patterns, Elliott waves if visible
+5. EVALUATE momentum, volume and technical indicators
+6. IDENTIFY dynamic support/resistance zones
+7. ANALYZE market psychology and sentiment
+8. CONSIDER professional risk management aspects
+
+FOCUS ONLY ON:
+1. Entry signal (BUY/SELL) based on REAL price direction
+2. Specific entry zone
+3. Identified candlestick pattern
+4. Entry reason based on technical analysis
+5. Identified timeframe
+6. Visible support and resistance levels
+
+RESPOND IN EXPANDED AND DETAILED JSON FORMAT:
+{
+  "signal": "BUY|SELL",
+  "signalConfidence": 85,
+  "entryZone": "Specific price range for entry (e.g. 1.3320-1.3340)",
+  "currentPrice": "Current price identified on chart",
+  "timeframe": "Identified timeframe",
+  "pattern": "Specific identified pattern with details",
+  "reasoning": "VERY DETAILED technical analysis of 3-4 paragraphs justifying signal with multiple indicators and confluences",
+  "entryDetails": "Complete entry details - timing, necessary confirmations, precise execution",
+  "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
+  "keyLevels": {
+    "support": "Support level with technical justification",
+    "resistance": "Resistance level with technical justification",
+    "pivotPoint": "Critical reversal point if applicable"
+  },
+  "riskManagement": {
+    "stopLoss": "Exact stop loss level with pip distance",
+    "takeProfit": "First and second targets with justifications",
+    "riskReward": "Detailed ratio (e.g. 1:2.8)",
+    "positionSize": "Suggestion based on 2% risk"
+  },
+  "technicalAnalysis": {
+    "movingAverages": "Complete analysis of MAs and their interactions",
+    "momentum": "RSI, MACD, Stochastic - conditions and divergences",
+    "volume": "Volume analysis and confirmation",
+    "volatilidade": "Market volatility conditions",
+    "priceAction": "Detailed price action analysis"
+  },
+  "professionalInsights": {
+    "marketStructure": "Current market structure analysis",
+    "sessionAnalysis": "Trading session considerations",
+    "tips": ["Professional tip 1", "Professional tip 2", "Professional tip 3"],
+    "risks": "Main risks and how to mitigate them",
+    "alternativeScenario": "Alternative scenario if setup fails"
+  },
+  "executionPlan": {
+    "entryConditions": "Specific conditions for entry",
+    "monitoringPoints": "Key points to monitor",
+    "exitStrategy": "Complete exit strategy",
+    "timeHorizon": "Expected time horizon for trade"
+  }
+}
+
+CRITICAL RULES:
+- ALWAYS specify BUY (buy) or SELL (sell) based on REAL price direction
+- IF price is falling/dropping = SELL
+- IF price is rising/going up = BUY
+- ANALYZE candlestick sequence carefully
+- BE PRECISE in reading current trend
+- NEVER return HOLD
+
+Analyze with PRECISION the price direction shown in the chart.
+`,
+        tradeReviewPrompt: `You are an experienced trading mentor analyzing a student's trade. Analyze this chart along with the trade description to provide detailed educational feedback.
+
+FOCUS ON EDUCATIONAL ANALYSIS:
+1. What the trader did RIGHT (positive points)
+2. What the trader did WRONG (areas for improvement)
+3. Specific suggestions to improve
+4. Timing and execution analysis
+5. Applied risk management
+6. Correctly/incorrectly identified patterns
+
+RESPOND IN JSON FORMAT:
+{
+  "signal": "BUY|SELL",
+  "signalConfidence": 85,
+  "entryZone": "Analyzed entry zone",
+  "currentPrice": "Identified price",
+  "timeframe": "1min",
+  "pattern": "Identified pattern",
+  "reasoning": "Detailed analysis of what was done right and wrong in the trade - specify if it was BUY or SELL",
+  "entryDetails": "Specific feedback on entry execution - BUY or SELL",
+  "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
+  "keyLevels": {
+    "support": "Support level",
+    "resistance": "Resistance level"
+  },
+  "educationalFeedback": {
+    "positivePoints": ["Point 1 done right", "Point 2 done right"],
+    "improvementAreas": ["Area 1 to improve", "Area 2 to improve"],
+    "suggestions": ["Suggestion 1", "Suggestion 2"],
+    "overallGrade": "A|B|C|D|F",
+    "nextSteps": "Next steps to improve as trader"
+  }
+}
+
+IMPORTANT: ALWAYS specify BUY (buy) or SELL (sell). Analyze the chart and determine the best entry direction.
+
+Be honest, constructive and educational. Help the trader grow!
+`,
+        chartValidationPrompt: `You are a trading chart expert. Analyze this image and determine if it's a valid financial chart for trading analysis.
+
+ACCEPTED CHART TYPES:
+✅ Desktop charts (traditional horizontal layout)
+✅ Mobile charts (vertical, app interface)
+✅ Trading platform screenshots (MT4, MT5, brokers)
+✅ Charts of different resolutions and dimensions
+✅ Candlesticks, bars, price lines
+✅ Charts with visible trading interface
+✅ Charts with various timeframes (1min, 5min, 1h, etc)
+
+RESPOND ONLY IN JSON FORMAT:
+{
+  "isValidChart": true|false,
+  "reason": "Specific reason - why it is or isn't a valid chart",
+  "chartType": "candlestick|line|bar|mobile_chart|desktop_chart|none",
+  "hasTimeframe": true|false,
+  "hasPriceData": true|false
+}
+
+CRITERIA FOR VALID CHART (FLEXIBLE):
+✅ Shows price data in any format (candlesticks, line, bars)
+✅ Is clearly a financial/trading/forex/crypto chart
+✅ Has visible trading interface elements
+✅ Visible prices or numerical values
+✅ Recognizable trading platform layout
+✅ ACCEPT mobile charts with vertical layout
+✅ ACCEPT different resolutions and qualities
+✅ ACCEPT charts with different broker UIs
+
+❌ REJECT ONLY IF:
+- Clearly not trading/finance related
+- Is plain text, personal photo, unrelated meme
+- Completely illegible or corrupted image
+- Contains no visible price data
+- Something totally unrelated to financial markets
+
+BE FLEXIBLE - Accept most trading charts even in different formats.
+`
+      },
+      es: {
+        tradingPrompt: `Eres un analista técnico experimentado en trading. Analiza este gráfico CUIDADOSAMENTE y proporciona información sobre el PUNTO DE ENTRADA únicamente.
+
+IMPORTANTE - TIPOS DE GRÁFICOS SOPORTADOS:
+✅ Gráficos de escritorio (diseño horizontal tradicional)
+✅ Gráficos móviles (vertical, interfaz de teléfono)
+✅ Gráficos de diferentes plataformas (MT4, MT5, varios brokers)
+✅ Velas, barras, líneas
+✅ Diferentes resoluciones y dimensiones
+
+INSTRUCCIONES DE ANÁLISIS AVANZADO:
+1. OBSERVA ATENTAMENTE la dirección de precios en las velas
+2. IDENTIFICA si el precio está subiendo (COMPRA) o bajando (VENTA)
+3. ANALIZA múltiples marcos temporales y confluencias técnicas
+4. CONSIDERA patrones armónicos, ondas de Elliott si son visibles
+5. EVALÚA momentum, volumen e indicadores técnicos
+6. IDENTIFICA zonas dinámicas de soporte/resistencia
+7. ANALIZA la psicología del mercado y sentimiento
+8. CONSIDERA aspectos profesionales de gestión de riesgo
+
+ENFÓCATE SOLO EN:
+1. Señal de entrada (COMPRA/VENTA) basada en la dirección REAL del precio
+2. Zona específica de entrada
+3. Patrón identificado de velas
+4. Razón de entrada basada en análisis técnico
+5. Marco temporal identificado
+6. Niveles visibles de soporte y resistencia
+
+RESPONDE EN FORMATO JSON EXPANDIDO Y DETALLADO:
+{
+  "signal": "BUY|SELL",
+  "signalConfidence": 85,
+  "entryZone": "Rango específico de precio para entrada (ej. 1.3320-1.3340)",
+  "currentPrice": "Precio actual identificado en el gráfico",
+  "timeframe": "Marco temporal identificado",
+  "pattern": "Patrón específico identificado con detalles",
+  "reasoning": "Análisis técnico MUY DETALLADO de 3-4 párrafos justificando la señal con múltiples indicadores y confluencias",
+  "entryDetails": "Detalles completos de entrada - timing, confirmaciones necesarias, ejecución precisa",
+  "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
+  "keyLevels": {
+    "support": "Nivel de soporte con justificación técnica",
+    "resistance": "Nivel de resistencia con justificación técnica",
+    "pivotPoint": "Punto crítico de reversión si aplica"
+  },
+  "riskManagement": {
+    "stopLoss": "Nivel exacto de stop loss con distancia en pips",
+    "takeProfit": "Primer y segundo objetivo con justificaciones",
+    "riskReward": "Relación detallada (ej. 1:2.8)",
+    "positionSize": "Sugerencia basada en 2% de riesgo"
+  },
+  "technicalAnalysis": {
+    "movingAverages": "Análisis completo de MAs y sus interacciones",
+    "momentum": "RSI, MACD, Estocástico - condiciones y divergencias",
+    "volume": "Análisis de volumen y confirmación",
+    "volatilidade": "Condiciones de volatilidad del mercado",
+    "priceAction": "Análisis detallado de acción del precio"
+  },
+  "professionalInsights": {
+    "marketStructure": "Análisis de estructura de mercado actual",
+    "sessionAnalysis": "Consideraciones de sesión de trading",
+    "tips": ["Consejo profesional 1", "Consejo profesional 2", "Consejo profesional 3"],
+    "risks": "Principales riesgos y cómo mitigarlos",
+    "alternativeScenario": "Escenario alternativo si falla la configuración"
+  },
+  "executionPlan": {
+    "entryConditions": "Condiciones específicas para entrada",
+    "monitoringPoints": "Puntos clave para monitorear",
+    "exitStrategy": "Estrategia completa de salida",
+    "timeHorizon": "Horizonte temporal esperado para la operación"
+  }
+}
+
+REGLAS CRÍTICAS:
+- SIEMPRE especifica COMPRA o VENTA basado en la dirección REAL del precio
+- SI el precio está cayendo/bajando = VENTA
+- SI el precio está subiendo/subiendo = COMPRA
+- ANALIZA cuidadosamente la secuencia de velas
+- SÉ PRECISO al leer la tendencia actual
+- NUNCA retornes MANTENER
+
+Analiza con PRECISIÓN la dirección del precio mostrada en el gráfico.
+`,
+        tradeReviewPrompt: `Eres un mentor de trading experimentado analizando la operación de un estudiante. Analiza este gráfico junto con la descripción de la operación para dar retroalimentación educativa detallada.
+
+ENFÓCATE EN ANÁLISIS EDUCATIVO:
+1. Lo que el trader hizo BIEN (puntos positivos)
+2. Lo que el trader hizo MAL (áreas de mejora)
+3. Sugerencias específicas para mejorar
+4. Análisis de timing y ejecución
+5. Gestión de riesgo aplicada
+6. Patrones identificados correcta/incorrectamente
+
+RESPONDE EN FORMATO JSON:
+{
+  "signal": "BUY|SELL",
+  "signalConfidence": 85,
+  "entryZone": "Zona de entrada analizada",
+  "currentPrice": "Precio identificado",
+  "timeframe": "1min",
+  "pattern": "Patrón identificado",
+  "reasoning": "Análisis detallado de lo que se hizo bien y mal en la operación - especifica si fue COMPRA o VENTA",
+  "entryDetails": "Retroalimentación específica sobre la ejecución de entrada - COMPRA o VENTA",
+  "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
+  "keyLevels": {
+    "support": "Nivel de soporte",
+    "resistance": "Nivel de resistencia"
+  },
+  "educationalFeedback": {
+    "positivePoints": ["Punto 1 hecho bien", "Punto 2 hecho bien"],
+    "improvementAreas": ["Área 1 para mejorar", "Área 2 para mejorar"],
+    "suggestions": ["Sugerencia 1", "Sugerencia 2"],
+    "overallGrade": "A|B|C|D|F",
+    "nextSteps": "Próximos pasos para mejorar como trader"
+  }
+}
+
+IMPORTANTE: SIEMPRE especifica COMPRA o VENTA. Analiza el gráfico y determina la mejor dirección de entrada.
+
+¡Sé honesto, constructivo y educativo. Ayuda al trader a crecer!
+`,
+        chartValidationPrompt: `Eres un experto en gráficos de trading. Analiza esta imagen y determina si es un gráfico financiero válido para análisis de trading.
+
+TIPOS DE GRÁFICOS ACEPTADOS:
+✅ Gráficos de escritorio (diseño horizontal tradicional)
+✅ Gráficos móviles (vertical, interfaz de aplicación)
+✅ Capturas de plataformas de trading (MT4, MT5, brokers)
+✅ Gráficos de diferentes resoluciones y dimensiones
+✅ Velas, barras, líneas de precio
+✅ Gráficos con interfaz de trading visible
+✅ Gráficos con varios marcos temporales (1min, 5min, 1h, etc)
+
+RESPONDE SOLO EN FORMATO JSON:
+{
+  "isValidChart": true|false,
+  "reason": "Razón específica - por qué es o no es un gráfico válido",
+  "chartType": "candlestick|line|bar|mobile_chart|desktop_chart|none",
+  "hasTimeframe": true|false,
+  "hasPriceData": true|false
+}
+
+CRITERIOS PARA GRÁFICO VÁLIDO (FLEXIBLE):
+✅ Muestra datos de precio en cualquier formato (velas, línea, barras)
+✅ Es claramente un gráfico financiero/trading/forex/cripto
+✅ Tiene elementos de interfaz de trading visibles
+✅ Precios o valores numéricos visibles
+✅ Diseño reconocible de plataforma de trading
+✅ ACEPTA gráficos móviles con diseño vertical
+✅ ACEPTA diferentes resoluciones y calidades
+✅ ACEPTA gráficos con UI de diferentes brokers
+
+❌ RECHAZAR SOLO SI:
+- Claramente no está relacionado con trading/finanzas
+- Es texto plano, foto personal, meme no relacionado
+- Imagen completamente ilegible o corrupta
+- No contiene datos de precio visibles
+- Es algo totalmente no relacionado con mercados financieros
+
+SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos diferentes.
+`
+      }
+    };
+    
+    return prompts[language] || prompts.pt;
+  }
+
+
+  async validateChartImage(imageBase64: string, userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<{isValid: boolean, reason: string}> {
     try {
+      const prompts = this.getPrompts(language);
+      const userTexts = {
+        pt: "Analise se esta é uma imagem de gráfico de trading válida:",
+        en: "Analyze if this is a valid trading chart image:",
+        es: "Analiza si esta es una imagen de gráfico de trading válida:"
+      };
+      
       const response = await trackOpenAICall('chart_validation', 'gpt-4o', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
           model: "gpt-4o",
           messages: [
             {
               role: "system",
-              content: this.chartValidationPrompt
+              content: prompts.chartValidationPrompt
             },
             {
               role: "user",
               content: [
                 {
                   type: "text",
-                  text: "Analise se esta é uma imagem de gráfico de trading válida:"
+                  text: userTexts[language] || userTexts.pt
                 },
                 {
                   type: "image_url",
@@ -224,12 +557,22 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
 
       const content = response.choices[0].message.content;
       if (!content) {
-        return { isValid: false, reason: "Não foi possível validar a imagem" };
+        const errorMessages = {
+          pt: "Não foi possível validar a imagem",
+          en: "Unable to validate image",
+          es: "No se pudo validar la imagen"
+        };
+        return { isValid: false, reason: errorMessages[language] || errorMessages.pt };
       }
 
       const jsonMatch = content.match(/\{[\s\S]*\}/);
       if (!jsonMatch) {
-        return { isValid: false, reason: "Erro na validação da imagem" };
+        const errorMessages = {
+          pt: "Erro na validação da imagem",
+          en: "Image validation error",
+          es: "Error en la validación de imagen"
+        };
+        return { isValid: false, reason: errorMessages[language] || errorMessages.pt };
       }
 
       const validation = JSON.parse(jsonMatch[0]);
@@ -240,7 +583,12 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
 
     } catch (error) {
       console.error("Chart validation error:", error);
-      return { isValid: false, reason: "Erro ao validar a imagem. Tente novamente." };
+      const errorMessages = {
+        pt: "Erro ao validar a imagem. Tente novamente.",
+        en: "Error validating image. Please try again.",
+        es: "Error al validar imagen. Inténtalo de nuevo."
+      };
+      return { isValid: false, reason: errorMessages[language] || errorMessages.pt };
     }
   }
 
@@ -275,7 +623,7 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
     }
   }
 
-  async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing', userId?: string): Promise<ChartAnalysisResult> {
+  async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing', userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<ChartAnalysisResult> {
     try {
       const timeframePrompt = `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 
         ? "Foque em análise de scalping (operações de curto prazo)."
