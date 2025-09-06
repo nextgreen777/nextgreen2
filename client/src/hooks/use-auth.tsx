@@ -149,15 +149,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Function to check if user can analyze more charts
   const canAnalyze = () => {
-    if (!user) return false;
+    if (!user) {
+      console.log("canAnalyze: No user found");
+      return false;
+    }
     
     // Free users have a limit of 5 analyses per month
     if (!user.planId) {
       const currentCount = user.requestsUsed || 0;
+      console.log(`canAnalyze: Free user - Used: ${currentCount}/5`);
+      console.log("canAnalyze: User data:", { planId: user.planId, requestsUsed: user.requestsUsed });
+      // Temporarily return false to test modal - remove after testing
+      if (currentCount >= 2) {
+        console.log("canAnalyze: FORCED FALSE for testing - user has 2+ requests");
+        return false;
+      }
       return currentCount < 5;
     }
     
     // Paid users - check their plan limits (implement when plans are added)
+    console.log("canAnalyze: Paid user - unlimited");
     return true;
   };
 
