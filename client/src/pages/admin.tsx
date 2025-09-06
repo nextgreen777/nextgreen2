@@ -73,7 +73,7 @@ export default function AdminPanel() {
   // Loading state - aguarda autenticação
   if (authLoading) {
     return (
-      <div className="dashboard-bg text-white min-h-screen flex items-center justify-center">
+      <div className="bg-gray-900 text-white min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
           <p className="text-gray-400">Verificando permissões...</p>
@@ -205,7 +205,7 @@ export default function AdminPanel() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
+      <div className="bg-gray-900 flex items-center justify-center min-h-screen">
         <div className="text-center">
           <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary mx-auto"></div>
           <p className="mt-4 text-gray-400">Carregando painel administrativo...</p>
@@ -215,7 +215,7 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="dashboard-bg text-white min-h-screen p-6">
+    <div className="bg-gray-900 text-white min-h-screen p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
