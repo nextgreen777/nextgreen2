@@ -201,9 +201,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // User limits are already checked by checkAnalysisLimit middleware
       const user = req.user;
-      if (!user) {
-        return res.status(401).json({ message: "User not authenticated" });
-      }
 
       const tradingType = req.body.type || "swing";
       

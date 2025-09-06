@@ -1,7 +1,7 @@
 import { Router } from "express";
-// import { db } from "../db";
-// import { users, plans, planMigrations, requestUsage } from "@shared/schema";
-// import { eq, desc } from "drizzle-orm";
+import { db } from "../db";
+import { users, plans, planMigrations, requestUsage } from "@shared/schema";
+import { eq, desc } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware";
 import type { InsertPlan } from "@shared/schema";
 
@@ -10,11 +10,27 @@ export const adminRouter = Router();
 // Apply auth and admin middleware to all routes
 adminRouter.use(requireAuth, requireAdmin);
 
-// Get all users - temporarily disabled database access
+// Get all users
 adminRouter.get("/users", async (req, res) => {
   try {
-    // TODO: Implement with memory storage or enable database
-    res.status(501).json({ error: "Admin routes temporarily disabled - using memory storage" });
+    const allUsers = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        phone: users.phone,
+        role: users.role,
+        planId: users.planId,
+        isActive: users.isActive,
+        createdAt: users.createdAt,
+        language: users.language,
+        timezone: users.timezone,
+        currency: users.currency
+      })
+      .from(users)
+      .orderBy(desc(users.createdAt));
+
+    res.json({ users: allUsers });
   } catch (error) {
     console.error("Error fetching users:", error);
     res.status(500).json({ error: "Failed to fetch users" });

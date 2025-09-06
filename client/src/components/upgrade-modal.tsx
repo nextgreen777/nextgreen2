@@ -10,8 +10,6 @@ interface UpgradeModalProps {
 }
 
 export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
-  console.log("🔥 UpgradeModal rendered - isOpen:", isOpen);
-  
   const handleUpgrade = () => {
     window.open("https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1", "_blank");
   };
