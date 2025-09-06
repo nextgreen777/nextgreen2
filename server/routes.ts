@@ -250,22 +250,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("Image processed successfully, length:", processedImage.length);
       
-      // Helper function to extract numeric value from price range
-      const extractPriceFromRange = (priceRange: string | undefined): number | null => {
+      // Helper function to extract string value from price range
+      const extractPriceFromRange = (priceRange: string | undefined): string | null => {
         if (!priceRange) return null;
         
         // Handle range format like "1.3340-1.3350"
         if (typeof priceRange === 'string' && priceRange.includes('-')) {
           const [start, end] = priceRange.split('-').map(p => parseFloat(p.trim()));
           if (!isNaN(start) && !isNaN(end)) {
-            // Return midpoint of range
-            return (start + end) / 2;
+            // Return midpoint of range as string
+            return ((start + end) / 2).toFixed(5);
           }
         }
         
         // Handle single price
         const singlePrice = parseFloat(String(priceRange));
-        return isNaN(singlePrice) ? null : singlePrice;
+        return isNaN(singlePrice) ? null : singlePrice.toFixed(5);
       };
 
       const analysisData = {
