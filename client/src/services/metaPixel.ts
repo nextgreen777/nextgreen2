@@ -69,7 +69,7 @@ export class MetaPixelService {
     }
 
     if (!this.pixelId) {
-      if (import.meta.env.DEV) {
+      if (this.isDevelopment()) {
         console.warn('Meta Pixel ID não configurado');
       }
       return;
@@ -109,9 +109,34 @@ export class MetaPixelService {
     window.fbq('init', this.pixelId);
     window.fbq('track', 'PageView');
 
-    if (import.meta.env.DEV) {
+    if (this.isDevelopment()) {
       console.log('Meta Pixel inicializado:', this.pixelId);
     }
+  }
+
+  // Detectar se estamos em ambiente de desenvolvimento
+  private isDevelopment(): boolean {
+    // Múltiplas verificações para determinar o ambiente
+    const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+    
+    // Verificar hostname local/desenvolvimento
+    const isDev = hostname === 'localhost' || 
+                  hostname.includes('127.0.0.1') || 
+                  hostname.includes('.replit.dev') ||
+                  hostname.includes('replit.app');
+    
+    // Verificar variáveis de ambiente do Vite
+    const viteDevMode = import.meta.env.DEV;
+    
+    // Verificar se há parâmetro específico na URL
+    const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+    const forceProduction = urlParams.get('meta_logs') === 'false';
+    
+    // Se forceProduction estiver ativo, não mostrar logs
+    if (forceProduction) return false;
+    
+    // Retornar true apenas se tivermos certeza que é desenvolvimento
+    return isDev && viteDevMode;
   }
 
   // Capturar parâmetros UTM da URL
@@ -133,7 +158,7 @@ export class MetaPixelService {
   // Enviar evento para Meta Pixel e Conversions API
   async trackEvent(event: MetaPixelEvent): Promise<void> {
     if (!this.pixelId) {
-      if (import.meta.env.DEV) {
+      if (this.isDevelopment()) {
         console.warn('Meta Pixel não inicializado');
       }
       return;
@@ -147,7 +172,7 @@ export class MetaPixelService {
       await this.trackConversionEvent(event);
 
     } catch (error) {
-      if (import.meta.env.DEV) {
+      if (this.isDevelopment()) {
         console.error('Erro ao rastrear evento:', error);
       }
     }
@@ -173,7 +198,7 @@ export class MetaPixelService {
     );
 
     window.fbq('track', eventName, cleanData);
-    if (import.meta.env.DEV) {
+    if (this.isDevelopment()) {
       console.log('Meta Pixel Event:', eventName, cleanData);
     }
   }
@@ -200,11 +225,11 @@ export class MetaPixelService {
         throw new Error(`Erro na Conversions API: ${response.status}`);
       }
 
-      if (import.meta.env.DEV) {
+      if (this.isDevelopment()) {
         console.log('Conversion API Event enviado');
       }
     } catch (error) {
-      if (import.meta.env.DEV) {
+      if (this.isDevelopment()) {
         console.error('Erro na Conversions API:', error);
       }
     }

@@ -10,7 +10,13 @@ export function useMetaPixel(pixelId?: string) {
   useEffect(() => {
     const realPixelId = pixelId || import.meta.env.VITE_META_PIXEL_ID || '974478474805521';
     metaPixel.initialize(realPixelId);
-    if (import.meta.env.DEV) {
+    // Detectar ambiente de desenvolvimento de forma mais robusta
+    const isDev = window.location.hostname === 'localhost' || 
+                  window.location.hostname.includes('127.0.0.1') || 
+                  window.location.hostname.includes('.replit.dev') ||
+                  window.location.hostname.includes('replit.app');
+    
+    if (isDev && import.meta.env.DEV && !new URLSearchParams(window.location.search).get('meta_logs')) {
       console.log('Meta Pixel inicializado via hook com ID:', realPixelId);
     }
   }, [pixelId]);
