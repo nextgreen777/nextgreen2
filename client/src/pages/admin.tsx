@@ -227,35 +227,51 @@ export default function AdminPanel() {
       
       <div className="flex-1">
         {/* Topbar */}
-        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
+        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-16" data-testid="text-page-title">Painel Admin</h1>
-            <div className="hidden lg:flex items-center space-x-4">
-              <Badge variant="secondary" className="px-3 py-1">
-                {users.length} usuários
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold ml-10 sm:ml-12 lg:ml-16" data-testid="text-page-title">Painel Admin</h1>
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <Badge variant="secondary" className="px-2 sm:px-3 py-1 text-xs sm:text-sm">
+                {users.length}
               </Badge>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  logout();
-                  setLocation("/");
-                }}
-                className="flex items-center space-x-2 border-border hover:bg-secondary"
-                data-testid="button-admin-logout"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Sair</span>
-              </Button>
-              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+              <div className="lg:hidden">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    logout();
+                    setLocation("/");
+                  }}
+                  className="p-2"
+                  data-testid="button-admin-logout-mobile"
+                >
+                  <LogOut className="w-4 h-4" />
+                </Button>
+              </div>
+              <div className="hidden lg:flex items-center space-x-4">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    logout();
+                    setLocation("/");
+                  }}
+                  className="flex items-center space-x-2 border-border hover:bg-secondary"
+                  data-testid="button-admin-logout"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Sair</span>
+                </Button>
+                <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+              </div>
             </div>
           </div>
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6 lg:pl-20">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
           <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
+        {/* Header - Hidden on mobile since topbar already shows the info */}
+        <div className="hidden lg:flex items-center justify-between mb-8">
           <div className="flex items-center space-x-3">
             <Shield className="w-8 h-8 text-primary" />
             <h1 className="text-3xl font-bold">Painel Administrativo</h1>
@@ -271,7 +287,7 @@ export default function AdminPanel() {
                 setLocation("/");
               }}
               className="flex items-center space-x-2 border-border hover:bg-secondary"
-              data-testid="button-admin-logout"
+              data-testid="button-admin-logout-desktop"
             >
               <LogOut className="w-4 h-4" />
               <span>Sair</span>
@@ -281,98 +297,190 @@ export default function AdminPanel() {
 
         {/* Stats Cards */}
         {stats && (
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
             <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-400">Total de Usuários</CardTitle>
+                <CardTitle className="text-xs sm:text-sm font-medium text-gray-400">Total de Usuários</CardTitle>
                 <Users className="h-4 w-4 text-muted-foreground" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-white">{stats.totalUsers}</div>
+                <div className="text-xl sm:text-2xl font-bold text-white">{stats.totalUsers}</div>
               </CardContent>
             </Card>
 
             <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-400">Usuários Ativos</CardTitle>
+                <CardTitle className="text-xs sm:text-sm font-medium text-gray-400">Usuários Ativos</CardTitle>
                 <UserCheck className="h-4 w-4 text-green-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-green-500">{stats.activeUsers}</div>
+                <div className="text-xl sm:text-2xl font-bold text-green-500">{stats.activeUsers}</div>
               </CardContent>
             </Card>
 
             <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-400">Usuários Suspensos</CardTitle>
+                <CardTitle className="text-xs sm:text-sm font-medium text-gray-400">Usuários Suspensos</CardTitle>
                 <UserX className="h-4 w-4 text-red-500" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-red-500">{stats.suspendedUsers}</div>
+                <div className="text-xl sm:text-2xl font-bold text-red-500">{stats.suspendedUsers}</div>
               </CardContent>
             </Card>
 
             <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-gray-400">Administradores</CardTitle>
+                <CardTitle className="text-xs sm:text-sm font-medium text-gray-400">Administradores</CardTitle>
                 <Shield className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
-                <div className="text-2xl font-bold text-primary">{stats.adminUsers}</div>
+                <div className="text-xl sm:text-2xl font-bold text-primary">{stats.adminUsers}</div>
               </CardContent>
             </Card>
           </div>
         )}
 
         {/* Main Content Tabs */}
-        <Tabs defaultValue="users" className="space-y-6">
-          <TabsList className="bg-muted/10 border border-border">
-            <TabsTrigger value="users" className="data-[state=active]:bg-primary">
-              <Users className="w-4 h-4 mr-2" />
-              Usuários
+        <Tabs defaultValue="users" className="space-y-4 sm:space-y-6">
+          <TabsList className="bg-muted/10 border border-border w-full sm:w-auto">
+            <TabsTrigger value="users" className="data-[state=active]:bg-primary text-sm">
+              <Users className="w-4 h-4 mr-1 sm:mr-2" />
+              <span className="hidden xs:inline">Usuários</span>
             </TabsTrigger>
           </TabsList>
 
           <TabsContent value="users">
-            {/* Users Table */}
+            {/* Users Table/Cards */}
             <Card className="bg-card border-border">
               <CardHeader>
-                <CardTitle className="text-xl text-white">Gerenciamento de Usuários</CardTitle>
+                <CardTitle className="text-lg sm:text-xl text-white">Gerenciamento de Usuários</CardTitle>
               </CardHeader>
               <CardContent>
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-border">
-                      <TableHead className="text-gray-400">Nome</TableHead>
-                      <TableHead className="text-gray-400">Email</TableHead>
-                      <TableHead className="text-gray-400">Telefone</TableHead>
-                      <TableHead className="text-gray-400">Role</TableHead>
-                      <TableHead className="text-gray-400">Plano</TableHead>
-                      <TableHead className="text-gray-400">Status</TableHead>
-                      <TableHead className="text-gray-400">Criado em</TableHead>
-                      <TableHead className="text-gray-400">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {users.map((user) => {
-                      const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
-                      const planStatus = getPlanStatus(user.planExpiresAt || '');
-                      
-                      return (
-                        <TableRow key={user.id} className="border-border">
-                          <TableCell className="text-white font-medium">{user.name}</TableCell>
-                          <TableCell className="text-gray-300">{user.email}</TableCell>
-                          <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
-                          <TableCell>
-                            <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                {/* Desktop Table */}
+                <div className="hidden lg:block overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-border">
+                        <TableHead className="text-gray-400">Nome</TableHead>
+                        <TableHead className="text-gray-400">Email</TableHead>
+                        <TableHead className="text-gray-400">Telefone</TableHead>
+                        <TableHead className="text-gray-400">Role</TableHead>
+                        <TableHead className="text-gray-400">Plano</TableHead>
+                        <TableHead className="text-gray-400">Status</TableHead>
+                        <TableHead className="text-gray-400">Criado em</TableHead>
+                        <TableHead className="text-gray-400">Ações</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {users.map((user) => {
+                        const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
+                        const planStatus = getPlanStatus(user.planExpiresAt || '');
+                        
+                        return (
+                          <TableRow key={user.id} className="border-border">
+                            <TableCell className="text-white font-medium">{user.name}</TableCell>
+                            <TableCell className="text-gray-300">{user.email}</TableCell>
+                            <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
+                            <TableCell>
+                              <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                                {user.role}
+                              </Badge>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col space-y-1">
+                                <span className="text-sm font-medium text-gray-300">{planName}</span>
+                                {user.planExpiresAt && (
+                                  <div className="flex items-center space-x-1">
+                                    <Calendar className="h-3 w-3 text-gray-500" />
+                                    <span className={`text-xs ${planStatus.className}`}>
+                                      {planStatus.text}
+                                    </span>
+                                  </div>
+                                )}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant={user.isActive ? "default" : "destructive"}>
+                                {user.isActive ? "Ativo" : "Suspenso"}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-gray-300">
+                              {new Date(user.createdAt).toLocaleDateString("pt-BR")}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex space-x-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleEditUser(user)}
+                                  className="h-8 w-8 p-0"
+                                >
+                                  <Edit className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant={user.isActive ? "destructive" : "default"}
+                                  size="sm"
+                                  onClick={() => toggleUserStatus(user.id, user.isActive)}
+                                  className="h-8 w-8 p-0"
+                                >
+                                  {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile Cards */}
+                <div className="lg:hidden space-y-4">
+                  {users.map((user) => {
+                    const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
+                    const planStatus = getPlanStatus(user.planExpiresAt || '');
+                    
+                    return (
+                      <div 
+                        key={user.id}
+                        className="bg-gray-800/40 border border-gray-700 rounded-lg p-4"
+                      >
+                        {/* Header */}
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2">
+                            <div className={`w-3 h-3 rounded-full ${user.isActive ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                            <span className="font-bold text-white">{user.name}</span>
+                            <Badge variant={user.role === "ADMIN" ? "default" : "secondary"} className="text-xs">
                               {user.role}
                             </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-col space-y-1">
-                              <span className="text-sm font-medium text-gray-300">{planName}</span>
+                          </div>
+                          <Badge variant={user.isActive ? "default" : "destructive"} className="text-xs">
+                            {user.isActive ? "Ativo" : "Suspenso"}
+                          </Badge>
+                        </div>
+                        
+                        {/* Details */}
+                        <div className="space-y-2 mb-4">
+                          <div>
+                            <span className="text-xs text-gray-400">Email:</span>
+                            <div className="text-sm text-gray-300 break-all">{user.email}</div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <span className="text-xs text-gray-400">Telefone:</span>
+                              <div className="text-sm text-gray-300">{user.phone || "-"}</div>
+                            </div>
+                            <div>
+                              <span className="text-xs text-gray-400">Criado em:</span>
+                              <div className="text-sm text-gray-300">{new Date(user.createdAt).toLocaleDateString("pt-BR")}</div>
+                            </div>
+                          </div>
+                          <div>
+                            <span className="text-xs text-gray-400">Plano:</span>
+                            <div className="flex flex-col">
+                              <span className="text-sm text-gray-300">{planName}</span>
                               {user.planExpiresAt && (
-                                <div className="flex items-center space-x-1">
+                                <div className="flex items-center space-x-1 mt-1">
                                   <Calendar className="h-3 w-3 text-gray-500" />
                                   <span className={`text-xs ${planStatus.className}`}>
                                     {planStatus.text}
@@ -380,40 +488,43 @@ export default function AdminPanel() {
                                 </div>
                               )}
                             </div>
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant={user.isActive ? "default" : "destructive"}>
-                              {user.isActive ? "Ativo" : "Suspenso"}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-gray-300">
-                            {new Date(user.createdAt).toLocaleDateString("pt-BR")}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex space-x-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => handleEditUser(user)}
-                                className="h-8 w-8 p-0"
-                              >
-                                <Edit className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant={user.isActive ? "destructive" : "default"}
-                                size="sm"
-                                onClick={() => toggleUserStatus(user.id, user.isActive)}
-                                className="h-8 w-8 p-0"
-                              >
-                                {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })}
-                  </TableBody>
-                </Table>
+                          </div>
+                        </div>
+                        
+                        {/* Actions */}
+                        <div className="flex justify-end gap-2 pt-3 border-t border-gray-700">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleEditUser(user)}
+                            className="text-xs"
+                          >
+                            <Edit className="w-3 h-3 mr-1" />
+                            Editar
+                          </Button>
+                          <Button
+                            variant={user.isActive ? "destructive" : "default"}
+                            size="sm"
+                            onClick={() => toggleUserStatus(user.id, user.isActive)}
+                            className="text-xs"
+                          >
+                            {user.isActive ? (
+                              <>
+                                <UserX className="w-3 h-3 mr-1" />
+                                Suspender
+                              </>
+                            ) : (
+                              <>
+                                <UserCheck className="w-3 h-3 mr-1" />
+                                Ativar
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </CardContent>
             </Card>
 
