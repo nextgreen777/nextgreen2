@@ -69,14 +69,40 @@ export default function Plans() {
       return formatDaysRemaining(calculateDaysRemaining(user.planExpiresAt));
     }
     
-    // For active plans without expiration date, calculate from creation date + cycle
+    // For active plans without expiration date, calculate from plan creation date + cycle
+    if (currentPlan && (currentPlan as any)?.createdAt) {
+      const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const planCreatedDate = new Date((currentPlan as any).createdAt);
+      const endDate = addDays(planCreatedDate, cycleDays);
+      const now = new Date();
+      
+      console.log("Using plan createdAt calculation:");
+      console.log("Plan created date:", planCreatedDate);
+      console.log("End date:", endDate);
+      console.log("Cycle days:", cycleDays);
+      
+      if (!isNaN(planCreatedDate.getTime()) && !isNaN(endDate.getTime())) {
+        const daysRemaining = differenceInDays(endDate, now);
+        console.log("Days remaining:", daysRemaining);
+        
+        if (daysRemaining < 0) return "Expirado";
+        if (daysRemaining === 0) {
+          const hoursRemaining = differenceInHours(endDate, now);
+          return hoursRemaining > 0 ? `${hoursRemaining}h restantes` : "Expira hoje";
+        }
+        if (daysRemaining === 1) return "1 dia restante";
+        return `${daysRemaining} dias restantes`;
+      }
+    }
+    
+    // For active plans without expiration date, calculate from user creation date + cycle
     if (user?.createdAt && currentPlan) {
       const cycleDays = (currentPlan as any)?.cycleDays || 30;
       const createdDate = new Date(user.createdAt);
       const endDate = addDays(createdDate, cycleDays);
       const now = new Date();
       
-      console.log("Using createdAt calculation:");
+      console.log("Using user createdAt calculation:");
       console.log("Created date:", createdDate);
       console.log("End date:", endDate);
       console.log("Cycle days:", cycleDays);
