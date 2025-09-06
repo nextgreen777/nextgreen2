@@ -363,50 +363,6 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-card border-border lg:col-span-2">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white">Ações Rápidas</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <button
-                      onClick={() => setLocation("/admin/users")}
-                      className="p-4 rounded-lg bg-primary/10 hover:bg-primary/20 border border-primary/20 transition-colors text-left group"
-                    >
-                      <Users className="w-8 h-8 text-primary mb-2" />
-                      <h3 className="font-semibold text-white group-hover:text-primary">Gerenciar Usuários</h3>
-                      <p className="text-sm text-gray-400">Visualizar e editar contas</p>
-                    </button>
-                    
-                    <button
-                      onClick={() => setLocation("/admin/plans")}
-                      className="p-4 rounded-lg bg-green-500/10 hover:bg-green-500/20 border border-green-500/20 transition-colors text-left group"
-                    >
-                      <CreditCard className="w-8 h-8 text-green-500 mb-2" />
-                      <h3 className="font-semibold text-white group-hover:text-green-500">Planos</h3>
-                      <p className="text-sm text-gray-400">Configurar preços e features</p>
-                    </button>
-
-                    <button
-                      onClick={() => setLocation("/admin/reports")}
-                      className="p-4 rounded-lg bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/20 transition-colors text-left group"
-                    >
-                      <BarChart3 className="w-8 h-8 text-blue-500 mb-2" />
-                      <h3 className="font-semibold text-white group-hover:text-blue-500">Relatórios</h3>
-                      <p className="text-sm text-gray-400">Analytics detalhados</p>
-                    </button>
-
-                    <button
-                      onClick={() => setLocation("/admin/system")}
-                      className="p-4 rounded-lg bg-yellow-500/10 hover:bg-yellow-500/20 border border-yellow-500/20 transition-colors text-left group"
-                    >
-                      <Activity className="w-8 h-8 text-yellow-500 mb-2" />
-                      <h3 className="font-semibold text-white group-hover:text-yellow-500">Sistema</h3>
-                      <p className="text-sm text-gray-400">Configurações e APIs</p>
-                    </button>
-                  </div>
-                </CardContent>
-              </Card>
             </div>
 
             {/* Recent Users */}
