@@ -10,6 +10,7 @@ import {
   type Plan
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { PostgresStorage } from "./postgres-storage";
 
 export interface IStorage {
   // User management
@@ -457,4 +458,12 @@ export class MemStorage implements IStorage {
   }
 }
 
-export const storage = new MemStorage();
+// Use PostgreSQL if DATABASE_URL is available, otherwise fallback to MemStorage
+export const storage = process.env.DATABASE_URL 
+  ? new PostgresStorage(process.env.DATABASE_URL)
+  : new MemStorage();
+
+// Initialize PostgreSQL database if using it
+if (process.env.DATABASE_URL && storage instanceof PostgresStorage) {
+  (storage as PostgresStorage).initialize().catch(console.error);
+}

@@ -1,0 +1,312 @@
+import { neon } from '@neondatabase/serverless';
+import { drizzle } from 'drizzle-orm/neon-http';
+import { eq, and, desc } from 'drizzle-orm';
+import * as schema from '@shared/schema';
+import type { 
+  User, 
+  InsertUser, 
+  ChartAnalysis, 
+  InsertChartAnalysis,
+  TradeJournal,
+  InsertTradeJournal,
+  LearningProgress,
+  InsertLearningProgress,
+  Plan
+} from '@shared/schema';
+import type { IStorage } from './storage';
+
+const { users, plans, chartAnalyses, tradeJournal, learningProgress } = schema;
+
+export class PostgresStorage implements IStorage {
+  private db: ReturnType<typeof drizzle>;
+
+  constructor(databaseUrl: string) {
+    const sql = neon(databaseUrl);
+    this.db = drizzle(sql, { schema });
+  }
+
+  // Initialize database tables if they don't exist
+  async initialize() {
+    try {
+      // Create tables using raw SQL as Drizzle Kit isn't working
+      const sql = neon(process.env.DATABASE_URL!);
+      
+      // Create enums first
+      await sql`CREATE TYPE IF NOT EXISTS user_role AS ENUM ('USER', 'ADMIN');`
+
+      // Create plans table
+      await sql`
+        CREATE TABLE IF NOT EXISTS plans (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          name TEXT NOT NULL,
+          price DECIMAL(10,2) NOT NULL,
+          features JSONB,
+          analysis_limit INTEGER,
+          request_limit INTEGER NOT NULL DEFAULT 3000,
+          cycle_type TEXT NOT NULL DEFAULT 'mensal',
+          cycle_days INTEGER NOT NULL DEFAULT 30,
+          has_journal_access BOOLEAN DEFAULT false,
+          has_signals_access BOOLEAN DEFAULT false,
+          has_educational_access BOOLEAN DEFAULT false,
+          has_ai_access BOOLEAN DEFAULT false,
+          has_chat_access BOOLEAN DEFAULT false,
+          has_advanced_reports BOOLEAN DEFAULT false,
+          has_priority_support BOOLEAN DEFAULT false,
+          has_vip_support BOOLEAN DEFAULT false,
+          has_beta_access BOOLEAN DEFAULT false,
+          is_active BOOLEAN DEFAULT true,
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+
+      // Create users table
+      await sql`
+        CREATE TABLE IF NOT EXISTS users (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          email TEXT NOT NULL UNIQUE,
+          name TEXT NOT NULL,
+          phone TEXT,
+          password_hash TEXT NOT NULL,
+          role user_role DEFAULT 'USER' NOT NULL,
+          plan_id VARCHAR REFERENCES plans(id),
+          language TEXT DEFAULT 'pt',
+          timezone TEXT DEFAULT 'UTC-3',
+          currency TEXT DEFAULT 'BRL',
+          default_risk DECIMAL(5,2) DEFAULT 1.25,
+          default_balance DECIMAL(12,2) DEFAULT 10000,
+          trading_style TEXT DEFAULT 'swing',
+          is_active BOOLEAN DEFAULT true,
+          requests_used INTEGER DEFAULT 0,
+          cycle_start_date TIMESTAMP DEFAULT now(),
+          plan_start_date TIMESTAMP DEFAULT now(),
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+
+      // Create chart_analyses table
+      await sql`
+        CREATE TABLE IF NOT EXISTS chart_analyses (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id VARCHAR REFERENCES users(id) NOT NULL,
+          type TEXT NOT NULL,
+          image_url TEXT,
+          analysis JSONB,
+          confidence INTEGER,
+          pattern TEXT,
+          recommendation TEXT,
+          entry_price DECIMAL(12,2),
+          stop_loss DECIMAL(12,2),
+          take_profit DECIMAL(12,2),
+          risk_reward DECIMAL(5,2),
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+
+      // Create trade_journal table
+      await sql`
+        CREATE TABLE IF NOT EXISTS trade_journal (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id VARCHAR REFERENCES users(id) NOT NULL,
+          date TIMESTAMP NOT NULL,
+          asset TEXT NOT NULL,
+          type TEXT NOT NULL,
+          setup TEXT NOT NULL,
+          risk DECIMAL(12,2) NOT NULL,
+          result DECIMAL(12,2),
+          notes TEXT,
+          outcome TEXT,
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+
+      // Create learning_progress table
+      await sql`
+        CREATE TABLE IF NOT EXISTS learning_progress (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id VARCHAR REFERENCES users(id) NOT NULL,
+          topic_id TEXT NOT NULL,
+          topic_title TEXT NOT NULL,
+          completed BOOLEAN DEFAULT false,
+          completed_at TIMESTAMP,
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+
+      await this.initializeDefaultData();
+    } catch (error) {
+      console.error('Error initializing database:', error);
+    }
+  }
+
+  // Initialize default plans and admin user
+  async initializeDefaultData() {
+    const sql = neon(process.env.DATABASE_URL!);
+
+    // Insert default plans (if they don't exist)
+    await sql`
+      INSERT INTO plans (id, name, price, features, analysis_limit, request_limit, has_ai_access)
+      VALUES 
+        ('plan-free', 'Gratuito', 0.00, '["5 análises de gráfico por mês"]', 5, 5, true),
+        ('plan-monthly', 'Mensal', 97.80, '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte básico"]', NULL, 3000, true),
+        ('plan-semester', 'Semestral', 539.00, '["20.000 requisições por período", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte prioritário"]', NULL, 20000, true)
+      ON CONFLICT (id) DO NOTHING
+    `;
+
+    // Insert admin user (if they don't exist)
+    await sql`
+      INSERT INTO users (id, email, name, phone, password_hash, role, language, timezone, currency)
+      VALUES 
+        ('admin-user-id-123', 'admin@teste.com', 'Administrator', '+5511999999999', '$2b$12$IherGPsFT1UmXcU7wyIyxuPC8SQ6VJ7cwB6t/KIdCGPw6EIRMr2bi', 'ADMIN', 'pt', 'UTC-3', 'BRL')
+      ON CONFLICT (email) DO NOTHING
+    `;
+
+    // Insert demo user (if they don't exist)
+    await sql`
+      INSERT INTO users (id, email, name, phone, password_hash, role, language, timezone, currency)
+      VALUES 
+        ('fd7a181a-6a3a-4315-8e7b-8b0ab2d8e079', 'user@example.com', 'NextGreen User', '+5511999999999', '$2b$12$U/zX9rOB2usWo/aQJyNn6Oq/Upy23TVgbF0aSaUeayQCeDsqKROi2', 'USER', 'pt', 'UTC-3', 'BRL')
+      ON CONFLICT (email) DO NOTHING
+    `;
+  }
+
+  // User methods
+  async getUser(id: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getAllUsers(): Promise<User[]> {
+    return await this.db.select().from(users);
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const result = await this.db.select().from(users).where(eq(users.email, email)).limit(1);
+    return result[0];
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const result = await this.db.insert(users).values(user).returning();
+    return result[0];
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const result = await this.db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return result[0];
+  }
+
+  // Chart analysis methods
+  async getChartAnalyses(userId: string): Promise<ChartAnalysis[]> {
+    return await this.db.select().from(chartAnalyses)
+      .where(eq(chartAnalyses.userId, userId))
+      .orderBy(desc(chartAnalyses.createdAt));
+  }
+
+  async getChartAnalysis(id: string): Promise<ChartAnalysis | undefined> {
+    const result = await this.db.select().from(chartAnalyses).where(eq(chartAnalyses.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createChartAnalysis(analysis: InsertChartAnalysis): Promise<ChartAnalysis> {
+    const result = await this.db.insert(chartAnalyses).values(analysis).returning();
+    return result[0];
+  }
+
+  // Trade journal methods
+  async getTradeJournals(userId: string): Promise<TradeJournal[]> {
+    return await this.db.select().from(tradeJournal)
+      .where(eq(tradeJournal.userId, userId))
+      .orderBy(desc(tradeJournal.date));
+  }
+
+  async getTradeJournal(id: string): Promise<TradeJournal | undefined> {
+    const result = await this.db.select().from(tradeJournal).where(eq(tradeJournal.id, id)).limit(1);
+    return result[0];
+  }
+
+  async createTradeJournal(entry: InsertTradeJournal): Promise<TradeJournal> {
+    // Convert numbers to strings for decimal fields
+    const dbEntry = {
+      ...entry,
+      risk: entry.risk.toString(),
+      result: entry.result ? entry.result.toString() : null
+    };
+    const result = await this.db.insert(tradeJournal).values(dbEntry).returning();
+    return result[0];
+  }
+
+  async updateTradeJournal(id: string, updates: Partial<InsertTradeJournal>): Promise<TradeJournal | undefined> {
+    // Convert numbers to strings for decimal fields
+    const dbUpdates = {
+      ...updates,
+      ...(updates.risk && { risk: updates.risk.toString() }),
+      ...(updates.result && { result: updates.result.toString() })
+    };
+    const result = await this.db.update(tradeJournal).set(dbUpdates).where(eq(tradeJournal.id, id)).returning();
+    return result[0];
+  }
+
+  async deleteTradeJournal(id: string): Promise<boolean> {
+    const result = await this.db.delete(tradeJournal).where(eq(tradeJournal.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Learning progress methods
+  async getLearningProgress(userId: string): Promise<LearningProgress[]> {
+    return await this.db.select().from(learningProgress)
+      .where(eq(learningProgress.userId, userId));
+  }
+
+  async updateLearningProgress(userId: string, topicId: string, completed: boolean): Promise<LearningProgress> {
+    // Try to find existing progress
+    const existing = await this.db.select().from(learningProgress)
+      .where(and(
+        eq(learningProgress.userId, userId),
+        eq(learningProgress.topicId, topicId)
+      )).limit(1);
+
+    if (existing[0]) {
+      // Update existing progress
+      const result = await this.db.update(learningProgress)
+        .set({ 
+          completed, 
+          completedAt: completed ? new Date() : null 
+        })
+        .where(eq(learningProgress.id, existing[0].id))
+        .returning();
+      return result[0];
+    } else {
+      // Create new progress entry
+      const result = await this.db.insert(learningProgress)
+        .values({
+          userId,
+          topicId,
+          topicTitle: `Topic ${topicId}`,
+          completed,
+          completedAt: completed ? new Date() : null
+        })
+        .returning();
+      return result[0];
+    }
+  }
+
+  // Plan methods
+  async getPlan(id: string | null): Promise<Plan | undefined> {
+    if (!id) return undefined;
+    const result = await this.db.select().from(plans).where(eq(plans.id, id)).limit(1);
+    return result[0];
+  }
+
+  async getAllPlans(): Promise<Plan[]> {
+    return await this.db.select().from(plans).where(eq(plans.isActive, true));
+  }
+
+  // Analysis count for limits
+  async getAnalysisCount(userId: string, cycleStart: Date): Promise<number> {
+    const result = await this.db.select().from(chartAnalyses)
+      .where(and(
+        eq(chartAnalyses.userId, userId),
+        // Assuming createdAt is greater than cycleStart
+      ));
+    return result.length;
+  }
+}
