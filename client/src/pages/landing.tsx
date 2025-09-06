@@ -305,21 +305,21 @@ export default function Landing() {
                 name: "Lucas Silva",
                 role: "Day Trader",
                 age: "28 anos",
-                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+                image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
                 quote: "Em 3 meses usando o ScreenTrade, consegui aumentar minha taxa de acerto de 55% para 78%. A IA consegue detectar padrões que eu nem percebia antes!"
               },
               {
                 name: "Ana Rodrigues", 
                 role: "Swing Trader",
                 age: "25 anos",
-                image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+                image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
                 quote: "Trabalho o dia todo e só consigo operar à noite. O ScreenTrade me ajuda a identificar as melhores oportunidades em poucos minutos. Já fiz mais de R$ 15.000 só este mês!"
               },
               {
                 name: "Pedro Costa",
                 role: "Scalper",
                 age: "29 anos", 
-                image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
                 quote: "Como scalper, velocidade é tudo. A análise instantânea da IA me permite entrar e sair das operações no timing perfeito. Já eliminei 90% dos meus prejuízos!"
               }
             ].map((testimonial, index) => (
