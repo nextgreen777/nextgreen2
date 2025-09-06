@@ -42,7 +42,19 @@ export default function AdminWebhook() {
   const fetchWebhookData = async () => {
     try {
       setLoading(true);
-      const response = await fetch('/api/admin/webhook');
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      const token = savedAuth ? JSON.parse(savedAuth).token : null;
+      
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
+      
+      const response = await fetch('/api/admin/webhook', {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
       
       if (!response.ok) {
         throw new Error('Failed to fetch webhook data');
@@ -65,7 +77,19 @@ export default function AdminWebhook() {
 
   const handleExport = async (format: 'csv') => {
     try {
-      const response = await fetch(`/api/admin/webhook/export?format=${format}`);
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      const token = savedAuth ? JSON.parse(savedAuth).token : null;
+      
+      if (!token) {
+        throw new Error('No authentication token found');
+      }
+      
+      const response = await fetch(`/api/admin/webhook/export?format=${format}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
       
       if (!response.ok) {
         throw new Error('Failed to export data');
