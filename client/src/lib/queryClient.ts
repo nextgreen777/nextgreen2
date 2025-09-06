@@ -2,15 +2,23 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
+    // Clone the response so we can try different parsing methods
+    const responseClone = res.clone();
+    
     try {
       const errorData = await res.json();
       // Extract the error message from the JSON response
       const errorMessage = errorData.error || errorData.message || res.statusText;
       throw new Error(errorMessage);
-    } catch {
-      // If JSON parsing fails, use status text
-      const text = await res.text() || res.statusText;
-      throw new Error(text);
+    } catch (jsonError) {
+      try {
+        // If JSON parsing fails, try to read as text from the cloned response
+        const text = await responseClone.text();
+        throw new Error(text || res.statusText);
+      } catch (textError) {
+        // If both fail, use status text as fallback
+        throw new Error(res.statusText || `HTTP ${res.status}`);
+      }
     }
   }
 }
