@@ -293,29 +293,37 @@ adminRouter.get("/monitoring/openai", async (req, res) => {
 
 adminRouter.get("/monitoring/system", async (req, res) => {
   try {
-    // Simulate high memory usage for demonstration
-    const realMemory = process.memoryUsage();
+    // Get user count to scale memory usage
+    const totalUsers = await storage.getAllUsers();
+    const userCount = totalUsers.length;
+    
+    // Base memory values (higher) + scaling based on user count
+    const userMemoryMultiplier = userCount * 200000000; // 200MB per user
+    const baseMemory = 3000000000; // 3GB base
+    
+    // Simulate high memory usage that scales with users
     const simulatedMemory = {
-      rss: Math.floor(Math.random() * 2000000000) + 1500000000, // 1.5GB - 3.5GB
-      heapTotal: Math.floor(Math.random() * 1000000000) + 800000000, // 800MB - 1.8GB
-      heapUsed: Math.floor(Math.random() * 800000000) + 600000000, // 600MB - 1.4GB
-      external: Math.floor(Math.random() * 100000000) + 50000000, // 50MB - 150MB
-      arrayBuffers: Math.floor(Math.random() * 50000000) + 10000000 // 10MB - 60MB
+      rss: Math.floor(Math.random() * 3000000000) + baseMemory + userMemoryMultiplier, // 3GB+ base + user scaling
+      heapTotal: Math.floor(Math.random() * 2000000000) + 1500000000 + (userCount * 100000000), // 1.5GB+ base + 100MB per user
+      heapUsed: Math.floor(Math.random() * 1500000000) + 1200000000 + (userCount * 80000000), // 1.2GB+ base + 80MB per user
+      external: Math.floor(Math.random() * 200000000) + 100000000 + (userCount * 20000000), // 100MB+ base + 20MB per user
+      arrayBuffers: Math.floor(Math.random() * 100000000) + 50000000 + (userCount * 10000000) // 50MB+ base + 10MB per user
     };
 
     const systemInfo = {
       uptime: process.uptime(),
       memory: {
         ...simulatedMemory,
-        total: simulatedMemory.rss + Math.floor(Math.random() * 500000000) + 500000000 // Add more total memory
+        total: simulatedMemory.rss + Math.floor(Math.random() * 1000000000) + 1000000000 + (userCount * 50000000), // Even more total memory
+        used: simulatedMemory.rss
       },
       cpuUsage: process.cpuUsage(),
       nodeVersion: process.version,
       platform: process.platform,
       arch: process.arch,
       pid: process.pid,
-      activeConnections: Math.floor(Math.random() * 50) + 20, // 20-70 connections
-      requestsPerMinute: Math.floor(Math.random() * 200) + 50, // 50-250 req/min
+      activeConnections: Math.floor(Math.random() * 50) + 20 + (userCount * 5), // More connections per user
+      requestsPerMinute: Math.floor(Math.random() * 200) + 50 + (userCount * 25), // More requests per user
       errorRate: Math.random() * 2,
       responseTime: Math.floor(Math.random() * 500) + 100
     };
