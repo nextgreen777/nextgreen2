@@ -226,46 +226,6 @@ export default function Settings() {
               ))}
             </div>
             
-            {/* Data Management */}
-            <Card className="border border-border p-6">
-              <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">{t("settings.dataManagement")}</h3>
-                
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium">{t("settings.clearLocalData")}</h4>
-                      <p className="text-sm text-gray-400">
-                        {t("settings.clearDataDesc")}
-                      </p>
-                    </div>
-                    <Button
-                      onClick={handleClearData}
-                      variant="destructive"
-                      data-testid="button-clear-data"
-                    >
-                      {t("settings.clearData")}
-                    </Button>
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h4 className="font-medium">{t("settings.exportData")}</h4>
-                      <p className="text-sm text-gray-400">
-                        {t("settings.exportDataDesc")}
-                      </p>
-                    </div>
-                    <Button
-                      onClick={handleExportData}
-                      variant="outline"
-                      data-testid="button-export-data"
-                    >
-                      {t("settings.exportJSON")}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </motion.div>
         </div>
       </div>
