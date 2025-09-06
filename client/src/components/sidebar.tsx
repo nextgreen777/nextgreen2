@@ -279,7 +279,7 @@ export function Sidebar() {
 
   return (
     <>
-      {/* Desktop Sidebar - Collapsible with Hover */}
+      {/* Desktop Sidebar - Always thin, hover to expand */}
       <div 
         className={`hidden lg:block surface-2 h-screen fixed left-0 top-0 overflow-visible z-30 transition-all duration-300 ease-in-out ${
           isExpanded ? 'w-64' : 'w-16'
@@ -292,8 +292,8 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* Main content spacing adjustment */}
-      <div className={`hidden lg:block transition-all duration-300 ${isExpanded ? 'w-64' : 'w-16'}`} />
+      {/* Main content spacing adjustment - always thin */}
+      <div className="hidden lg:block w-16" />
 
       {/* Mobile Menu Button */}
       <Button

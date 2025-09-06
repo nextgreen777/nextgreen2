@@ -9,6 +9,9 @@ import { useAuth } from "@/hooks/use-auth";
 import { TrendingUp, Calculator, RotateCcw, DollarSign, Target, Calendar, TrendingDown, ArrowLeft } from "lucide-react";
 import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useLocation } from "wouter";
+import { Sidebar } from "@/components/sidebar";
+import { LanguageSwitcher } from "@/components/language-switcher";
+import { motion } from "framer-motion";
 
 interface FinancialSettings {
   balance: number;
@@ -24,6 +27,11 @@ export default function FinancialManager() {
   const { t } = useLanguage();
   const { user } = useAuth();
   const [, setLocation] = useLocation();
+
+  if (!user) {
+    setLocation("/");
+    return null;
+  }
   const [selectedPeriod, setSelectedPeriod] = useState("1 Ano");
   
   // Estados dos inputs - saldo e perfil de risco editáveis
@@ -182,33 +190,54 @@ export default function FinancialManager() {
   };
 
   return (
-    <div className="dashboard-bg text-white min-h-screen p-6">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div className="flex items-center space-x-3">
-            <Calculator className="w-8 h-8 text-primary" />
-            <h1 className="text-3xl font-bold">Gestão Financeira</h1>
-          </div>
-          <div className="flex items-center space-x-3">
-            <Button
-              onClick={() => setLocation('/dashboard')}
-              variant="outline"
-              className="border-primary text-primary hover:bg-primary hover:text-white"
-            >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Voltar ao Dashboard
-            </Button>
-            <Button
-              onClick={resetPlan}
-              variant="outline"
-              className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
-            >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              Resetar Plano
-            </Button>
+    <div className="dashboard-bg text-white min-h-screen flex">
+      <Sidebar />
+      
+      <div className="flex-1 lg:ml-16 ml-0">
+        {/* Topbar */}
+        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-0" data-testid="text-page-title">Gestão Financeira</h1>
+            <div className="hidden lg:flex items-center space-x-4">
+              <Button
+                onClick={() => setLocation('/dashboard')}
+                variant="outline"
+                className="border-primary text-primary hover:bg-primary hover:text-white"
+              >
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Voltar ao Dashboard
+              </Button>
+              <LanguageSwitcher />
+              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+            </div>
           </div>
         </div>
+        
+        {/* Main Content */}
+        <div className="p-4 lg:p-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            <div className="max-w-7xl mx-auto">
+              {/* Header */}
+              <div className="flex items-center justify-between mb-8">
+                <div className="flex items-center space-x-3">
+                  <Calculator className="w-8 h-8 text-primary" />
+                  <h2 className="text-2xl lg:text-3xl font-bold">Planejamento de Trading</h2>
+                </div>
+                <div className="flex items-center space-x-3">
+                  <Button
+                    onClick={resetPlan}
+                    variant="outline"
+                    className="border-red-500 text-red-500 hover:bg-red-500 hover:text-white"
+                  >
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    Resetar Plano
+                  </Button>
+                </div>
+              </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Configurações (Input) */}
@@ -500,6 +529,8 @@ export default function FinancialManager() {
               </CardContent>
             </Card>
           </div>
+        </div>
+          </motion.div>
         </div>
       </div>
     </div>

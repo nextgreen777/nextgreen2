@@ -98,12 +98,12 @@ export default function Journal() {
     <div className="dashboard-bg text-white min-h-screen flex">
       <Sidebar />
       
-      <div className="flex-1 ml-64">
+      <div className="flex-1 lg:ml-16 ml-0">
         {/* Topbar */}
-        <div className="surface-1 px-6 py-4 border-b border-gray-700">
+        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.tradingJournal")}</h1>
-            <div className="flex items-center space-x-4">
+            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-0" data-testid="text-page-title">{t("nav.tradingJournal")}</h1>
+            <div className="hidden lg:flex items-center space-x-4">
               <Button
                 onClick={() => setShowForm(true)}
                 className="flex items-center gap-2"
@@ -119,7 +119,7 @@ export default function Journal() {
         </div>
         
         {/* Main Content */}
-        <div className="p-6">
+        <div className="p-4 lg:p-6">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

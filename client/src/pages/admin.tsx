@@ -221,8 +221,38 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="bg-gray-900 text-white min-h-screen p-6">
-      <div className="max-w-7xl mx-auto">
+    <div className="bg-gray-900 text-white min-h-screen flex">
+      <Sidebar />
+      
+      <div className="flex-1 lg:ml-16 ml-0">
+        {/* Topbar */}
+        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
+          <div className="flex items-center justify-between">
+            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-0" data-testid="text-page-title">Painel Admin</h1>
+            <div className="hidden lg:flex items-center space-x-4">
+              <Badge variant="secondary" className="px-3 py-1">
+                {users.length} usuários
+              </Badge>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  logout();
+                  setLocation("/");
+                }}
+                className="flex items-center space-x-2 border-border hover:bg-secondary"
+                data-testid="button-admin-logout"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sair</span>
+              </Button>
+              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+        
+        {/* Main Content */}
+        <div className="p-4 lg:p-6">
+          <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div className="flex items-center space-x-3">
