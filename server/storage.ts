@@ -153,7 +153,7 @@ export class MemStorage implements IStorage {
       email: "admin@teste.com",
       name: "Administrator",
       phone: "+5511999999999",
-      passwordHash: "$2a$12$rOe3CJT3QlmUPCnV2J8ZSOpqeQgS3dIYJHIlDmOgDwgwq3Gq6Z8nO", // admin123 hashed
+      passwordHash: "$2b$12$IherGPsFT1UmXcU7wyIyxuPC8SQ6VJ7cwB6t/KIdCGPw6EIRMr2bi", // admin123 hashed
       role: "ADMIN",
       planId: null,
       language: "pt",
@@ -176,7 +176,7 @@ export class MemStorage implements IStorage {
       email: "user@example.com",
       name: "NextGreen User",
       phone: "+5511999999999",
-      passwordHash: "$2b$12$QYbe0eUTVfjcbBq6bh/ekeYOa.Z0ruhF/U1zBwo2JzmDlp18QQcqG", // password123 hashed
+      passwordHash: "$2b$12$U/zX9rOB2usWo/aQJyNn6Oq/Upy23TVgbF0aSaUeayQCeDsqKROi2", // password123 hashed
       role: "USER",
       planId: null, // Reset to no plan (free tier)
       language: "pt",
