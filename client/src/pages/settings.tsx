@@ -11,7 +11,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { User, Mail, Phone, Key, DollarSign, TrendingUp, Globe, Clock } from "lucide-react";
+import { User, Mail, Phone, Key, DollarSign, Globe, Clock } from "lucide-react";
 import { apiRequest } from "@/lib/queryClient";
 
 export default function Settings() {
@@ -32,11 +32,6 @@ export default function Settings() {
     currency: user?.currency || "USD"
   });
 
-  const [tradingSettings, setTradingSettings] = useState({
-    defaultRisk: user?.defaultRisk || "1.25",
-    defaultBalance: user?.defaultBalance || "10000",
-    tradingStyle: user?.tradingStyle || "swing"
-  });
 
   const [passwordData, setPasswordData] = useState({
     currentPassword: "",
@@ -90,24 +85,6 @@ export default function Settings() {
     }
   };
 
-  const handleSaveTradingSettings = async () => {
-    setIsLoading(true);
-    try {
-      await updateUser(tradingSettings);
-      toast({
-        title: t("settings.tradingSettingsUpdated"),
-        description: t("settings.tradingSettingsUpdatedDesc"),
-      });
-    } catch (error) {
-      toast({
-        title: t("common.error"),
-        description: t("settings.updateError"),
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const handleChangePassword = async () => {
     if (passwordData.newPassword !== passwordData.confirmPassword) {
@@ -322,80 +299,6 @@ export default function Settings() {
                     className="w-full sm:w-auto"
                   >
                     {isLoading ? t("common.saving") : t("settings.savePreferences")}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-            
-            {/* Trading Settings */}
-            <Card className="border border-border p-6 mb-6">
-              <CardContent className="p-0">
-                <div className="flex items-center gap-3 mb-6">
-                  <TrendingUp className="w-6 h-6 text-primary" />
-                  <h3 className="text-xl font-semibold">{t("settings.tradingSettings")}</h3>
-                </div>
-                
-                <div className="grid md:grid-cols-3 gap-6">
-                  <div>
-                    <Label htmlFor="default-risk">{t("settings.defaultRisk")}</Label>
-                    <Input
-                      id="default-risk"
-                      type="number"
-                      step="0.25"
-                      min="0.1"
-                      max="10"
-                      value={tradingSettings.defaultRisk}
-                      onChange={(e) => setTradingSettings({ ...tradingSettings, defaultRisk: e.target.value })}
-                      className="w-full"
-                      data-testid="input-default-risk"
-                      placeholder="1.25"
-                    />
-                    <div className="text-xs text-gray-400 mt-1">{t("settings.riskPercentage")}</div>
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="default-balance">{t("settings.defaultBalance")}</Label>
-                    <Input
-                      id="default-balance"
-                      type="number"
-                      min="100"
-                      value={tradingSettings.defaultBalance}
-                      onChange={(e) => setTradingSettings({ ...tradingSettings, defaultBalance: e.target.value })}
-                      className="w-full"
-                      data-testid="input-default-balance"
-                      placeholder="10000"
-                    />
-                    <div className="text-xs text-gray-400 mt-1">{t("settings.balanceInfo")}</div>
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="trading-style">{t("settings.tradingStyle")}</Label>
-                    <Select 
-                      value={tradingSettings.tradingStyle} 
-                      onValueChange={(value) => setTradingSettings({ ...tradingSettings, tradingStyle: value })}
-                    >
-                      <SelectTrigger className="w-full" data-testid="select-trading-style">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="swing">{t("nav.swingTrading")}</SelectItem>
-                        <SelectItem value="scalp">{t("nav.scalpTrading")}</SelectItem>
-                        <SelectItem value="day">{t("settings.dayTrading")}</SelectItem>
-                        <SelectItem value="position">{t("settings.positionTrading")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <div className="text-xs text-gray-400 mt-1">{t("settings.defaultTradingType")}</div>
-                  </div>
-                </div>
-                
-                <div className="mt-6">
-                  <Button 
-                    onClick={handleSaveTradingSettings}
-                    disabled={isLoading}
-                    data-testid="button-save-trading"
-                    className="w-full sm:w-auto"
-                  >
-                    {isLoading ? t("common.saving") : t("settings.saveTradingSettings")}
                   </Button>
                 </div>
               </CardContent>
