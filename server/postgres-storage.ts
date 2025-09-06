@@ -214,7 +214,15 @@ export class PostgresStorage implements IStorage {
   }
 
   async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    console.log("🗃️ PostgresStorage.updateUser chamado:");
+    console.log("📝 ID:", id);
+    console.log("📝 Updates:", JSON.stringify(updates, null, 2));
+    
     const result = await this.db.update(users).set(updates).where(eq(users.id, id)).returning();
+    
+    console.log("📊 Resultado da atualização:", result.length > 0 ? "Sucesso" : "Nenhum registro atualizado");
+    console.log("📋 Usuário atualizado:", result[0] ? "Dados retornados" : "Nenhum dado retornado");
+    
     return result[0];
   }
 
