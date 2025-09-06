@@ -2,6 +2,7 @@ import { Router } from "express";
 import { registerUser, loginUser, logoutUser } from "../auth";
 import { requireAuth } from "../middleware";
 import { activityLogger } from "../activity-logger";
+import { storage } from "../storage";
 
 export const authRouter = Router();
 
@@ -16,23 +17,73 @@ authRouter.post("/register", async (req, res) => {
 
     const user = await registerUser({ email, name, phone, password, role });
     
+    // Verifica se existe compra pendente para este email (Kirvano webhook)
+    const pendingPurchase = await storage.getPendingPurchaseByEmail(email);
+    let planActivated = false;
+    
+    if (pendingPurchase) {
+      console.log(`[REGISTRATION] Found pending purchase for ${email} - Plan: ${pendingPurchase.planType}`);
+      
+      // Calcula data de expiração baseada no plano
+      let expirationDate = new Date();
+      if (pendingPurchase.chargeFrequency === 'MONTHLY') {
+        expirationDate.setMonth(expirationDate.getMonth() + 1);
+      } else if (pendingPurchase.chargeFrequency === 'ANNUALLY') {
+        expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+      } else {
+        expirationDate.setMonth(expirationDate.getMonth() + 1); // Default: 1 mês
+      }
+      
+      // Ativa o plano no usuário
+      await storage.updateUser(user.id, {
+        planId: pendingPurchase.planType,
+        planStartDate: new Date(),
+        planExpiresAt: expirationDate,
+        requestsUsed: 0,
+        cycleStartDate: new Date()
+      });
+      
+      // Marca a compra como processada
+      await storage.markPendingPurchaseAsProcessed(pendingPurchase.id, user.id);
+      
+      planActivated = true;
+      console.log(`[REGISTRATION] Plan ${pendingPurchase.planType} activated for ${email}`);
+      
+      // Log da ativação do plano
+      activityLogger.logActivity(
+        'PLAN_ACTIVATED',
+        user.id,
+        `Plano ${pendingPurchase.planType} ativado automaticamente via Kirvano`,
+        req.ip || 'Unknown',
+        req.get('User-Agent') || 'Unknown',
+        { 
+          email: user.email, 
+          planType: pendingPurchase.planType,
+          saleId: pendingPurchase.saleId,
+          totalPrice: pendingPurchase.totalPrice
+        }
+      );
+    }
+    
     // Log real registration activity
     activityLogger.logActivity(
       'REGISTER',
       user.id,
-      `Novo usuário registrado: ${user.name}`,
+      `Novo usuário registrado: ${user.name}${planActivated ? ' (com plano ativo)' : ''}`,
       req.ip || 'Unknown',
       req.get('User-Agent') || 'Unknown',
-      { email: user.email }
+      { email: user.email, planActivated }
     );
     
     res.status(201).json({ 
-      message: "User registered successfully",
+      message: planActivated ? "Usuário registrado e plano ativado com sucesso!" : "User registered successfully",
+      planActivated,
       user: {
         id: user.id,
         email: user.email,
         name: user.name,
-        role: user.role
+        role: user.role,
+        planId: planActivated ? pendingPurchase?.planType : null
       }
     });
   } catch (error: any) {
