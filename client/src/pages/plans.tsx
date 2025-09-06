@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Check, BarChart3, GraduationCap, BookOpen } from "lucide-react";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
@@ -18,29 +18,6 @@ export default function Plans() {
     return null;
   }
 
-  const usageStats = [
-    {
-      title: t("dashboard.tradesAnalyzed"),
-      value: "87",
-      limit: "Unlimited",
-      icon: BarChart3,
-      color: "text-primary"
-    },
-    {
-      title: t("dashboard.lessonsCompleted"),
-      value: "12",
-      limit: "Unlimited",
-      icon: GraduationCap,
-      color: "text-primary"
-    },
-    {
-      title: t("settings.journalEntries"),
-      value: "43",
-      limit: "Unlimited",
-      icon: BookOpen,
-      color: "text-primary"
-    }
-  ];
 
   return (
     <div className="dashboard-bg text-white min-h-screen flex">
@@ -112,34 +89,6 @@ export default function Plans() {
               </CardContent>
             </Card>
             
-            {/* Usage Stats */}
-            <div className="grid md:grid-cols-3 gap-6 mb-8">
-              {usageStats.map((stat, index) => (
-                <motion.div
-                  key={stat.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                >
-                  <Card className="p-6 border border-border">
-                    <CardContent className="p-0">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-gray-400" data-testid={`text-usage-title-${index}`}>
-                          {stat.title}
-                        </span>
-                        <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                      </div>
-                      <div className="text-2xl font-bold mb-1" data-testid={`text-usage-value-${index}`}>
-                        {stat.value}
-                      </div>
-                      <div className="text-sm text-gray-400" data-testid={`text-usage-limit-${index}`}>
-                        {stat.limit}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
 
             {/* Plan Features */}
             <Card className="border border-border p-6">
