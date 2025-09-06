@@ -37,6 +37,7 @@ function Router() {
       <Route path="/plans" component={Plans} />
       <Route path="/settings" component={Settings} />
       <Route path="/gestao" component={FinancialManager} />
+      <Route path="/financial-manager" component={FinancialManager} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/monitoring" component={AdminMonitoring} />

@@ -162,11 +162,11 @@ export default function FinancialManager() {
       let label = "";
       
       if (selectedPeriod === "7 Dias") {
-        label = i === 0 ? "Hoje" : `${i}d`;
+        label = i === 0 ? "Hoje" : `Dia ${i}`;
       } else if (selectedPeriod === "1 Mês") {
-        label = i === 0 ? "Hoje" : `${i}d`;
+        label = i === 0 ? "Hoje" : `Dia ${i}`;
       } else {
-        label = i === 0 ? "Atual" : `${i}s`;
+        label = i === 0 ? "Atual" : `Sem ${i}`;
       }
       
       data.push({
