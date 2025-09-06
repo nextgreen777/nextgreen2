@@ -110,8 +110,14 @@ export default function SwingTrading() {
   const handleAnalyze = () => {
     if (selectedFile) {
       // Check if user can analyze before processing
-      if (!canAnalyze()) {
+      const userCanAnalyze = canAnalyze();
+      console.log("🔥 ANALYZE CLICKED - canAnalyze:", userCanAnalyze);
+      console.log("🔥 Current showUpgradeModal state:", showUpgradeModal);
+      
+      if (!userCanAnalyze) {
+        console.log("🔥 SETTING MODAL TO TRUE!");
         setShowUpgradeModal(true);
+        console.log("🔥 Modal state after setting:", true);
         return;
       }
       analysisMutation.mutate(selectedFile);
@@ -340,9 +346,13 @@ export default function SwingTrading() {
       )}
 
       {/* Upgrade Modal */}
+      {console.log("🔥 Rendering UpgradeModal with isOpen:", showUpgradeModal)}
       <UpgradeModal 
         isOpen={showUpgradeModal} 
-        onClose={() => setShowUpgradeModal(false)} 
+        onClose={() => {
+          console.log("🔥 Modal onClose called");
+          setShowUpgradeModal(false);
+        }} 
       />
     </div>
   );
