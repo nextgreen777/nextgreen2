@@ -1407,6 +1407,153 @@ export const translations: Translations = {
     pt: "Acesso ao aplicativo móvel",
     es: "Acceso a la aplicación móvil"
   },
+  
+  // Complete Plans Pricing
+  "plans.freePlan": {
+    en: "Free Plan",
+    pt: "Plano Grátis",
+    es: "Plan Gratuito"
+  },
+  "plans.freeDescription": {
+    en: "Perfect to start your trading journey",
+    pt: "Perfeito para começar sua jornada no trading",
+    es: "Perfecto para comenzar tu viaje en trading"
+  },
+  "plans.freeFeature1": {
+    en: "5 chart analyses per month",
+    pt: "5 análises de gráfico por mês",
+    es: "5 análisis de gráficos por mes"
+  },
+  "plans.freeFeature2": {
+    en: "Basic trading signals",
+    pt: "Sinais básicos de trading",
+    es: "Señales básicas de trading"
+  },
+  "plans.freeFeature3": {
+    en: "Educational content access",
+    pt: "Acesso a conteúdo educacional",
+    es: "Acceso a contenido educativo"
+  },
+  "plans.freeFeature4": {
+    en: "Trade journal (limited)",
+    pt: "Diário de trading (limitado)",
+    es: "Diario de trading (limitado)"
+  },
+  "plans.mostPopular": {
+    en: "Most Popular",
+    pt: "Mais Popular",
+    es: "Más Popular"
+  },
+  "plans.proDescription": {
+    en: "Advanced tools for serious traders",
+    pt: "Ferramentas avançadas para traders sérios",
+    es: "Herramientas avanzadas para traders serios"
+  },
+  "plans.proFeature1": {
+    en: "Unlimited chart analyses",
+    pt: "Análises de gráfico ilimitadas",
+    es: "Análisis de gráficos ilimitados"
+  },
+  "plans.proFeature2": {
+    en: "Advanced AI pattern recognition",
+    pt: "Reconhecimento de padrões IA avançado",
+    es: "Reconocimiento de patrones IA avanzado"
+  },
+  "plans.proFeature3": {
+    en: "Real-time market signals",
+    pt: "Sinais de mercado em tempo real",
+    es: "Señales de mercado en tiempo real"
+  },
+  "plans.proFeature4": {
+    en: "Risk management calculator",
+    pt: "Calculadora de gestão de risco",
+    es: "Calculadora de gestión de riesgo"
+  },
+  "plans.proFeature5": {
+    en: "Complete trading journal",
+    pt: "Diário de trading completo",
+    es: "Diario de trading completo"
+  },
+  "plans.proFeature6": {
+    en: "Priority email support",
+    pt: "Suporte prioritário por email",
+    es: "Soporte prioritario por email"
+  },
+  "plans.upgradeToPro": {
+    en: "Upgrade to Pro",
+    pt: "Atualizar para Pro",
+    es: "Actualizar a Pro"
+  },
+  "plans.premiumPlan": {
+    en: "Premium Plan",
+    pt: "Plano Premium",
+    es: "Plan Premium"
+  },
+  "plans.premiumDescription": {
+    en: "Everything you need for professional trading",
+    pt: "Tudo que você precisa para trading profissional",
+    es: "Todo lo que necesitas para trading profesional"
+  },
+  "plans.premiumFeature1": {
+    en: "All Pro features included",
+    pt: "Todos os recursos Pro incluídos",
+    es: "Todas las características Pro incluidas"
+  },
+  "plans.premiumFeature2": {
+    en: "Custom trading strategies",
+    pt: "Estratégias de trading personalizadas",
+    es: "Estrategias de trading personalizadas"
+  },
+  "plans.premiumFeature3": {
+    en: "1-on-1 trading mentorship",
+    pt: "Mentoria individual de trading",
+    es: "Mentoría individual de trading"
+  },
+  "plans.premiumFeature4": {
+    en: "Advanced market analytics",
+    pt: "Analytics avançado de mercado",
+    es: "Análisis avanzado de mercado"
+  },
+  "plans.premiumFeature5": {
+    en: "Exclusive webinars & courses",
+    pt: "Webinars e cursos exclusivos",
+    es: "Webinars y cursos exclusivos"
+  },
+  "plans.premiumFeature6": {
+    en: "WhatsApp support group",
+    pt: "Grupo de suporte no WhatsApp",
+    es: "Grupo de soporte en WhatsApp"
+  },
+  "plans.premiumFeature7": {
+    en: "Custom indicators & tools",
+    pt: "Indicadores e ferramentas personalizados",
+    es: "Indicadores y herramientas personalizados"
+  },
+  "plans.premiumFeature8": {
+    en: "API access for automation",
+    pt: "Acesso API para automação",
+    es: "Acceso API para automatización"
+  },
+  "plans.upgradeToPremium": {
+    en: "Upgrade to Premium",
+    pt: "Atualizar para Premium",
+    es: "Actualizar a Premium"
+  },
+  "plans.annualDiscount": {
+    en: "💰 Save 20% with Annual Plans",
+    pt: "💰 Economize 20% com Planos Anuais",
+    es: "💰 Ahorra 20% con Planes Anuales"
+  },
+  "plans.annualDiscountDescription": {
+    en: "Get 2 months free when you choose annual billing for any plan",
+    pt: "Ganhe 2 meses grátis ao escolher cobrança anual para qualquer plano",
+    es: "Obtén 2 meses gratis al elegir facturación anual para cualquier plan"
+  },
+  "plans.viewAnnualPlans": {
+    en: "View Annual Plans",
+    pt: "Ver Planos Anuais",
+    es: "Ver Planes Anuales"
+  },
 
   // Trade Reviews
   "tradeReview.missingInfo": {

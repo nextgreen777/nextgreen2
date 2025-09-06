@@ -90,41 +90,181 @@ export default function Plans() {
             </Card>
             
 
-            {/* Plan Features */}
-            <Card className="border border-border p-6">
-              <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">{t("plans.proPlanFeatures")}</h3>
-                
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div className="space-y-4">
-                    {[
-                      t("plans.feature1"),
-                      t("plans.feature2"), 
-                      t("plans.feature3"),
-                      t("plans.feature4")
-                    ].map((feature, index) => (
-                      <div key={feature} className="flex items-center">
-                        <Check className="w-5 h-5 text-green-500 mr-3" />
-                        <span data-testid={`text-feature-${index}`}>{feature}</span>
+            {/* Available Plans */}
+            <div className="grid md:grid-cols-3 gap-8">
+              {/* Free Plan */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.1 }}
+              >
+                <Card className="border border-border p-6 h-full">
+                  <CardContent className="p-0">
+                    <div className="text-center mb-6">
+                      <h3 className="text-xl font-bold mb-2">{t("plans.freePlan")}</h3>
+                      <div className="text-3xl font-bold text-gray-400 mb-2">
+                        R$ 0<span className="text-sm font-normal">/mês</span>
                       </div>
-                    ))}
-                  </div>
-                  <div className="space-y-4">
-                    {[
-                      t("plans.feature5"),
-                      t("plans.feature6"),
-                      t("plans.feature7"), 
-                      t("plans.feature8")
-                    ].map((feature, index) => (
-                      <div key={feature} className="flex items-center">
-                        <Check className="w-5 h-5 text-green-500 mr-3" />
-                        <span data-testid={`text-feature-${index + 4}`}>{feature}</span>
+                      <p className="text-gray-400 text-sm">{t("plans.freeDescription")}</p>
+                    </div>
+                    
+                    <div className="space-y-3 mb-8">
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.freeFeature1")}</span>
                       </div>
-                    ))}
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.freeFeature2")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.freeFeature3")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.freeFeature4")}</span>
+                      </div>
+                    </div>
+                    
+                    <Button variant="outline" className="w-full" disabled>
+                      {t("plans.currentPlan")}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Pro Plan */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.2 }}
+              >
+                <Card className="border-2 border-primary p-6 h-full relative">
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
+                      {t("plans.mostPopular")}
+                    </span>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
+                  <CardContent className="p-0">
+                    <div className="text-center mb-6">
+                      <h3 className="text-xl font-bold mb-2">{t("plans.proPlan")}</h3>
+                      <div className="text-3xl font-bold text-primary mb-2">
+                        R$ 47<span className="text-sm font-normal">/mês</span>
+                      </div>
+                      <p className="text-gray-400 text-sm">{t("plans.proDescription")}</p>
+                    </div>
+                    
+                    <div className="space-y-3 mb-8">
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.proFeature1")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.proFeature2")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.proFeature3")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.proFeature4")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.proFeature5")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.proFeature6")}</span>
+                      </div>
+                    </div>
+                    
+                    <Button className="w-full">
+                      {t("plans.upgradeToPro")}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+
+              {/* Premium Plan */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.3 }}
+              >
+                <Card className="border border-border p-6 h-full">
+                  <CardContent className="p-0">
+                    <div className="text-center mb-6">
+                      <h3 className="text-xl font-bold mb-2">{t("plans.premiumPlan")}</h3>
+                      <div className="text-3xl font-bold text-yellow-500 mb-2">
+                        R$ 97<span className="text-sm font-normal">/mês</span>
+                      </div>
+                      <p className="text-gray-400 text-sm">{t("plans.premiumDescription")}</p>
+                    </div>
+                    
+                    <div className="space-y-3 mb-8">
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature1")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature2")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature3")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature4")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature5")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature6")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature7")}</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">{t("plans.premiumFeature8")}</span>
+                      </div>
+                    </div>
+                    
+                    <Button variant="outline" className="w-full">
+                      {t("plans.upgradeToPremium")}
+                    </Button>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </div>
+
+            {/* Annual Discount Banner */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.4 }}
+              className="mt-8"
+            >
+              <Card className="border border-primary/30 bg-primary/5 p-6">
+                <CardContent className="p-0 text-center">
+                  <h3 className="text-lg font-semibold mb-2">{t("plans.annualDiscount")}</h3>
+                  <p className="text-gray-400 mb-4">{t("plans.annualDiscountDescription")}</p>
+                  <Button variant="outline">
+                    {t("plans.viewAnnualPlans")}
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
           </motion.div>
         </div>
       </div>
