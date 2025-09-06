@@ -514,12 +514,12 @@ export default function AdminUsers() {
               </div>
               <div>
                 <Label htmlFor="plan" className="text-gray-300">Plano</Label>
-                <Select value={editForm.planId} onValueChange={(value) => setEditForm({ ...editForm, planId: value })}>
+                <Select value={editForm.planId?.toString() || "none"} onValueChange={(value) => setEditForm({ ...editForm, planId: value === "none" ? null : value })}>
                   <SelectTrigger className="bg-gray-700 border-gray-600">
                     <SelectValue placeholder="Selecione um plano" />
                   </SelectTrigger>
                   <SelectContent className="bg-gray-700 border-gray-600">
-                    <SelectItem value="">Gratuito</SelectItem>
+                    <SelectItem value="none">Gratuito</SelectItem>
                     {plans.map((plan) => (
                       <SelectItem key={plan.id} value={plan.id}>
                         {plan.name} - {plan.price}
