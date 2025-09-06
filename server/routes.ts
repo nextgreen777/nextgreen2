@@ -123,7 +123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chart analysis routes (protected)
-  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), requirePlanFeature('hasAIAccess'), async (req, res) => {
+  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
     try {
       const analyses = await storage.getChartAnalyses(req.params.userId);
       res.json(analyses);

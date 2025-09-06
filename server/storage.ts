@@ -67,7 +67,7 @@ export class MemStorage implements IStorage {
       hasJournalAccess: false,
       hasSignalsAccess: false,
       hasEducationalAccess: false,
-      hasAIAccess: false,
+      hasAIAccess: true, // Free plan can do analyses (limited quantity)
       hasChatAccess: false,
       hasAdvancedReports: false,
       hasPrioritySupport: false,
