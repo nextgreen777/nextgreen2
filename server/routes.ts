@@ -416,7 +416,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat API route (protected)
-  app.post("/api/chat", requireAuth, trackUserRequest("chat_interaction"), async (req, res) => {
+  app.post("/api/chat", requireAuth, checkRequestLimit, trackUserRequest("chat_interaction"), async (req, res) => {
     try {
       const { message, userId } = req.body;
       
@@ -473,6 +473,11 @@ Seja direto, útil e sempre mantenha o foco em educação responsável. Nunca d�
 Se o usuário perguntar sobre algo não relacionado a trading, redirecione educadamente para tópicos de trading e análise de mercado.`;
 
       const response = await openaiService.generateChatResponse(message, systemPrompt);
+      
+      // Increment request count only after successful response
+      await storage.updateUser(userId, {
+        requestsUsed: (user.requestsUsed || 0) + 1
+      });
       
       res.json({ 
         reply: response
