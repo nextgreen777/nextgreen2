@@ -6,7 +6,6 @@ import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChatWidget } from "@/components/chat-widget";
 import { FacebookVerification } from "@/components/facebook-verification";
-import { UsageIndicator } from "@/components/UsageIndicator";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -170,16 +169,6 @@ export default function Dashboard() {
               ))}
             </div>
 
-            {/* Usage and Plan Information */}
-            <div className="mb-8">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.5 }}
-              >
-                <UsageIndicator />
-              </motion.div>
-            </div>
             
             {/* Trading Types */}
             <div className="grid md:grid-cols-2 gap-6 mb-8">
