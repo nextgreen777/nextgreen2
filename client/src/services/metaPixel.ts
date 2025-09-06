@@ -45,11 +45,13 @@ declare global {
 }
 
 export class MetaPixelService {
+  private static instance: MetaPixelService | null = null;
   private pixelId: string | null = null;
   private isInitialized = false;
+  private isScriptLoaded = false;
   private conversionApiEndpoint = '/api/facebook/conversions';
 
-  constructor() {
+  private constructor() {
     // Usar Pixel ID real fornecido pelo usuário
     const userRealPixelId = '974478474805521';
     this.pixelId = import.meta.env.VITE_META_PIXEL_ID || localStorage.getItem('meta_pixel_id') || userRealPixelId;
@@ -61,9 +63,17 @@ export class MetaPixelService {
     }
   }
 
-  // Inicializar Meta Pixel
+  // Singleton pattern para garantir uma única instância
+  public static getInstance(): MetaPixelService {
+    if (!MetaPixelService.instance) {
+      MetaPixelService.instance = new MetaPixelService();
+    }
+    return MetaPixelService.instance;
+  }
+
+  // Inicializar Meta Pixel (proteção contra duplicação)
   initialize(pixelId?: string): void {
-    if (pixelId) {
+    if (pixelId && pixelId !== this.pixelId) {
       this.pixelId = pixelId;
       localStorage.setItem('meta_pixel_id', pixelId);
     }
@@ -75,17 +85,29 @@ export class MetaPixelService {
       return;
     }
 
-    if (this.isInitialized) {
+    // Verificar se já foi inicializado globalmente
+    if (this.isInitialized && this.isScriptLoaded) {
+      if (this.isDevelopment()) {
+        console.log('Meta Pixel já inicializado:', this.pixelId);
+      }
       return;
     }
 
-    // Carregar script do Meta Pixel
+    // Carregar script do Meta Pixel apenas uma vez
     this.loadPixelScript();
     this.isInitialized = true;
   }
 
   private loadPixelScript(): void {
     if (typeof window === 'undefined') return;
+
+    // Verificar se o script já foi carregado
+    if (this.isScriptLoaded || document.querySelector('script[src*="fbevents.js"]')) {
+      if (this.isDevelopment()) {
+        console.log('Script Meta Pixel já carregado');
+      }
+      return;
+    }
 
     // Função fbq
     if (!window.fbq) {
@@ -99,19 +121,32 @@ export class MetaPixelService {
       }) as FbqFunction;
     }
 
-    // Carregar script
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    document.head.appendChild(script);
-
-    // Inicializar pixel
-    window.fbq('init', this.pixelId);
-    window.fbq('track', 'PageView');
-
-    if (this.isDevelopment()) {
-      console.log('Meta Pixel inicializado:', this.pixelId);
+    // Carregar script apenas se não existir
+    if (!document.querySelector('script[src*="fbevents.js"]')) {
+      const script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+      document.head.appendChild(script);
+      this.isScriptLoaded = true;
     }
+
+    // Inicializar pixel apenas se não foi inicializado ainda
+    if (!this.isPixelInitialized()) {
+      window.fbq('init', this.pixelId);
+      window.fbq('track', 'PageView');
+
+      if (this.isDevelopment()) {
+        console.log('Meta Pixel inicializado:', this.pixelId);
+      }
+    }
+  }
+
+  // Verificar se o pixel já foi inicializado
+  private isPixelInitialized(): boolean {
+    if (typeof window === 'undefined' || !window.fbq) return false;
+    
+    // Verificação simples baseada no estado do serviço
+    return this.isInitialized;
   }
 
   // Detectar se estamos em ambiente de desenvolvimento
@@ -486,13 +521,14 @@ export class MetaPixelService {
   }
 
   // Obter configuração atual
-  getConfig(): { pixelId: string | null; isInitialized: boolean } {
+  getConfig() {
     return {
       pixelId: this.pixelId,
       isInitialized: this.isInitialized,
+      isScriptLoaded: this.isScriptLoaded,
     };
   }
 }
 
-// Instância global
-export const metaPixel = new MetaPixelService();
+// Instância global usando Singleton
+export const metaPixel = MetaPixelService.getInstance();
