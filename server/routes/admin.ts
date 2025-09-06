@@ -43,8 +43,14 @@ adminRouter.patch("/users/:userId", async (req, res) => {
       delete updates.password; // Remove password from updates object
     }
 
-    // If planId is being updated, calculate plan expiration date
-    if (updates.planId) {
+    // Handle planId updates - convert empty string to null for free plan
+    if (updates.planId === "" || updates.planId === "none") {
+      updates.planId = null;
+      updates.planStartDate = null;
+      updates.planExpiresAt = null;
+      updates.requestsUsed = 0;
+      updates.cycleStartDate = null;
+    } else if (updates.planId) {
       const plan = await storage.getPlan(updates.planId);
       if (plan) {
         const now = new Date();
@@ -171,8 +177,10 @@ adminRouter.post("/users", async (req, res) => {
       passwordHash: bcryptjs.hashSync(password, 10), // Use manual password
     };
 
-    // If planId is provided, set plan details
-    if (planId && planId !== "none" && planId !== "") {
+    // Handle planId - convert empty string to null for free plan  
+    if (planId === "" || planId === "none" || !planId) {
+      userData.planId = null;
+    } else {
       const plan = await storage.getPlan(planId);
       if (plan) {
         const now = new Date();
