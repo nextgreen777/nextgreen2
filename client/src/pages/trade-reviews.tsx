@@ -17,10 +17,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { UpgradeModal } from "@/components/upgrade-modal";
 
 export default function TradeReviews() {
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, canAnalyze } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -30,6 +31,7 @@ export default function TradeReviews() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [chartPreview, setChartPreview] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
@@ -102,6 +104,12 @@ export default function TradeReviews() {
         description: t("tradeReview.uploadAndDescribe"),
         variant: "destructive",
       });
+      return;
+    }
+
+    // Check if user can analyze before processing
+    if (!canAnalyze()) {
+      setShowUpgradeModal(true);
       return;
     }
 
@@ -182,7 +190,11 @@ export default function TradeReviews() {
                 <div className="grid lg:grid-cols-2 gap-6">
                   <div>
                     <h4 className="font-medium mb-4">{t("tradeReview.uploadImage")}</h4>
-                    <ChartUpload onFileSelect={handleFileSelect} />
+                    <ChartUpload 
+                      onFileSelect={handleFileSelect} 
+                      canAnalyze={canAnalyze()}
+                      onLimitExceeded={() => setShowUpgradeModal(true)}
+                    />
                   </div>
                   
                   <div>
@@ -229,11 +241,18 @@ export default function TradeReviews() {
                 
                 <div className="flex justify-end mt-6">
                   <Button
-                    onClick={handleAnalyzeTrade}
-                    disabled={analysisMutation.isPending || !selectedFile || !tradeDescription}
+                    onClick={() => {
+                      if (!canAnalyze()) {
+                        setShowUpgradeModal(true);
+                        return;
+                      }
+                      handleAnalyzeTrade();
+                    }}
+                    disabled={analysisMutation.isPending}
                     data-testid="button-analyze-trade"
                   >
-                    {analysisMutation.isPending ? t("tradeReview.analyzing") : t("tradeReview.analyzeMyTrade")}
+                    {!canAnalyze() ? "Limite Atingido - Upgrade Necessário" :
+                     analysisMutation.isPending ? t("tradeReview.analyzing") : t("tradeReview.analyzeMyTrade")}
                   </Button>
                 </div>
               </CardContent>
@@ -277,6 +296,12 @@ export default function TradeReviews() {
           chartImage={chartPreview || undefined}
         />
       )}
+
+      {/* Upgrade Modal */}
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+      />
     </div>
   );
 }

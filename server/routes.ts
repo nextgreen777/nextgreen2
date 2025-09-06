@@ -143,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Trade Review Analysis endpoint - educative feedback for completed trades
-  app.post("/api/trade-review", requireAuth, trackUserRequest("trade_review"), uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
+  app.post("/api/trade-review", requireAuth, checkAnalysisLimit, trackUserRequest("trade_review"), uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
         return res.status(400).json({ message: "Chart image is required" });
