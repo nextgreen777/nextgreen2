@@ -1085,6 +1085,206 @@ export const translations: Translations = {
     pt: "Gerencie as configurações, preferências e opções de segurança da sua conta.",
     es: "Gestiona la configuración, preferencias y opciones de seguridad de tu cuenta."
   },
+  "settings.profileInfo": {
+    en: "Profile Information",
+    pt: "Informações do Perfil",
+    es: "Información del Perfil"
+  },
+  "settings.enterName": {
+    en: "Enter your full name",
+    pt: "Digite seu nome completo",
+    es: "Ingresa tu nombre completo"
+  },
+  "settings.enterEmail": {
+    en: "Enter your email address",
+    pt: "Digite seu endereço de email",
+    es: "Ingresa tu dirección de email"
+  },
+  "settings.enterPhone": {
+    en: "Enter your phone number",
+    pt: "Digite seu número de telefone",
+    es: "Ingresa tu número de teléfono"
+  },
+  "settings.saveProfile": {
+    en: "Save Profile",
+    pt: "Salvar Perfil",
+    es: "Guardar Perfil"
+  },
+  "settings.tradingSettings": {
+    en: "Trading Settings",
+    pt: "Configurações de Trading",
+    es: "Configuraciones de Trading"
+  },
+  "settings.riskPercentage": {
+    en: "Percentage of account balance to risk per trade",
+    pt: "Porcentagem do saldo da conta para arriscar por trade",
+    es: "Porcentaje del saldo de la cuenta para arriesgar por operación"
+  },
+  "settings.balanceInfo": {
+    en: "Your account balance for position sizing calculations",
+    pt: "Saldo da sua conta para cálculos de tamanho de posição",
+    es: "Saldo de tu cuenta para cálculos de tamaño de posición"
+  },
+  "settings.defaultTradingType": {
+    en: "Default trading style for analysis",
+    pt: "Estilo de trading padrão para análise",
+    es: "Estilo de trading predeterminado para análisis"
+  },
+  "settings.saveTradingSettings": {
+    en: "Save Trading Settings",
+    pt: "Salvar Configurações de Trading",
+    es: "Guardar Configuraciones de Trading"
+  },
+  "settings.changePassword": {
+    en: "Change Password",
+    pt: "Alterar Senha",
+    es: "Cambiar Contraseña"
+  },
+  "settings.currentPassword": {
+    en: "Current Password",
+    pt: "Senha Atual",
+    es: "Contraseña Actual"
+  },
+  "settings.newPassword": {
+    en: "New Password",
+    pt: "Nova Senha",
+    es: "Nueva Contraseña"
+  },
+  "settings.confirmPassword": {
+    en: "Confirm Password",
+    pt: "Confirmar Senha",
+    es: "Confirmar Contraseña"
+  },
+  "settings.enterCurrentPassword": {
+    en: "Enter your current password",
+    pt: "Digite sua senha atual",
+    es: "Ingresa tu contraseña actual"
+  },
+  "settings.enterNewPassword": {
+    en: "Enter your new password",
+    pt: "Digite sua nova senha",
+    es: "Ingresa tu nueva contraseña"
+  },
+  "settings.confirmNewPassword": {
+    en: "Confirm your new password",
+    pt: "Confirme sua nova senha",
+    es: "Confirma tu nueva contraseña"
+  },
+  "settings.passwordMinLength": {
+    en: "Minimum 6 characters required",
+    pt: "Mínimo de 6 caracteres obrigatório",
+    es: "Mínimo de 6 caracteres requerido"
+  },
+  "settings.updatePassword": {
+    en: "Update Password",
+    pt: "Atualizar Senha",
+    es: "Actualizar Contraseña"
+  },
+  "settings.userId": {
+    en: "User ID",
+    pt: "ID do Usuário",
+    es: "ID del Usuario"
+  },
+  "settings.accountRole": {
+    en: "Account Role",
+    pt: "Função da Conta",
+    es: "Rol de la Cuenta"
+  },
+  "settings.accountStatus": {
+    en: "Account Status",
+    pt: "Status da Conta",
+    es: "Estado de la Cuenta"
+  },
+  "settings.admin": {
+    en: "Administrator",
+    pt: "Administrador",
+    es: "Administrador"
+  },
+  "settings.user": {
+    en: "User",
+    pt: "Usuário",
+    es: "Usuario"
+  },
+  "settings.active": {
+    en: "Active",
+    pt: "Ativo",
+    es: "Activo"
+  },
+  "settings.inactive": {
+    en: "Inactive",
+    pt: "Inativo",
+    es: "Inactivo"
+  },
+  "settings.profileUpdated": {
+    en: "Profile Updated",
+    pt: "Perfil Atualizado",
+    es: "Perfil Actualizado"
+  },
+  "settings.profileUpdatedDesc": {
+    en: "Your profile information has been updated successfully.",
+    pt: "Suas informações de perfil foram atualizadas com sucesso.",
+    es: "Tu información de perfil ha sido actualizada exitosamente."
+  },
+  "settings.preferencesUpdated": {
+    en: "Preferences Updated",
+    pt: "Preferências Atualizadas",
+    es: "Preferencias Actualizadas"
+  },
+  "settings.preferencesUpdatedDesc": {
+    en: "Your preferences have been updated successfully.",
+    pt: "Suas preferências foram atualizadas com sucesso.",
+    es: "Tus preferencias han sido actualizadas exitosamente."
+  },
+  "settings.tradingSettingsUpdated": {
+    en: "Trading Settings Updated",
+    pt: "Configurações de Trading Atualizadas",
+    es: "Configuraciones de Trading Actualizadas"
+  },
+  "settings.tradingSettingsUpdatedDesc": {
+    en: "Your trading settings have been updated successfully.",
+    pt: "Suas configurações de trading foram atualizadas com sucesso.",
+    es: "Tus configuraciones de trading han sido actualizadas exitosamente."
+  },
+  "settings.passwordUpdated": {
+    en: "Password Updated",
+    pt: "Senha Atualizada",
+    es: "Contraseña Actualizada"
+  },
+  "settings.passwordUpdatedDesc": {
+    en: "Your password has been changed successfully.",
+    pt: "Sua senha foi alterada com sucesso.",
+    es: "Tu contraseña ha sido cambiada exitosamente."
+  },
+  "settings.updateError": {
+    en: "Failed to update settings. Please try again.",
+    pt: "Falha ao atualizar configurações. Tente novamente.",
+    es: "Error al actualizar configuraciones. Inténtalo de nuevo."
+  },
+  "settings.passwordMismatch": {
+    en: "Password confirmation does not match.",
+    pt: "A confirmação da senha não confere.",
+    es: "La confirmación de contraseña no coincide."
+  },
+  "settings.passwordTooShort": {
+    en: "Password must be at least 6 characters long.",
+    pt: "A senha deve ter pelo menos 6 caracteres.",
+    es: "La contraseña debe tener al menos 6 caracteres."
+  },
+  "settings.passwordUpdateError": {
+    en: "Failed to update password. Please try again.",
+    pt: "Falha ao atualizar senha. Tente novamente.",
+    es: "Error al actualizar contraseña. Inténtalo de nuevo."
+  },
+  "common.saving": {
+    en: "Saving...",
+    pt: "Salvando...",
+    es: "Guardando..."
+  },
+  "common.error": {
+    en: "Error",
+    pt: "Erro",
+    es: "Error"
+  },
 
   // Plans additional translations
   "plans.nextBillingDate": {

@@ -11,7 +11,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { BarChart3, BookOpen, GraduationCap } from "lucide-react";
+import { User, Mail, Phone, Key, DollarSign, TrendingUp, Globe, Clock } from "lucide-react";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Settings() {
   const [, setLocation] = useLocation();
@@ -19,69 +20,140 @@ export default function Settings() {
   const { language, setLanguage, t } = useLanguage();
   const { toast } = useToast();
 
-  const [settings, setSettings] = useState({
+  const [profileData, setProfileData] = useState({
+    name: user?.name || "",
+    email: user?.email || "",
+    phone: user?.phone || ""
+  });
+
+  const [preferences, setPreferences] = useState({
     language: user?.language || language || "en",
     timezone: user?.timezone || "UTC-5",
-    currency: user?.currency || "USD",
+    currency: user?.currency || "USD"
+  });
+
+  const [tradingSettings, setTradingSettings] = useState({
     defaultRisk: user?.defaultRisk || "1.25",
     defaultBalance: user?.defaultBalance || "10000",
     tradingStyle: user?.tradingStyle || "swing"
   });
+
+  const [passwordData, setPasswordData] = useState({
+    currentPassword: "",
+    newPassword: "",
+    confirmPassword: ""
+  });
+
+  const [isLoading, setIsLoading] = useState(false);
 
   if (!user) {
     setLocation("/");
     return null;
   }
 
-  const handleSaveSettings = async () => {
+  const handleSaveProfile = async () => {
+    setIsLoading(true);
     try {
-      await updateUser(settings);
-      setLanguage(settings.language as "en" | "pt" | "es");
+      await updateUser(profileData);
       toast({
-        title: "Settings Saved",
-        description: "Your preferences have been updated successfully.",
+        title: t("settings.profileUpdated"),
+        description: t("settings.profileUpdatedDesc"),
       });
     } catch (error) {
       toast({
-        title: "Error",
-        description: "Failed to save settings. Please try again.",
+        title: t("common.error"),
+        description: t("settings.updateError"),
         variant: "destructive",
       });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleClearData = () => {
-    if (window.confirm("Are you sure you want to clear all local data? This action cannot be undone.")) {
-      localStorage.clear();
+  const handleSavePreferences = async () => {
+    setIsLoading(true);
+    try {
+      await updateUser(preferences);
+      setLanguage(preferences.language as "en" | "pt" | "es");
       toast({
-        title: "Data Cleared",
-        description: "All local data has been removed.",
+        title: t("settings.preferencesUpdated"),
+        description: t("settings.preferencesUpdatedDesc"),
       });
+    } catch (error) {
+      toast({
+        title: t("common.error"),
+        description: t("settings.updateError"),
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const handleExportData = () => {
-    const data = {
-      user,
-      settings,
-      timestamp: new Date().toISOString()
-    };
-    
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `screentrade-data-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: "Data Exported",
-      description: "Your data has been downloaded successfully.",
-    });
+  const handleSaveTradingSettings = async () => {
+    setIsLoading(true);
+    try {
+      await updateUser(tradingSettings);
+      toast({
+        title: t("settings.tradingSettingsUpdated"),
+        description: t("settings.tradingSettingsUpdatedDesc"),
+      });
+    } catch (error) {
+      toast({
+        title: t("common.error"),
+        description: t("settings.updateError"),
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
   };
+
+  const handleChangePassword = async () => {
+    if (passwordData.newPassword !== passwordData.confirmPassword) {
+      toast({
+        title: t("common.error"),
+        description: t("settings.passwordMismatch"),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (passwordData.newPassword.length < 6) {
+      toast({
+        title: t("common.error"),
+        description: t("settings.passwordTooShort"),
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      await apiRequest(`/api/user/${user?.id}/password`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          currentPassword: passwordData.currentPassword,
+          newPassword: passwordData.newPassword
+        })
+      });
+      
+      setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });
+      toast({
+        title: t("settings.passwordUpdated"),
+        description: t("settings.passwordUpdatedDesc"),
+      });
+    } catch (error: any) {
+      toast({
+        title: t("common.error"),
+        description: error.message || t("settings.passwordUpdateError"),
+        variant: "destructive",
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
 
   return (
     <div className="dashboard-bg text-white min-h-screen flex">
@@ -111,83 +183,315 @@ export default function Settings() {
               <p className="text-gray-400">{t("settings.manageAccount")}</p>
             </div>
             
-            {/* User Preferences */}
+            {/* Profile Information */}
             <Card className="border border-border p-6 mb-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">{t("settings.userPreferences")}</h3>
+                <div className="flex items-center gap-3 mb-6">
+                  <User className="w-6 h-6 text-primary" />
+                  <h3 className="text-xl font-semibold">{t("settings.profileInfo")}</h3>
+                </div>
                 
                 <div className="space-y-6">
                   <div>
+                    <Label htmlFor="name">{t("settings.name")}</Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      value={profileData.name}
+                      onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+                      className="w-full"
+                      data-testid="input-name"
+                      placeholder={t("settings.enterName")}
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="email">{t("settings.email")}</Label>
+                    <div className="flex items-center gap-2">
+                      <Mail className="w-4 h-4 text-gray-400" />
+                      <Input
+                        id="email"
+                        type="email"
+                        value={profileData.email}
+                        onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                        className="w-full"
+                        data-testid="input-email"
+                        placeholder={t("settings.enterEmail")}
+                      />
+                    </div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="phone">{t("settings.phone")}</Label>
+                    <div className="flex items-center gap-2">
+                      <Phone className="w-4 h-4 text-gray-400" />
+                      <Input
+                        id="phone"
+                        type="tel"
+                        value={profileData.phone}
+                        onChange={(e) => setProfileData({ ...profileData, phone: e.target.value })}
+                        className="w-full"
+                        data-testid="input-phone"
+                        placeholder={t("settings.enterPhone")}
+                      />
+                    </div>
+                  </div>
+                  
+                  <Button 
+                    onClick={handleSaveProfile}
+                    disabled={isLoading}
+                    data-testid="button-save-profile"
+                    className="w-full sm:w-auto"
+                  >
+                    {isLoading ? t("common.saving") : t("settings.saveProfile")}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+            
+            {/* User Preferences */}
+            <Card className="border border-border p-6 mb-6">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3 mb-6">
+                  <Globe className="w-6 h-6 text-primary" />
+                  <h3 className="text-xl font-semibold">{t("settings.userPreferences")}</h3>
+                </div>
+                
+                <div className="grid md:grid-cols-3 gap-6">
+                  <div>
                     <Label htmlFor="language">{t("settings.language")}</Label>
                     <Select 
-                      value={settings.language} 
-                      onValueChange={(value) => setSettings({ ...settings, language: value })}
+                      value={preferences.language} 
+                      onValueChange={(value) => setPreferences({ ...preferences, language: value })}
                     >
-                      <SelectTrigger className="w-full max-w-xs" data-testid="select-language">
+                      <SelectTrigger className="w-full" data-testid="select-language">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="en">English</SelectItem>
-                        <SelectItem value="pt">Português</SelectItem>
-                        <SelectItem value="es">Español</SelectItem>
+                        <SelectItem value="pt">🇧🇷 Português</SelectItem>
+                        <SelectItem value="en">🇺🇸 English</SelectItem>
+                        <SelectItem value="es">🇪🇸 Español</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
                   
                   <div>
                     <Label htmlFor="timezone">{t("settings.timezone")}</Label>
-                    <Select 
-                      value={settings.timezone} 
-                      onValueChange={(value) => setSettings({ ...settings, timezone: value })}
-                    >
-                      <SelectTrigger className="w-full max-w-xs" data-testid="select-timezone">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="UTC-5">{t("settings.easternTime")}</SelectItem>
-                        <SelectItem value="UTC-8">{t("settings.pacificTime")}</SelectItem>
-                        <SelectItem value="UTC+0">{t("settings.greenwich")}</SelectItem>
-                        <SelectItem value="UTC+1">{t("settings.centralEuropean")}</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    <div className="flex items-center gap-2">
+                      <Clock className="w-4 h-4 text-gray-400" />
+                      <Select 
+                        value={preferences.timezone} 
+                        onValueChange={(value) => setPreferences({ ...preferences, timezone: value })}
+                      >
+                        <SelectTrigger className="w-full" data-testid="select-timezone">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="UTC-5">{t("settings.easternTime")}</SelectItem>
+                          <SelectItem value="UTC-8">{t("settings.pacificTime")}</SelectItem>
+                          <SelectItem value="UTC+0">{t("settings.greenwich")}</SelectItem>
+                          <SelectItem value="UTC+1">{t("settings.centralEuropean")}</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
                   </div>
                   
                   <div>
                     <Label htmlFor="currency">{t("settings.displayCurrency")}</Label>
+                    <div className="flex items-center gap-2">
+                      <DollarSign className="w-4 h-4 text-gray-400" />
+                      <Select 
+                        value={preferences.currency} 
+                        onValueChange={(value) => setPreferences({ ...preferences, currency: value })}
+                      >
+                        <SelectTrigger className="w-full" data-testid="select-currency">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="USD">💵 USD ($)</SelectItem>
+                          <SelectItem value="BRL">💰 BRL (R$)</SelectItem>
+                          <SelectItem value="EUR">💶 EUR (€)</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+                </div>
+                
+                <div className="mt-6">
+                  <Button 
+                    onClick={handleSavePreferences}
+                    disabled={isLoading}
+                    data-testid="button-save-preferences"
+                    className="w-full sm:w-auto"
+                  >
+                    {isLoading ? t("common.saving") : t("settings.savePreferences")}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+            
+            {/* Trading Settings */}
+            <Card className="border border-border p-6 mb-6">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3 mb-6">
+                  <TrendingUp className="w-6 h-6 text-primary" />
+                  <h3 className="text-xl font-semibold">{t("settings.tradingSettings")}</h3>
+                </div>
+                
+                <div className="grid md:grid-cols-3 gap-6">
+                  <div>
+                    <Label htmlFor="default-risk">{t("settings.defaultRisk")}</Label>
+                    <Input
+                      id="default-risk"
+                      type="number"
+                      step="0.25"
+                      min="0.1"
+                      max="10"
+                      value={tradingSettings.defaultRisk}
+                      onChange={(e) => setTradingSettings({ ...tradingSettings, defaultRisk: e.target.value })}
+                      className="w-full"
+                      data-testid="input-default-risk"
+                      placeholder="1.25"
+                    />
+                    <div className="text-xs text-gray-400 mt-1">{t("settings.riskPercentage")}</div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="default-balance">{t("settings.defaultBalance")}</Label>
+                    <Input
+                      id="default-balance"
+                      type="number"
+                      min="100"
+                      value={tradingSettings.defaultBalance}
+                      onChange={(e) => setTradingSettings({ ...tradingSettings, defaultBalance: e.target.value })}
+                      className="w-full"
+                      data-testid="input-default-balance"
+                      placeholder="10000"
+                    />
+                    <div className="text-xs text-gray-400 mt-1">{t("settings.balanceInfo")}</div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="trading-style">{t("settings.tradingStyle")}</Label>
                     <Select 
-                      value={settings.currency} 
-                      onValueChange={(value) => setSettings({ ...settings, currency: value })}
+                      value={tradingSettings.tradingStyle} 
+                      onValueChange={(value) => setTradingSettings({ ...tradingSettings, tradingStyle: value })}
                     >
-                      <SelectTrigger className="w-full max-w-xs" data-testid="select-currency">
+                      <SelectTrigger className="w-full" data-testid="select-trading-style">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="USD">USD ($)</SelectItem>
-                        <SelectItem value="BRL">BRL (R$)</SelectItem>
-                        <SelectItem value="EUR">EUR (€)</SelectItem>
+                        <SelectItem value="swing">{t("nav.swingTrading")}</SelectItem>
+                        <SelectItem value="scalp">{t("nav.scalpTrading")}</SelectItem>
+                        <SelectItem value="day">{t("settings.dayTrading")}</SelectItem>
+                        <SelectItem value="position">{t("settings.positionTrading")}</SelectItem>
                       </SelectContent>
                     </Select>
+                    <div className="text-xs text-gray-400 mt-1">{t("settings.defaultTradingType")}</div>
                   </div>
+                </div>
+                
+                <div className="mt-6">
+                  <Button 
+                    onClick={handleSaveTradingSettings}
+                    disabled={isLoading}
+                    data-testid="button-save-trading"
+                    className="w-full sm:w-auto"
+                  >
+                    {isLoading ? t("common.saving") : t("settings.saveTradingSettings")}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+            
+            {/* Change Password */}
+            <Card className="border border-border p-6 mb-6">
+              <CardContent className="p-0">
+                <div className="flex items-center gap-3 mb-6">
+                  <Key className="w-6 h-6 text-primary" />
+                  <h3 className="text-xl font-semibold">{t("settings.changePassword")}</h3>
+                </div>
+                
+                <div className="space-y-6 max-w-md">
+                  <div>
+                    <Label htmlFor="current-password">{t("settings.currentPassword")}</Label>
+                    <Input
+                      id="current-password"
+                      type="password"
+                      value={passwordData.currentPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, currentPassword: e.target.value })}
+                      className="w-full"
+                      data-testid="input-current-password"
+                      placeholder={t("settings.enterCurrentPassword")}
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="new-password">{t("settings.newPassword")}</Label>
+                    <Input
+                      id="new-password"
+                      type="password"
+                      value={passwordData.newPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, newPassword: e.target.value })}
+                      className="w-full"
+                      data-testid="input-new-password"
+                      placeholder={t("settings.enterNewPassword")}
+                    />
+                    <div className="text-xs text-gray-400 mt-1">{t("settings.passwordMinLength")}</div>
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="confirm-password">{t("settings.confirmPassword")}</Label>
+                    <Input
+                      id="confirm-password"
+                      type="password"
+                      value={passwordData.confirmPassword}
+                      onChange={(e) => setPasswordData({ ...passwordData, confirmPassword: e.target.value })}
+                      className="w-full"
+                      data-testid="input-confirm-password"
+                      placeholder={t("settings.confirmNewPassword")}
+                    />
+                  </div>
+                  
+                  <Button 
+                    onClick={handleChangePassword}
+                    disabled={isLoading || !passwordData.currentPassword || !passwordData.newPassword || !passwordData.confirmPassword}
+                    data-testid="button-change-password"
+                    variant="outline"
+                    className="w-full sm:w-auto"
+                  >
+                    {isLoading ? t("common.saving") : t("settings.updatePassword")}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
             
             {/* Account Information */}
-            <Card className="border border-border p-6 mb-6">
+            <Card className="border border-border p-6">
               <CardContent className="p-0">
                 <h3 className="text-xl font-semibold mb-6">{t("settings.accountInfo")}</h3>
-                <div className="space-y-4">
-                  <div>
-                    <div className="text-gray-400 text-sm">{t("settings.accountCreated")}</div>
-                    <div className="font-semibold">{t("settings.accountCreatedDate")}</div>
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-gray-400 text-sm">{t("settings.accountCreated")}</div>
+                      <div className="font-semibold">{t("settings.accountCreatedDate")}</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-400 text-sm">{t("settings.userId")}</div>
+                      <div className="font-mono text-sm bg-gray-800 p-2 rounded truncate">{user.id}</div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="text-gray-400 text-sm">{t("settings.email")}</div>
-                    <div className="font-semibold">{user.email}</div>
-                  </div>
-                  <div>
-                    <div className="text-gray-400 text-sm">{t("settings.name")}</div>
-                    <div className="font-semibold">{user.name}</div>
+                  <div className="space-y-4">
+                    <div>
+                      <div className="text-gray-400 text-sm">{t("settings.accountRole")}</div>
+                      <div className="font-semibold">{user.role === "ADMIN" ? t("settings.admin") : t("settings.user")}</div>
+                    </div>
+                    <div>
+                      <div className="text-gray-400 text-sm">{t("settings.accountStatus")}</div>
+                      <div className={`font-semibold ${user.isActive ? 'text-green-500' : 'text-red-500'}`}>
+                        {user.isActive ? t("settings.active") : t("settings.inactive")}
+                      </div>
+                    </div>
                   </div>
                 </div>
               </CardContent>

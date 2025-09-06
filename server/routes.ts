@@ -70,6 +70,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Change password endpoint
+  app.patch("/api/user/:id/password", requireAuth, requireUserOwnership("id"), async (req, res) => {
+    try {
+      const { currentPassword, newPassword } = req.body;
+      
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ message: "Current password and new password are required" });
+      }
+      
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "New password must be at least 6 characters long" });
+      }
+      
+      // Get current user to verify password
+      const currentUser = await storage.getUser(req.params.id);
+      if (!currentUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Verify current password (simple comparison for development)
+      if (currentUser.passwordHash !== currentPassword) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+      
+      // Update password
+      const user = await storage.updateUser(req.params.id, { passwordHash: newPassword });
+      
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      res.json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error("Error updating password:", error);
+      res.status(500).json({ message: "Failed to update password" });
+    }
+  });
+
   // Chart analysis routes (protected)
   app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
     try {
