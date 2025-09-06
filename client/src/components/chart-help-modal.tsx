@@ -118,7 +118,7 @@ export function ChartHelpModal() {
           </div>
 
           {/* Aviso de responsabilidade */}
-          <div className="bg-yellow-50 dark:bg-yellow-900/20 p-4 rounded-lg">
+          <div className="dark:bg-yellow-900/20 p-4 rounded-lg bg-[#3f126b]">
             <p className="text-base font-medium text-white">
               <strong>⚠️ Aviso:</strong> Esta é uma ferramenta de apoio à análise técnica. 
               Sempre faça sua própria análise e use gestão de risco adequada. 
