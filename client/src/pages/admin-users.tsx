@@ -41,7 +41,7 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
-  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", planId: "" });
+  const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", planId: "", password: "" });
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended">("all");
   const [roleFilter, setRoleFilter] = useState<"all" | "USER" | "ADMIN">("all");
@@ -103,6 +103,15 @@ export default function AdminUsers() {
       return;
     }
 
+    if (!selectedUser && !editForm.password) {
+      toast({
+        title: "Erro",
+        description: "Senha é obrigatória para novos usuários",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       if (selectedUser) {
         // Update existing user
@@ -121,8 +130,8 @@ export default function AdminUsers() {
           body: JSON.stringify(editForm),
         });
         toast({
-          title: "Usuário criado com sucesso",
-          description: `Senha temporária: ${response.tempPassword}. O usuário deve alterar esta senha no primeiro login.`,
+          title: "Sucesso",
+          description: "Usuário criado com sucesso",
         });
       }
 
@@ -166,6 +175,7 @@ export default function AdminUsers() {
       email: user.email,
       phone: user.phone || "",
       planId: user.planId || "",
+      password: "", // Senha vazia para edição - será opcional
     });
     setIsUserDialogOpen(true);
   };
@@ -177,6 +187,7 @@ export default function AdminUsers() {
       email: "",
       phone: "",
       planId: "",
+      password: "",
     });
     setIsUserDialogOpen(true);
   };
@@ -524,6 +535,19 @@ export default function AdminUsers() {
                   onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                   className="bg-gray-700 border-gray-600 text-white"
                   placeholder="(11) 99999-9999"
+                />
+              </div>
+              <div>
+                <Label htmlFor="password" className="text-gray-300">
+                  {selectedUser ? "Nova Senha (deixe em branco para não alterar)" : "Senha"}
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  value={editForm.password}
+                  onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
+                  className="bg-gray-700 border-gray-600 text-white"
+                  placeholder={selectedUser ? "Nova senha (opcional)" : "Senha para o usuário"}
                 />
               </div>
               <div>

@@ -37,6 +37,12 @@ adminRouter.patch("/users/:userId", async (req, res) => {
     const { userId } = req.params;
     const updates = req.body;
 
+    // If password is being updated, hash it
+    if (updates.password && updates.password.trim() !== "") {
+      updates.passwordHash = bcryptjs.hashSync(updates.password, 10);
+      delete updates.password; // Remove password from updates object
+    }
+
     // If planId is being updated, calculate plan expiration date
     if (updates.planId) {
       const plan = await storage.getPlan(updates.planId);
@@ -142,11 +148,11 @@ adminRouter.get("/stats", async (req, res) => {
 // Create new user
 adminRouter.post("/users", async (req, res) => {
   try {
-    const { name, email, phone, planId } = req.body;
+    const { name, email, phone, planId, password } = req.body;
 
     // Validate required fields
-    if (!name || !email) {
-      return res.status(400).json({ error: "Name and email are required" });
+    if (!name || !email || !password) {
+      return res.status(400).json({ error: "Name, email and password are required" });
     }
 
     // Check if user already exists
@@ -162,6 +168,7 @@ adminRouter.post("/users", async (req, res) => {
       phone: phone || null,
       role: "USER",
       isActive: true,
+      passwordHash: bcryptjs.hashSync(password, 10), // Use manual password
     };
 
     // If planId is provided, set plan details
@@ -180,10 +187,6 @@ adminRouter.post("/users", async (req, res) => {
       }
     }
 
-    // Generate a temporary password (user should change it later)
-    const tempPassword = Math.random().toString(36).slice(-8);
-    userData.passwordHash = bcryptjs.hashSync(tempPassword, 10);
-
     const newUser = await storage.createUser(userData);
 
     // Remove password hash from response
@@ -191,8 +194,7 @@ adminRouter.post("/users", async (req, res) => {
     
     res.status(201).json({ 
       message: "User created successfully",
-      user: userResponse,
-      tempPassword: tempPassword // Include temp password in response for admin
+      user: userResponse
     });
   } catch (error) {
     console.error("Error creating user:", error);
