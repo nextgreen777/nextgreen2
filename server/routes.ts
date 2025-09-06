@@ -70,6 +70,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Plans routes
+  app.get("/api/plans/:id", async (req, res) => {
+    try {
+      const plan = await storage.getPlan(req.params.id);
+      if (!plan) {
+        return res.status(404).json({ message: "Plan not found" });
+      }
+      res.json(plan);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to get plan" });
+    }
+  });
+
   // Change password endpoint
   app.patch("/api/user/:id/password", requireAuth, requireUserOwnership("id"), async (req, res) => {
     try {

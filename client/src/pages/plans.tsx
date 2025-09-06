@@ -23,16 +23,16 @@ export default function Plans() {
 
   // Fetch user's current plan data
   const { data: currentPlan, isLoading: planLoading } = useQuery({
-    queryKey: ["/api/plans", user.planId],
-    enabled: !!user.planId,
+    queryKey: ["/api/plans", user?.planId],
+    enabled: !!user?.planId,
   });
 
   // Calculate next billing date based on plan cycle
   const getNextBillingDate = () => {
-    if (!currentPlan || !user.planStartDate) return "";
+    if (!currentPlan || !user?.planStartDate) return "";
     
     const startDate = new Date(user.planStartDate);
-    const nextDate = addDays(startDate, currentPlan.cycleDays || 30);
+    const nextDate = addDays(startDate, (currentPlan as any)?.cycleDays || 30);
     
     return format(nextDate, "dd 'de' MMMM, yyyy", { locale: ptBR });
   };
@@ -49,10 +49,10 @@ export default function Plans() {
     }
     
     return {
-      name: currentPlan.name,
-      price: `R$ ${parseFloat(currentPlan.price).toFixed(2)}`,
-      cycle: currentPlan.cycleType === "mensal" ? "/mês" : 
-             currentPlan.cycleType === "semestral" ? "/semestre" : "/ano",
+      name: (currentPlan as any)?.name || "Plano",
+      price: `R$ ${parseFloat((currentPlan as any)?.price || "0").toFixed(2)}`,
+      cycle: (currentPlan as any)?.cycleType === "mensal" ? "/mês" : 
+             (currentPlan as any)?.cycleType === "semestral" ? "/semestre" : "/ano",
       isActive: true
     };
   };
@@ -153,15 +153,15 @@ export default function Plans() {
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-gray-400">Requisições utilizadas</span>
                       <span className="text-sm font-medium">
-                        {user.requestsUsed || 0} / {currentPlan.requestLimit?.toLocaleString() || "Ilimitado"}
+                        {user?.requestsUsed || 0} / {(currentPlan as any)?.requestLimit?.toLocaleString() || "Ilimitado"}
                       </span>
                     </div>
                     <div className="w-full bg-gray-700 rounded-full h-2">
                       <div 
                         className="bg-primary h-2 rounded-full" 
                         style={{ 
-                          width: currentPlan.requestLimit 
-                            ? `${Math.min(((user.requestsUsed || 0) / currentPlan.requestLimit) * 100, 100)}%`
+                          width: (currentPlan as any)?.requestLimit 
+                            ? `${Math.min(((user?.requestsUsed || 0) / (currentPlan as any).requestLimit) * 100, 100)}%`
                             : "0%" 
                         }}
                       ></div>
@@ -216,137 +216,157 @@ export default function Plans() {
                 </Card>
               </motion.div>
 
-              {/* Pro Plan */}
+              {/* Monthly Plan */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.2 }}
               >
-                <Card className="border-2 border-primary p-6 h-full relative">
-                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
-                      {t("plans.mostPopular")}
-                    </span>
-                  </div>
+                <Card className="border border-border p-6 h-full">
                   <CardContent className="p-0">
                     <div className="text-center mb-6">
-                      <h3 className="text-xl font-bold mb-2">{t("plans.proPlan")}</h3>
-                      <div className="text-3xl font-bold text-primary mb-2">
-                        R$ 47<span className="text-sm font-normal">/mês</span>
+                      <h3 className="text-xl font-bold mb-2">Mensal</h3>
+                      <div className="text-3xl font-bold text-white mb-2">
+                        R$ 97,80<span className="text-sm font-normal">/mês</span>
                       </div>
-                      <p className="text-gray-400 text-sm">{t("plans.proDescription")}</p>
+                      <p className="text-gray-400 text-sm">Flexibilidade total para testar</p>
                     </div>
                     
                     <div className="space-y-3 mb-8">
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.proFeature1")}</span>
+                        <span className="text-sm">3.000 requisições por mês</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.proFeature2")}</span>
+                        <span className="text-sm">Análise IA de gráficos</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.proFeature3")}</span>
+                        <span className="text-sm">Chat integrado com GPT</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.proFeature4")}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.proFeature5")}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.proFeature6")}</span>
+                        <span className="text-sm">Suporte básico</span>
                       </div>
                     </div>
                     
                     <Button className="w-full">
-                      {t("plans.upgradeToPro")}
+                      Começar Agora
                     </Button>
                   </CardContent>
                 </Card>
               </motion.div>
 
-              {/* Premium Plan */}
+              {/* Semester Plan */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: 0.3 }}
               >
-                <Card className="border border-border p-6 h-full">
+                <Card className="border-2 border-primary p-6 h-full relative">
+                  <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                    <span className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-medium">
+                      Mais Popular
+                    </span>
+                  </div>
                   <CardContent className="p-0">
                     <div className="text-center mb-6">
-                      <h3 className="text-xl font-bold mb-2">{t("plans.premiumPlan")}</h3>
-                      <div className="text-3xl font-bold text-yellow-500 mb-2">
-                        R$ 97<span className="text-sm font-normal">/mês</span>
+                      <h3 className="text-xl font-bold mb-2">Semestral</h3>
+                      <div className="text-3xl font-bold text-primary mb-2">
+                        R$ 497,00<span className="text-sm font-normal">/6 meses</span>
                       </div>
-                      <p className="text-gray-400 text-sm">{t("plans.premiumDescription")}</p>
+                      <p className="text-gray-400 text-sm">Melhor custo-benefício</p>
+                      <div className="bg-green-600/20 text-green-400 px-2 py-1 rounded text-xs font-medium mt-2 inline-block">
+                        Economia de 33%
+                      </div>
                     </div>
                     
                     <div className="space-y-3 mb-8">
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature1")}</span>
+                        <span className="text-sm">15.000 requisições por semestre</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature2")}</span>
+                        <span className="text-sm">Análise IA de gráficos</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature3")}</span>
+                        <span className="text-sm">Chat integrado com GPT</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature4")}</span>
+                        <span className="text-sm">Suporte prioritário</span>
                       </div>
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature5")}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature6")}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature7")}</span>
-                      </div>
-                      <div className="flex items-center">
-                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">{t("plans.premiumFeature8")}</span>
+                        <span className="text-sm">Relatórios avançados</span>
                       </div>
                     </div>
                     
-                    <Button variant="outline" className="w-full">
-                      {t("plans.upgradeToPremium")}
+                    <Button className="w-full">
+                      Assinar Agora
                     </Button>
                   </CardContent>
                 </Card>
               </motion.div>
             </div>
 
-            {/* Annual Discount Banner */}
+            {/* Annual Plan */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.4 }}
-              className="mt-8"
+              className="mt-8 max-w-md mx-auto"
             >
-              <Card className="border border-primary/30 bg-primary/5 p-6">
-                <CardContent className="p-0 text-center">
-                  <h3 className="text-lg font-semibold mb-2">{t("plans.annualDiscount")}</h3>
-                  <p className="text-gray-400 mb-4">{t("plans.annualDiscountDescription")}</p>
-                  <Button variant="outline">
-                    {t("plans.viewAnnualPlans")}
+              <Card className="border border-border p-6">
+                <CardContent className="p-0">
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold mb-2">Anual</h3>
+                    <div className="text-3xl font-bold text-yellow-500 mb-2">
+                      R$ 897,00<span className="text-sm font-normal">/ano</span>
+                    </div>
+                    <p className="text-gray-400 text-sm">Máximo valor para profissionais</p>
+                    <div className="bg-yellow-600/20 text-yellow-400 px-2 py-1 rounded text-xs font-medium mt-2 inline-block">
+                      Economia de 42%
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-3 mb-8">
+                    <div className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">40.000 requisições por ano</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Análise IA de gráficos</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Chat integrado com GPT</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Suporte VIP</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Relatórios avançados</span>
+                    </div>
+                    <div className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Acesso a recursos beta</span>
+                    </div>
+                  </div>
+                  
+                  <Button className="w-full">
+                    Assinar Anual
                   </Button>
                 </CardContent>
               </Card>
             </motion.div>
+
           </motion.div>
         </div>
       </div>

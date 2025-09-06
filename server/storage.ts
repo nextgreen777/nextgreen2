@@ -79,7 +79,7 @@ export class MemStorage implements IStorage {
     this.plans.set(freePlan.id, freePlan);
     this.plans.set(proPlan.id, proPlan);
 
-    // Create current authenticated user based on real data
+    // Reset all users to free plan - start fresh
     const currentUser: User = {
       id: "fd7a181a-6a3a-4315-8e7b-8b0ab2d8e079",
       email: "user@example.com",
@@ -87,7 +87,7 @@ export class MemStorage implements IStorage {
       phone: "+5511999999999",
       passwordHash: "password123",
       role: "USER",
-      planId: freePlan.id,
+      planId: null, // Reset to no plan (free tier)
       language: "pt",
       timezone: "UTC-3",
       currency: "BRL",

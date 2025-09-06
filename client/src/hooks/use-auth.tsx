@@ -13,6 +13,10 @@ interface User {
   defaultRisk?: string;
   defaultBalance?: string;
   tradingStyle?: string;
+  planId?: string | null;
+  planStartDate?: string | Date | null;
+  requestsUsed?: number;
+  cycleStartDate?: string | Date | null;
 }
 
 interface AuthContextType {
