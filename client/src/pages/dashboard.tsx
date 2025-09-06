@@ -6,7 +6,6 @@ import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChatWidget } from "@/components/chat-widget";
 import { FacebookVerification } from "@/components/facebook-verification";
-import { FacebookTestCenter } from "@/components/facebook-test-center";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -271,12 +270,6 @@ export default function Dashboard() {
       {/* Chat Widget */}
       <ChatWidget />
       
-      {/* Facebook Test Center - Dev Only */}
-      {process.env.NODE_ENV === 'development' && (
-        <div className="fixed top-4 right-4 z-50 max-w-sm">
-          <FacebookTestCenter />
-        </div>
-      )}
     </div>
   );
 }
