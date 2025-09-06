@@ -131,7 +131,7 @@ export function Sidebar() {
         <img 
           src={logoUrl} 
           alt="NEXTGREEN Logo" 
-          className={`transition-all duration-200 ${isExpanded ? 'h-10 md:h-14 w-auto' : 'h-8 md:h-12 w-auto'}`}
+          className={`transition-all duration-300 hover:scale-105 ${isExpanded ? 'h-12 md:h-16 w-auto' : 'h-10 md:h-14 w-auto'}`}
         />
       </div>
       
@@ -183,7 +183,7 @@ export function Sidebar() {
         <img 
           src={logoUrl} 
           alt="NEXTGREEN Logo" 
-          className="h-10 md:h-14 w-auto"
+          className="h-12 md:h-16 w-auto transition-all duration-300 hover:scale-105"
         />
       </div>
       

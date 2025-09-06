@@ -25,12 +25,12 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
 
   return (
     <nav className="border-b border-gray-800 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto flex items-center justify-between h-20">
         <div className="flex items-center space-x-2">
           <img 
             src={logoUrl} 
             alt="NEXTGREEN Logo" 
-            className="h-10 md:h-16 w-auto"
+            className="h-12 md:h-20 w-auto transition-all duration-300 hover:scale-105"
           />
         </div>
         
