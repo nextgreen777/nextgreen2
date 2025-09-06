@@ -125,7 +125,6 @@ export default function Dashboard() {
             <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-0" data-testid="text-page-title">{t("nav.dashboard")}</h1>
             <div className="hidden lg:flex items-center space-x-4">
               <LanguageSwitcher />
-              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>
         </div>
