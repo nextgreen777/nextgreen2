@@ -9,8 +9,11 @@ interface UsageStatus {
   requestsUsed: number;
   requestLimit: number;
   planName: string;
-  remainingDays?: number;
+  daysRemaining?: number;
+  planStatus?: string;
+  planExpiresAt?: string;
   cycleType?: string;
+  percentageUsed: number;
 }
 
 export function UsageIndicator() {
@@ -103,6 +106,40 @@ export function UsageIndicator() {
             <span>Ciclo: {usage.cycleType}</span>
           )}
         </div>
+
+        {/* Plan expiration info */}
+        {usage.planExpiresAt && usage.daysRemaining !== undefined && (
+          <div className="flex justify-between text-xs">
+            <span className="text-muted-foreground">Plano expira em:</span>
+            <span className={`font-medium ${
+              usage.planStatus === 'expired' ? 'text-red-500' :
+              usage.planStatus === 'warning' ? 'text-yellow-500' :
+              'text-green-500'
+            }`}>
+              {usage.daysRemaining === 0 ? 'Hoje' :
+               usage.daysRemaining === 1 ? 'Amanhã' :
+               `${usage.daysRemaining} dias`}
+            </span>
+          </div>
+        )}
+
+        {usage.planStatus === 'expired' && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm">
+            <p className="text-red-800 font-medium">Plano Expirado!</p>
+            <p className="text-red-700">
+              Seu plano expirou. Renove agora para continuar usando todos os recursos.
+            </p>
+          </div>
+        )}
+
+        {usage.planStatus === 'warning' && usage.daysRemaining && usage.daysRemaining <= 3 && (
+          <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-sm">
+            <p className="text-yellow-800 font-medium">Plano expirando!</p>
+            <p className="text-yellow-700">
+              Seu plano expira em {usage.daysRemaining} dias. Considere renovar.
+            </p>
+          </div>
+        )}
 
         {usagePercentage >= 90 && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3 text-sm">

@@ -63,6 +63,25 @@ export const getUserUsage = async (userId: string) => {
     }
 
     const plan = await storage.getPlan(user.planId);
+    
+    // Calculate days remaining
+    let daysRemaining = 0;
+    let planStatus = 'no-plan';
+    
+    if (user.planExpiresAt) {
+      const now = new Date();
+      const expirationDate = new Date(user.planExpiresAt);
+      const timeDiff = expirationDate.getTime() - now.getTime();
+      daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
+      
+      if (daysRemaining < 0) {
+        planStatus = 'expired';
+      } else if (daysRemaining <= 7) {
+        planStatus = 'warning';
+      } else {
+        planStatus = 'active';
+      }
+    }
 
     return {
       requestsUsed: user.requestsUsed || 0,
@@ -70,6 +89,9 @@ export const getUserUsage = async (userId: string) => {
       planName: plan?.name || "Free",
       cycleType: plan?.cycleType || "mensal",
       cycleStartDate: user.cycleStartDate,
+      planExpiresAt: user.planExpiresAt,
+      daysRemaining: Math.max(0, daysRemaining), // Don't show negative days
+      planStatus: planStatus,
       percentageUsed: plan?.requestLimit 
         ? Math.round(((user.requestsUsed || 0) / plan.requestLimit) * 100)
         : 0
