@@ -125,15 +125,15 @@ export function Sidebar() {
   const DesktopSidebarContent = () => (
     <div className="h-full flex flex-col">
       {/* Logo */}
-      <div className={`flex items-center mb-8 transition-all duration-200 ${
-        isExpanded ? 'space-x-3 px-1' : 'justify-center'
-      }`}>
-        <img 
-          src={logoUrl} 
-          alt="NEXTGREEN Logo" 
-          className={`transition-all duration-300 hover:scale-105 ${isExpanded ? 'h-16 md:h-20 w-auto' : 'h-14 md:h-18 w-auto'}`}
-        />
-      </div>
+      {isExpanded && (
+        <div className="flex items-center space-x-3 px-1 mb-8 transition-all duration-200">
+          <img 
+            src={logoUrl} 
+            alt="NEXTGREEN Logo" 
+            className="h-16 md:h-20 w-auto transition-all duration-300 hover:scale-105"
+          />
+        </div>
+      )}
       
       {/* Navigation */}
       <nav className="flex-1">
