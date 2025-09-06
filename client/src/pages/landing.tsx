@@ -296,22 +296,31 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.whatTradersSay")}</h2>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">O que nossos traders estão dizendo</h2>
           </motion.div>
           
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="grid md:grid-cols-3 gap-8">
             {[
               {
-                name: t("testimonials.name1"),
-                role: t("testimonials.role1"),
-                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400",
-                quote: t("testimonials.quote1")
+                name: "Lucas Silva",
+                role: "Day Trader",
+                age: "28 anos",
+                image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+                quote: "Em 3 meses usando o ScreenTrade, consegui aumentar minha taxa de acerto de 55% para 78%. A IA consegue detectar padrões que eu nem percebia antes!"
               },
               {
-                name: t("testimonials.name2"),
-                role: t("testimonials.role2"),
-                image: "https://images.unsplash.com/photo-1494790108755-2616b612b950?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=400&h=400",
-                quote: t("testimonials.quote2")
+                name: "Ana Rodrigues", 
+                role: "Swing Trader",
+                age: "25 anos",
+                image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+                quote: "Trabalho o dia todo e só consigo operar à noite. O ScreenTrade me ajuda a identificar as melhores oportunidades em poucos minutos. Já fiz mais de R$ 15.000 só este mês!"
+              },
+              {
+                name: "Pedro Costa",
+                role: "Scalper",
+                age: "29 anos", 
+                image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+                quote: "Como scalper, velocidade é tudo. A análise instantânea da IA me permite entrar e sair das operações no timing perfeito. Já eliminei 90% dos meus prejuízos!"
               }
             ].map((testimonial, index) => (
               <motion.div
@@ -335,11 +344,11 @@ export default function Landing() {
                           {testimonial.name}
                         </div>
                         <div className="text-sm text-gray-400" data-testid={`text-testimonial-role-${index}`}>
-                          {testimonial.role}
+                          {testimonial.role} • {testimonial.age}
                         </div>
                       </div>
                       <div className="ml-auto bg-green-500 text-black px-2 py-1 rounded-md text-xs font-medium">
-                        {t("testimonials.verified")}
+                        ✓ Verificado
                       </div>
                     </div>
                     <p className="text-gray-300 italic" data-testid={`text-testimonial-quote-${index}`}>
