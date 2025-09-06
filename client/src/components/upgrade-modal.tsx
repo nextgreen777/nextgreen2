@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Check, X, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -21,9 +21,6 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
           <DialogTitle className="text-2xl font-bold text-center">
             🚀 Limite Atingido - Faça Upgrade!
           </DialogTitle>
-          <DialogDescription className="text-gray-400 text-center">
-            Escolha um plano para continuar analisando seus gráficos
-          </DialogDescription>
         </DialogHeader>
         
         <div className="p-6">

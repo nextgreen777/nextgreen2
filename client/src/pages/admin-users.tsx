@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -94,11 +94,7 @@ export default function AdminUsers() {
   };
 
   const handleSaveUser = async () => {
-    // Validação simples e direta
-    const name = (editForm.name || "").trim();
-    const email = (editForm.email || "").trim();
-    
-    if (name.length === 0 || email.length === 0) {
+    if (!editForm.name || !editForm.email) {
       toast({
         title: "Erro",
         description: "Nome e email são obrigatórios",
@@ -121,13 +117,7 @@ export default function AdminUsers() {
         // Update existing user
         await apiRequest(`/api/admin/users/${selectedUser.id}`, {
           method: "PATCH",
-          body: JSON.stringify({
-            name,
-            email,
-            phone: editForm.phone || "",
-            planId: editForm.planId || "",
-            password: editForm.password || ""
-          }),
+          body: JSON.stringify(editForm),
         });
         toast({
           title: "Sucesso",
@@ -145,13 +135,8 @@ export default function AdminUsers() {
         });
       }
 
-      // Limpar estado do formulário e campo de pesquisa
       setIsUserDialogOpen(false);
-      setSelectedUser(null);
-      setEditForm({ name: "", email: "", phone: "", planId: "", password: "" });
-      
-      // Force reload data by refetching from server
-      await fetchData();
+      fetchData();
     } catch (error: any) {
       toast({
         title: "Erro",
@@ -186,8 +171,8 @@ export default function AdminUsers() {
   const openEditDialog = (user: User) => {
     setSelectedUser(user);
     setEditForm({
-      name: user.name || "",
-      email: user.email || "",
+      name: user.name,
+      email: user.email,
       phone: user.phone || "",
       planId: user.planId || "",
       password: "", // Senha vazia para edição - será opcional
@@ -519,9 +504,6 @@ export default function AdminUsers() {
               <DialogTitle>
                 {selectedUser ? "Editar Usuário" : "Novo Usuário"}
               </DialogTitle>
-              <DialogDescription className="text-gray-400">
-                {selectedUser ? "Atualize as informações do usuário" : "Preencha os dados para criar um novo usuário"}
-              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>

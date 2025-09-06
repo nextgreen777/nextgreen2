@@ -36,7 +36,6 @@ adminRouter.patch("/users/:userId", async (req, res) => {
   try {
     const { userId } = req.params;
     const updates = req.body;
-    
 
     // If password is being updated, hash it
     if (updates.password && updates.password.trim() !== "") {
