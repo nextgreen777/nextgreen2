@@ -4,6 +4,7 @@ import { requireAuth, requireAdmin } from "../middleware";
 import { db } from "../db";
 import { activityLogger } from "../activity-logger";
 import { metricsTracker } from "../metrics-tracker";
+import bcryptjs from "bcryptjs";
 
 export const adminRouter = Router();
 
@@ -164,7 +165,7 @@ adminRouter.post("/users", async (req, res) => {
     };
 
     // If planId is provided, set plan details
-    if (planId && planId !== "none") {
+    if (planId && planId !== "none" && planId !== "") {
       const plan = await storage.getPlan(planId);
       if (plan) {
         const now = new Date();
@@ -181,7 +182,7 @@ adminRouter.post("/users", async (req, res) => {
 
     // Generate a temporary password (user should change it later)
     const tempPassword = Math.random().toString(36).slice(-8);
-    userData.passwordHash = require('bcryptjs').hashSync(tempPassword, 10);
+    userData.passwordHash = bcryptjs.hashSync(tempPassword, 10);
 
     const newUser = await storage.createUser(userData);
 
