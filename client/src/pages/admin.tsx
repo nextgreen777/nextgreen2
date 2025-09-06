@@ -47,11 +47,14 @@ export default function AdminPanel() {
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", planId: "" });
   const { toast } = useToast();
-  const { user, logout } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
 
   // Proteção de rota - apenas admins
   useEffect(() => {
+    // Aguarda o carregamento do estado de autenticação
+    if (authLoading) return;
+    
     if (!user) {
       setLocation("/admin/login");
       return;
@@ -65,7 +68,19 @@ export default function AdminPanel() {
       setLocation("/dashboard");
       return;
     }
-  }, [user, setLocation, toast]);
+  }, [user, loading, setLocation, toast]);
+
+  // Loading state - aguarda autenticação
+  if (authLoading) {
+    return (
+      <div className="dashboard-bg text-white min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-gray-400">Verificando permissões...</p>
+        </div>
+      </div>
+    );
+  }
 
   // Se não estiver logado, será redirecionado para /admin/login pelo useEffect
   if (!user) {

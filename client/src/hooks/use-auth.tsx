@@ -21,6 +21,7 @@ interface User {
 
 interface AuthContextType {
   user: User | null;
+  loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (name: string, email: string, phone: string, password: string) => Promise<void>;
   logout: () => void;
@@ -34,6 +35,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     // Check for saved auth in localStorage
@@ -47,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem("screenTrade:user"); // Clean old format
       }
     }
+    setLoading(false);
   }, []);
 
   const login = async (email: string, password: string) => {
@@ -162,7 +165,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, updateUser, refreshUser, incrementRequestCount, canAnalyze }}>
+    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, refreshUser, incrementRequestCount, canAnalyze }}>
       {children}
     </AuthContext.Provider>
   );
