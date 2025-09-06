@@ -112,7 +112,6 @@ export function ChartHelpModal() {
               <li>• Use imagens de boa qualidade e resolução</li>
               <li>• Evite gráficos muito "zoomed" ou muito amplos</li>
               <li>• Prefira plataformas populares (MT4, MT5, TradingView)</li>
-              <li>• Remova elementos desnecessários: Capture apenas a área do gráfico, sem barras de navegação, menus ou taskbars</li>
               <li>• A análise funciona melhor com pelo menos 20-30 velas visíveis</li>
             </ul>
           </div>
