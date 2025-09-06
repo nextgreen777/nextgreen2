@@ -201,6 +201,17 @@ export const checkAnalysisLimit = async (req: Request, res: Response, next: Next
 
 // Helper function to get current cycle start date
 function getCurrentCycleStart(user: any): Date {
+  const now = new Date();
+  
+  // For free users, use beginning of current month as cycle start
+  if (!user.planId) {
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    console.log(`Free user cycle start: ${monthStart.toISOString()}`);
+    return monthStart;
+  }
+  
+  // For paid users, use their cycle start date or current date
   const cycleStart = user.cycleStartDate ? new Date(user.cycleStartDate) : new Date();
+  console.log(`Paid user cycle start: ${cycleStart.toISOString()}`);
   return cycleStart;
 }

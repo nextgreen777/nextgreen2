@@ -249,10 +249,17 @@ export class MemStorage implements IStorage {
 
   async getAnalysisCount(userId: string, cycleStart: Date): Promise<number> {
     const userAnalyses = Array.from(this.chartAnalyses.values())
-      .filter(analysis => 
-        analysis.userId === userId && 
-        analysis.createdAt >= cycleStart
-      );
+      .filter(analysis => {
+        const analysisDate = analysis.createdAt ? new Date(analysis.createdAt) : new Date();
+        const isUserMatch = analysis.userId === userId;
+        const isAfterCycleStart = analysisDate >= cycleStart;
+        
+        console.log(`Analysis check: userId=${analysis.userId}, userMatch=${isUserMatch}, date=${analysisDate.toISOString()}, cycleStart=${cycleStart.toISOString()}, afterCycle=${isAfterCycleStart}`);
+        
+        return isUserMatch && isAfterCycleStart;
+      });
+    
+    console.log(`Total analyses found for user ${userId}: ${userAnalyses.length}`);
     return userAnalyses.length;
   }
 
