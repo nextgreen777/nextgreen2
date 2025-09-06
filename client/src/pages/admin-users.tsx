@@ -94,7 +94,11 @@ export default function AdminUsers() {
   };
 
   const handleSaveUser = async () => {
+    // Debug: verificar valores do formulário
+    console.log("🔍 Valores do formulário:", editForm);
+    
     if (!editForm.name || !editForm.email) {
+      console.error("❌ Validação falhou:", { name: editForm.name, email: editForm.email });
       toast({
         title: "Erro",
         description: "Nome e email são obrigatórios",
@@ -174,18 +178,20 @@ export default function AdminUsers() {
   };
 
   const openEditDialog = (user: User) => {
+    console.log("🔧 Abrindo edição para usuário:", user);
     setSelectedUser(user);
-    setEditForm({
+    
+    const formData = {
       name: user.name,
       email: user.email,
       phone: user.phone || "",
       planId: user.planId || "",
       password: "", // Senha vazia para edição - será opcional
-    });
-    setIsUserDialogOpen(true);
+    };
     
-    // Garantir que o campo de pesquisa não seja alterado ao editar usuário
-    // O searchTerm deve permanecer como estava
+    console.log("📝 Formulário preenchido com:", formData);
+    setEditForm(formData);
+    setIsUserDialogOpen(true);
   };
 
   const openCreateDialog = () => {
