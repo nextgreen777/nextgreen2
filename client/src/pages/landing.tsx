@@ -363,49 +363,187 @@ export default function Landing() {
             viewport={{ once: true }}
             className="text-center mb-16"
           >
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">{t("landing.simplePricing")}</h2>
-            <p className="text-xl text-gray-300">{t("pricing.onePlan")}</p>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4">Planos de Assinatura</h2>
+            <p className="text-xl text-gray-300">Escolha o plano perfeito para seu estilo de trading</p>
           </motion.div>
           
-          <div className="max-w-lg mx-auto">
-            <Card className="p-8 bg-secondary border border-border relative">
-              <CardContent className="p-0">
-                <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold mb-2">{t("pricing.proPlan")}</h3>
-                  <div className="text-4xl font-bold text-primary mb-2">
-                    $19.99<span className="text-lg text-gray-400">{t("pricing.perMonth")}</span>
+          <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            {/* Plano Mensal */}
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              viewport={{ once: true }}
+            >
+              <Card className="p-8 bg-secondary border border-border relative h-full">
+                <CardContent className="p-0">
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold mb-2">Mensal</h3>
+                    <div className="text-3xl font-bold text-primary mb-2">
+                      R$97,80<span className="text-sm text-gray-400">/mês</span>
+                    </div>
+                    <p className="text-gray-400">Flexibilidade total para testar</p>
                   </div>
-                  <p className="text-gray-400">{t("pricing.tradeAsAPro")}</p>
-                </div>
-                
-                <ul className="space-y-4 mb-8">
-                  {[
-                    t("pricing.feature1"),
-                    t("pricing.feature2"),
-                    t("pricing.feature3"),
-                    t("pricing.feature4"),
-                    t("pricing.feature5"),
-                    t("pricing.feature6"),
-                    t("pricing.feature7"),
-                    t("pricing.feature8")
-                  ].map((feature, index) => (
-                    <li key={feature} className="flex items-center">
-                      <Check className="w-5 h-5 text-green-500 mr-3" />
-                      <span data-testid={`text-feature-${index}`}>{feature}</span>
+                  
+                  <ul className="space-y-3 mb-8">
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">3.000 requisições por mês</span>
                     </li>
-                  ))}
-                </ul>
-                
-                <Button 
-                  onClick={() => setAuthModal("signup")} 
-                  className="w-full py-3"
-                  data-testid="button-start-trial"
-                >
-                  {t("pricing.startFreeTrial")}
-                </Button>
-              </CardContent>
-            </Card>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Análise IA de gráficos</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Chat integrado com GPT</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Suporte básico</span>
+                    </li>
+                  </ul>
+                  
+                  <Button 
+                    onClick={() => setAuthModal("signup")} 
+                    className="w-full py-3"
+                    variant="outline"
+                    data-testid="button-mensal-plan"
+                  >
+                    Começar Agora
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Plano Semestral - Popular */}
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
+              viewport={{ once: true }}
+            >
+              <Card className="p-8 bg-gradient-to-b from-primary/20 to-secondary border-2 border-primary relative h-full">
+                <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                  <span className="bg-primary text-primary-foreground px-4 py-1 rounded-full text-sm font-semibold">
+                    Mais Popular
+                  </span>
+                </div>
+                <CardContent className="p-0">
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold mb-2">Semestral</h3>
+                    <div className="text-3xl font-bold text-primary mb-2">
+                      R$497,00<span className="text-sm text-gray-400">/6 meses</span>
+                    </div>
+                    <p className="text-gray-400">Melhor custo-benefício</p>
+                    <p className="text-xs text-green-400 mt-1">Economia de 33%</p>
+                  </div>
+                  
+                  <ul className="space-y-3 mb-8">
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">15.000 requisições por semestre</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Análise IA de gráficos</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Chat integrado com GPT</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Suporte prioritário</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Relatórios avançados</span>
+                    </li>
+                  </ul>
+                  
+                  <Button 
+                    onClick={() => setAuthModal("signup")} 
+                    className="w-full py-3"
+                    data-testid="button-semestral-plan"
+                  >
+                    Assinar Agora
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* Plano Anual */}
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.3 }}
+              viewport={{ once: true }}
+            >
+              <Card className="p-8 bg-secondary border border-border relative h-full">
+                <CardContent className="p-0">
+                  <div className="text-center mb-6">
+                    <h3 className="text-xl font-bold mb-2">Anual</h3>
+                    <div className="text-3xl font-bold text-primary mb-2">
+                      R$897,00<span className="text-sm text-gray-400">/ano</span>
+                    </div>
+                    <p className="text-gray-400">Máximo valor para profissionais</p>
+                    <p className="text-xs text-green-400 mt-1">Economia de 42%</p>
+                  </div>
+                  
+                  <ul className="space-y-3 mb-8">
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">40.000 requisições por ano</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Análise IA de gráficos</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Chat integrado com GPT</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Suporte VIP</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Relatórios avançados</span>
+                    </li>
+                    <li className="flex items-center">
+                      <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                      <span className="text-sm">Acesso a recursos beta</span>
+                    </li>
+                  </ul>
+                  
+                  <Button 
+                    onClick={() => setAuthModal("signup")} 
+                    className="w-full py-3"
+                    variant="outline"
+                    data-testid="button-anual-plan"
+                  >
+                    Assinar Anual
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
           </div>
+
+          {/* Garantia */}
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            viewport={{ once: true }}
+            className="text-center mt-12"
+          >
+            <div className="inline-flex items-center gap-2 bg-green-500/10 border border-green-500/20 rounded-full px-6 py-3">
+              <Check className="w-5 h-5 text-green-500" />
+              <span className="text-green-400 font-medium">Garantia de 7 dias ou seu dinheiro de volta</span>
+            </div>
+          </motion.div>
         </div>
       </section>
 
@@ -499,8 +637,24 @@ export default function Landing() {
             </div>
           </div>
           
-          <div className="border-t border-gray-800 mt-12 pt-8 text-center text-gray-400">
-            <p>{t("footer.copyright")}</p>
+          <div className="border-t border-gray-800 mt-12 pt-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+              <div className="flex items-center gap-2">
+                <div className="w-6 h-6 bg-primary rounded flex items-center justify-center text-xs font-bold">
+                  ST
+                </div>
+                <p className="text-gray-400">
+                  © 2025 <span className="text-white font-medium">ScreenTrade</span>. Todos os direitos reservados.
+                </p>
+              </div>
+              <div className="flex items-center gap-6 text-sm text-gray-500">
+                <span>Desenvolvido com ❤️ para traders</span>
+                <div className="flex items-center gap-1">
+                  <span>Powered by</span>
+                  <span className="text-primary font-semibold">OpenAI GPT</span>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
