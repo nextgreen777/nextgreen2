@@ -294,10 +294,6 @@ export default function AdminPanel() {
               <Users className="w-4 h-4 mr-2" />
               Usuários
             </TabsTrigger>
-            <TabsTrigger value="settings" className="data-[state=active]:bg-primary">
-              <Settings className="w-4 h-4 mr-2" />
-              Configurações
-            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="users">
@@ -441,10 +437,6 @@ export default function AdminPanel() {
             </Dialog>
           </TabsContent>
 
-          <TabsContent value="settings">
-            {/* Facebook SDK Configuration */}
-            <FacebookConfig />
-          </TabsContent>
         </Tabs>
       </div>
     </div>
