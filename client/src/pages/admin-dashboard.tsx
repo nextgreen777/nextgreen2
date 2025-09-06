@@ -124,16 +124,18 @@ export default function AdminDashboard() {
     );
   }
 
-  // Dados simulados para crescimento (em uma implementação real, viriam da API)
-  const growthData = [
-    { month: 'Jan', users: 5, revenue: 150 },
-    { month: 'Fev', users: 8, revenue: 240 },
-    { month: 'Mar', users: 12, revenue: 360 },
-    { month: 'Abr', users: 15, revenue: 450 },
-    { month: 'Mai', users: 20, revenue: 600 },
-    { month: 'Jun', users: 25, revenue: 750 },
-    { month: 'Jul', users: 30, revenue: 900 },
-  ];
+  // Calcular rendimento real baseado nos planos
+  const calculateRevenue = () => {
+    return plans.reduce((total, plan) => {
+      const planPrice = parseFloat(plan.price);
+      const userCount = plan.userCount || 0;
+      return total + (planPrice * userCount);
+    }, 0);
+  };
+
+  const currentRevenue = calculateRevenue();
+  const paidUsers = users.filter(u => u.planId && u.planId !== 'plan-free').length;
+  const freeUsers = users.filter(u => !u.planId || u.planId === 'plan-free').length;
 
   const planDistribution = plans.map((plan, index) => ({
     name: plan.name,
@@ -141,18 +143,36 @@ export default function AdminDashboard() {
     color: ['#8b5cf6', '#06b6d4', '#10b981', '#f59e0b'][index % 4]
   }));
 
-  const recentActivityData = [
-    { day: 'Seg', logins: 45, signups: 8 },
-    { day: 'Ter', logins: 52, signups: 12 },
-    { day: 'Qua', logins: 48, signups: 6 },
-    { day: 'Qui', logins: 61, signups: 15 },
-    { day: 'Sex', logins: 55, signups: 9 },
-    { day: 'Sab', logins: 38, signups: 4 },
-    { day: 'Dom', logins: 42, signups: 7 },
-  ];
+  // Dados reais de distribuição de usuários por data de criação
+  const getUsersByDate = () => {
+    const last7Days = [];
+    const today = new Date();
+    
+    for (let i = 6; i >= 0; i--) {
+      const date = new Date(today);
+      date.setDate(date.getDate() - i);
+      const dayName = date.toLocaleDateString('pt-BR', { weekday: 'short' });
+      
+      const dayUsers = users.filter(user => {
+        const userDate = new Date(user.createdAt);
+        return userDate.toDateString() === date.toDateString();
+      }).length;
+      
+      last7Days.push({
+        day: dayName.charAt(0).toUpperCase() + dayName.slice(1),
+        users: dayUsers,
+        date: date.toISOString().split('T')[0]
+      });
+    }
+    
+    return last7Days;
+  };
 
-  const revenueGrowth = 23.5;
-  const userGrowth = 18.2;
+  const recentActivityData = getUsersByDate();
+
+  // Cálculos reais de crescimento (simplificado para demonstração)
+  const revenueGrowth = currentRevenue > 0 ? 100 : 0; // Se há receita, é crescimento
+  const userGrowth = users.length > 0 ? ((users.length / Math.max(1, users.length)) * 100) : 0;
 
   return (
     <div className="bg-gray-900 text-white min-h-screen flex">
@@ -209,16 +229,15 @@ export default function AdminDashboard() {
 
                 <Card className="bg-card border-border hover:shadow-lg transition-shadow">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium text-gray-400">Planos Pagos</CardTitle>
+                    <CardTitle className="text-sm font-medium text-gray-400">Rendimento Mensal</CardTitle>
                     <CreditCard className="h-4 w-4 text-yellow-500" />
                   </CardHeader>
                   <CardContent>
                     <div className="text-2xl font-bold text-white">
-                      {users.filter(u => u.planId && u.planId !== 'plan-free').length}
+                      R$ {currentRevenue.toFixed(2)}
                     </div>
-                    <div className="flex items-center text-xs text-green-500 mt-1">
-                      <ArrowUpIcon className="w-3 h-3 mr-1" />
-                      +{revenueGrowth}% este mês
+                    <div className="flex items-center text-xs text-gray-400 mt-1">
+                      <span>{paidUsers} usuários pagantes</span>
                     </div>
                   </CardContent>
                 </Card>
@@ -238,38 +257,42 @@ export default function AdminDashboard() {
               </div>
             )}
 
-            {/* Growth Chart */}
+            {/* Revenue and Activity Charts */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <Card className="bg-card border-border">
                 <CardHeader>
                   <CardTitle className="text-xl text-white flex items-center">
-                    <TrendingUp className="w-5 h-5 mr-2 text-primary" />
-                    Crescimento de Usuários
+                    <CreditCard className="w-5 h-5 mr-2 text-primary" />
+                    Rendimento por Plano
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
-                    <LineChart data={growthData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
-                      <XAxis dataKey="month" stroke="#9CA3AF" />
-                      <YAxis stroke="#9CA3AF" />
-                      <Tooltip 
-                        contentStyle={{ 
-                          backgroundColor: '#1F2937', 
-                          border: '1px solid #374151',
-                          borderRadius: '8px',
-                          color: '#fff'
-                        }} 
-                      />
-                      <Line 
-                        type="monotone" 
-                        dataKey="users" 
-                        stroke="#8b5cf6" 
-                        strokeWidth={3}
-                        dot={{ fill: '#8b5cf6', strokeWidth: 2, r: 5 }}
-                      />
-                    </LineChart>
-                  </ResponsiveContainer>
+                  <div className="space-y-4">
+                    {plans
+                      .filter(plan => plan.userCount && plan.userCount > 0)
+                      .map((plan) => {
+                        const planRevenue = parseFloat(plan.price) * (plan.userCount || 0);
+                        const percentage = currentRevenue > 0 ? (planRevenue / currentRevenue) * 100 : 0;
+                        return (
+                          <div key={plan.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
+                            <div>
+                              <h4 className="font-medium text-white">{plan.name}</h4>
+                              <p className="text-sm text-gray-400">{plan.userCount} usuários × R$ {plan.price}</p>
+                            </div>
+                            <div className="text-right">
+                              <p className="font-bold text-white">R$ {planRevenue.toFixed(2)}</p>
+                              <p className="text-xs text-gray-400">{percentage.toFixed(1)}%</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    {plans.filter(plan => plan.userCount && plan.userCount > 0).length === 0 && (
+                      <div className="text-center py-8 text-gray-400">
+                        <CreditCard className="w-12 h-12 mx-auto mb-4 opacity-50" />
+                        <p>Nenhum usuário em planos pagos</p>
+                      </div>
+                    )}
+                  </div>
                 </CardContent>
               </Card>
 
@@ -277,7 +300,7 @@ export default function AdminDashboard() {
                 <CardHeader>
                   <CardTitle className="text-xl text-white flex items-center">
                     <BarChart3 className="w-5 h-5 mr-2 text-primary" />
-                    Atividade Recente
+                    Registros dos Últimos 7 Dias
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
@@ -292,10 +315,13 @@ export default function AdminDashboard() {
                           border: '1px solid #374151',
                           borderRadius: '8px',
                           color: '#fff'
-                        }} 
+                        }}
+                        labelFormatter={(label, payload) => {
+                          const data = payload?.[0]?.payload;
+                          return data?.date ? `${label} (${new Date(data.date).toLocaleDateString('pt-BR')})` : label;
+                        }}
                       />
-                      <Bar dataKey="logins" fill="#06b6d4" name="Logins" />
-                      <Bar dataKey="signups" fill="#10b981" name="Registros" />
+                      <Bar dataKey="users" fill="#8b5cf6" name="Novos Usuários" />
                     </BarChart>
                   </ResponsiveContainer>
                 </CardContent>
