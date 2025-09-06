@@ -42,21 +42,36 @@ export default function Plans() {
 
   // Calculate remaining time for current plan
   const getRemainingTime = () => {
-    if (!currentPlan || !user?.planStartDate) return "";
+    // For free plan users, show "Ilimitado"
+    if (!currentPlan) return "Ilimitado";
     
-    const startDate = new Date(user.planStartDate);
-    const endDate = addDays(startDate, (currentPlan as any)?.cycleDays || 30);
-    const now = new Date();
+    // If no plan start date, return error indicator
+    if (!user?.planStartDate) return "Data inválida";
     
-    const daysRemaining = differenceInDays(endDate, now);
-    
-    if (daysRemaining < 0) return "Expirado";
-    if (daysRemaining === 0) {
-      const hoursRemaining = differenceInHours(endDate, now);
-      return hoursRemaining > 0 ? `${hoursRemaining}h` : "Expira hoje";
+    try {
+      const startDate = new Date(user.planStartDate);
+      const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const endDate = addDays(startDate, cycleDays);
+      const now = new Date();
+      
+      // Check if dates are valid
+      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
+        return "Data inválida";
+      }
+      
+      const daysRemaining = differenceInDays(endDate, now);
+      
+      if (daysRemaining < 0) return "Expirado";
+      if (daysRemaining === 0) {
+        const hoursRemaining = differenceInHours(endDate, now);
+        return hoursRemaining > 0 ? `${hoursRemaining}h restantes` : "Expira hoje";
+      }
+      if (daysRemaining === 1) return "1 dia restante";
+      return `${daysRemaining} dias restantes`;
+    } catch (error) {
+      console.error("Error calculating remaining time:", error);
+      return "Erro no cálculo";
     }
-    if (daysRemaining === 1) return "1 dia";
-    return `${daysRemaining} dias`;
   };
 
   // Get plan display name and price in BRL
@@ -156,7 +171,7 @@ export default function Plans() {
                   <div>
                     <div className="text-gray-400 text-sm">Tempo Restante</div>
                     <div className="font-semibold" data-testid="text-time-remaining">
-                      {planInfo.isActive ? getRemainingTime() : "N/A"}
+                      {getRemainingTime()}
                     </div>
                   </div>
                 </div>
