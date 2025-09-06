@@ -14,7 +14,7 @@ import { useLocation } from "wouter";
 import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut, Settings, Calendar } from "lucide-react";
 import { FacebookConfig } from "@/components/facebook-config";
 import { calculateDaysRemaining, formatDaysRemaining, getPlanStatus } from "@/utils/plan-utils";
-import { Sidebar } from "@/components/sidebar";
+import { AdminSidebar } from "@/components/admin-sidebar";
 
 interface User {
   id: string;
@@ -223,7 +223,7 @@ export default function AdminPanel() {
 
   return (
     <div className="bg-gray-900 text-white min-h-screen flex">
-      <Sidebar />
+      <AdminSidebar />
       
       <div className="flex-1">
         {/* Topbar */}
