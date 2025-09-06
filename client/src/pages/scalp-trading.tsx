@@ -27,7 +27,7 @@ export default function ScalpTrading() {
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const { user, incrementRequestCount } = useAuth();
+  const { user, incrementRequestCount, canAnalyze } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -308,6 +308,8 @@ export default function ScalpTrading() {
                         onFileSelect={handleFileSelect}
                         onAnalyze={handleAnalyze}
                         isAnalyzing={analysisMutation.isPending}
+                        canAnalyze={canAnalyze()}
+                        onLimitExceeded={() => setShowUpgradeModal(true)}
                       />
                     )}
                     

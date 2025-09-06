@@ -9,9 +9,11 @@ interface ChartUploadProps {
   onFileSelect: (file: File) => void;
   onAnalyze?: () => void;
   isAnalyzing?: boolean;
+  canAnalyze?: boolean;
+  onLimitExceeded?: () => void;
 }
 
-export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: ChartUploadProps) {
+export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canAnalyze = true, onLimitExceeded }: ChartUploadProps) {
   const { t } = useLanguage();
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -109,12 +111,19 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false }: Ch
           </div>
           {onAnalyze && (
             <Button
-              onClick={onAnalyze}
+              onClick={() => {
+                if (!canAnalyze && onLimitExceeded) {
+                  onLimitExceeded();
+                } else {
+                  onAnalyze();
+                }
+              }}
               className="w-full mt-4"
-              disabled={isAnalyzing}
+              disabled={isAnalyzing || !canAnalyze}
               data-testid="button-analyze-chart"
             >
-              {isAnalyzing ? t("chartUpload.analyzing") : t("chartUpload.analyzeChart")}
+              {!canAnalyze ? "Limite Atingido - Upgrade Necessário" : 
+               isAnalyzing ? t("chartUpload.analyzing") : t("chartUpload.analyzeChart")}
             </Button>
           )}
         </CardContent>

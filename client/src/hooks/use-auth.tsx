@@ -27,6 +27,7 @@ interface AuthContextType {
   updateUser: (updates: Partial<User>) => Promise<void>;
   refreshUser: () => Promise<void>;
   incrementRequestCount: () => void;
+  canAnalyze: () => boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -146,8 +147,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  // Function to check if user can analyze more charts
+  const canAnalyze = () => {
+    if (!user) return false;
+    
+    // Free users have a limit of 5 analyses per month
+    if (!user.planId) {
+      const currentCount = user.requestsUsed || 0;
+      return currentCount < 5;
+    }
+    
+    // Paid users - check their plan limits (implement when plans are added)
+    return true;
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, updateUser, refreshUser, incrementRequestCount }}>
+    <AuthContext.Provider value={{ user, login, register, logout, updateUser, refreshUser, incrementRequestCount, canAnalyze }}>
       {children}
     </AuthContext.Provider>
   );
