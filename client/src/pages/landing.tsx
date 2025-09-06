@@ -14,6 +14,7 @@ import {
   BookOpen,
   Check,
   ChevronDown,
+  ChevronRight,
   Twitter,
   Linkedin,
   Mail,
@@ -752,72 +753,207 @@ export default function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-gray-800 px-4 sm:px-6 lg:px-8 py-16">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-4 gap-8">
-            <div>
-              <div className="flex items-center space-x-2 mb-4">
-                <img 
-                  src={logoUrl} 
-                  alt="NEXTGREEN Logo" 
-                  className="h-16 md:h-24 w-auto transition-all duration-300 hover:scale-105 filter brightness-110"
-                />
-              </div>
-              <p className="text-gray-400">{t("footer.tagline")}</p>
-            </div>
+      <footer className="relative border-t border-gray-800/50 bg-gradient-to-t from-black/50 to-transparent">
+        <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        <div className="relative px-4 sm:px-6 lg:px-8 py-20">
+          <div className="max-w-7xl mx-auto">
             
-            <div>
-              <h4 className="font-semibold mb-4">{t("footer.links")}</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><a href="#" className="hover:text-white transition-colors">{t("footer.home")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("footer.dashboard")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("footer.terms")}</a></li>
-                <li><a href="#" className="hover:text-white transition-colors">{t("footer.privacy")}</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h4 className="font-semibold mb-4">{t("footer.connect")}</h4>
-              <div className="flex space-x-4">
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  <Twitter className="w-5 h-5" />
-                </a>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  <Linkedin className="w-5 h-5" />
-                </a>
-                <a href="#" className="text-gray-400 hover:text-white transition-colors">
-                  <Mail className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
-            
-            <div>
-              <h4 className="font-semibold mb-4">{t("footer.language")}</h4>
-              <select className="bg-secondary text-white border border-border rounded-md px-3 py-2">
-                <option value="en">English</option>
-                <option value="pt">Português</option>
-                <option value="es">Español</option>
-              </select>
-            </div>
-          </div>
-          
-          <div className="border-t border-gray-800 mt-12 pt-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
-              <div className="flex items-center gap-2">
-                <img 
-                  src={logoUrl} 
-                  alt="NEXTGREEN Logo" 
-                  className="h-12 md:h-16 w-auto transition-all duration-300 hover:scale-105"
-                />
-                <p className="text-gray-400">
-                  © 2025 <span className="text-white font-medium">NEXTGREEN</span>. Todos os direitos reservados.
+            {/* Newsletter Section */}
+            <div className="mb-16 text-center">
+              <motion.div
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8 }}
+                viewport={{ once: true }}
+                className="max-w-2xl mx-auto"
+              >
+                <h3 className="text-2xl md:text-3xl font-bold mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                  Receba insights exclusivos de trading
+                </h3>
+                <p className="text-gray-400 mb-8">
+                  Estratégias, análises de mercado e dicas dos melhores traders diretamente no seu e-mail
                 </p>
+                <div className="flex flex-col sm:flex-row gap-4 max-w-md mx-auto">
+                  <input
+                    type="email"
+                    placeholder="Seu melhor e-mail"
+                    className="flex-1 bg-secondary/50 border border-border rounded-lg px-4 py-3 text-white placeholder-gray-400 focus:outline-none focus:border-primary transition-colors"
+                  />
+                  <button className="bg-primary hover:bg-primary/90 text-white px-8 py-3 rounded-lg font-semibold transition-all hover:scale-105 whitespace-nowrap">
+                    Quero receber
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* Footer Content */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 mb-12">
+              
+              {/* Brand Column */}
+              <div className="lg:col-span-2">
+                <div className="flex items-center space-x-3 mb-6">
+                  <img 
+                    src={logoUrl} 
+                    alt="NEXTGREEN Logo" 
+                    className="h-12 w-auto transition-all duration-300 hover:scale-105"
+                  />
+                  <div>
+                    <h4 className="text-xl font-bold text-white">NEXTGREEN</h4>
+                    <p className="text-primary text-sm">Trading Intelligence</p>
+                  </div>
+                </div>
+                <p className="text-gray-400 mb-6 leading-relaxed">
+                  Transformando traders iniciantes em profissionais através de análises inteligentes, 
+                  padrões avançados e estratégias comprovadas no mercado financeiro.
+                </p>
+                
+                {/* Social Media */}
+                <div className="flex space-x-4">
+                  <a 
+                    href="#" 
+                    className="group bg-secondary/50 hover:bg-primary/20 border border-border hover:border-primary/50 rounded-lg p-3 transition-all"
+                  >
+                    <Twitter className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" />
+                  </a>
+                  <a 
+                    href="#" 
+                    className="group bg-secondary/50 hover:bg-primary/20 border border-border hover:border-primary/50 rounded-lg p-3 transition-all"
+                  >
+                    <Linkedin className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" />
+                  </a>
+                  <a 
+                    href="#" 
+                    className="group bg-secondary/50 hover:bg-primary/20 border border-border hover:border-primary/50 rounded-lg p-3 transition-all"
+                  >
+                    <Mail className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors" />
+                  </a>
+                  <a 
+                    href="#" 
+                    className="group bg-secondary/50 hover:bg-primary/20 border border-border hover:border-primary/50 rounded-lg p-3 transition-all"
+                  >
+                    <div className="w-5 h-5 text-gray-400 group-hover:text-primary transition-colors">
+                      <svg viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 2.04c-5.5 0-9.96 4.46-9.96 9.96 0 4.41 2.87 8.17 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.71-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02.8-.22 1.65-.33 2.5-.33.85 0 1.7.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48C21.13 18.21 24 14.45 24 10c0-5.5-4.46-9.96-9.96-9.96z"/>
+                      </svg>
+                    </div>
+                  </a>
+                </div>
               </div>
-              <div className="flex items-center gap-6 text-sm text-gray-500">
-                <span>Desenvolvido com ❤️ para traders</span>
-                <div className="flex items-center gap-1">
-                  <span>Powered by</span>
-                  <span className="text-primary font-semibold">OpenAI GPT</span>
+
+              {/* Plataforma */}
+              <div>
+                <h4 className="font-bold text-white mb-6">Plataforma</h4>
+                <ul className="space-y-3">
+                  <li><a href="#features" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Análise de Charts
+                  </a></li>
+                  <li><a href="#pricing" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Calculadora de Risco
+                  </a></li>
+                  <li><a href="/dashboard" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Dashboard
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Journal de Trades
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Educação
+                  </a></li>
+                </ul>
+              </div>
+
+              {/* Suporte */}
+              <div>
+                <h4 className="font-bold text-white mb-6">Suporte</h4>
+                <ul className="space-y-3">
+                  <li><a href="#faq" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    FAQ
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Central de Ajuda
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Contato
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Status do Sistema
+                  </a></li>
+                  <li>
+                    <div className="flex items-center space-x-2 text-gray-400">
+                      <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                      <span className="text-sm">Todos os sistemas operacionais</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Legal */}
+              <div>
+                <h4 className="font-bold text-white mb-6">Legal</h4>
+                <ul className="space-y-3">
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Termos de Uso
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Política de Privacidade
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Cookies
+                  </a></li>
+                  <li><a href="#" className="text-gray-400 hover:text-primary transition-colors flex items-center group">
+                    <ChevronRight className="w-4 h-4 mr-2 transform group-hover:translate-x-1 transition-transform" />
+                    Licenças
+                  </a></li>
+                </ul>
+
+                {/* Language Selector */}
+                <div className="mt-6">
+                  <label className="block text-sm font-medium text-gray-400 mb-2">Idioma</label>
+                  <select className="w-full bg-secondary/50 border border-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors">
+                    <option value="pt">🇧🇷 Português</option>
+                    <option value="en">🇺🇸 English</option>
+                    <option value="es">🇪🇸 Español</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            
+            {/* Bottom Bar */}
+            <div className="border-t border-gray-800/50 pt-8">
+              <div className="flex flex-col lg:flex-row items-center justify-between gap-4">
+                <div className="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
+                  <p className="text-gray-400 text-sm">
+                    © 2025 <span className="text-white font-semibold">NEXTGREEN</span>. Todos os direitos reservados.
+                  </p>
+                  <div className="flex items-center gap-4 text-sm text-gray-500">
+                    <span className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
+                      Desenvolvido com ❤️ para traders
+                    </span>
+                  </div>
+                </div>
+                
+                <div className="flex items-center gap-6 text-sm text-gray-500">
+                  <span className="flex items-center gap-2">
+                    <Shield className="w-4 h-4 text-green-500" />
+                    SSL Protegido
+                  </span>
+                  <span className="flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-primary" />
+                    99.9% Uptime
+                  </span>
                 </div>
               </div>
             </div>
