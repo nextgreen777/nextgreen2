@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useLanguage } from "@/hooks/use-language";
 import { ChartAnalysisOverlay } from "@/components/chart-analysis-overlay";
+import { ChartHelpModal } from "@/components/chart-help-modal";
 
 interface ChartUploadProps {
   onFileSelect: (file: File) => void;
@@ -132,16 +133,22 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
   }
 
   return (
-    <div
-      className={`upload-zone ${dragActive ? "drag-over" : ""}`}
-      onDragEnter={handleDrag}
-      onDragLeave={handleDrag}
-      onDragOver={handleDrag}
-      onDrop={handleDrop}
-      data-testid="upload-zone"
-    >
-      <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-      <h3 className="text-lg font-semibold mb-2">{t("chartUpload.title")}</h3>
+    <div className="space-y-3">
+      {/* Botão de ajuda */}
+      <div className="flex justify-center">
+        <ChartHelpModal />
+      </div>
+      
+      <div
+        className={`upload-zone ${dragActive ? "drag-over" : ""}`}
+        onDragEnter={handleDrag}
+        onDragLeave={handleDrag}
+        onDragOver={handleDrag}
+        onDrop={handleDrop}
+        data-testid="upload-zone"
+      >
+        <Upload className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">{t("chartUpload.title")}</h3>
       <p className="text-gray-400 mb-4">
         {t("chartUpload.dragDrop")}
       </p>
@@ -162,6 +169,7 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
       <p className="text-xs text-gray-500 mt-2">
         {t("chartUpload.supportedFormats")}
       </p>
+      </div>
     </div>
   );
 }
