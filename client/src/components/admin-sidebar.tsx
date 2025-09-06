@@ -45,51 +45,9 @@ const getAdminTools = (): AdminSidebarItem[] => [
     path: "/admin/users",
     description: "Gerenciar contas de usuários"
   },
-  { 
-    id: "plans", 
-    title: "Planos", 
-    icon: CreditCard, 
-    path: "/admin/plans",
-    description: "Gerenciar planos e preços"
-  },
-  { 
-    id: "analytics", 
-    title: "Relatórios", 
-    icon: BarChart3, 
-    path: "/admin/reports",
-    description: "Estatísticas e análises"
-  },
 ];
 
 const getSystemTools = (): AdminSidebarItem[] => [
-  { 
-    id: "system-config", 
-    title: "Configurações", 
-    icon: Cog, 
-    path: "/admin/system",
-    description: "Configurações do sistema"
-  },
-  { 
-    id: "api-config", 
-    title: "APIs", 
-    icon: Key, 
-    path: "/admin/apis",
-    description: "OpenAI, Facebook, Stripe"
-  },
-  { 
-    id: "database", 
-    title: "Banco de Dados", 
-    icon: Database, 
-    path: "/admin/database",
-    description: "Gestão do banco"
-  },
-  { 
-    id: "logs", 
-    title: "Logs", 
-    icon: FileText, 
-    path: "/admin/logs",
-    description: "Auditoria e logs"
-  },
   { 
     id: "monitoring", 
     title: "Monitoramento", 
@@ -212,8 +170,8 @@ export function AdminSidebar() {
       
       {/* Navigation */}
       <nav className="flex-1">
-        <ExpandedSidebarSection title="Administração" items={getAdminTools()} />
-        <ExpandedSidebarSection title="Sistema" items={getSystemTools()} />
+        <ExpandedSidebarSection title="Painel Principal" items={getAdminTools()} />
+        <ExpandedSidebarSection title="Monitoramento" items={getSystemTools()} />
       </nav>
       
       {/* Bottom Section */}
@@ -225,27 +183,6 @@ export function AdminSidebar() {
           <LanguageSwitcher />
         </div>
         
-        {/* Settings Button */}
-        <button
-          onClick={() => setLocation("/admin/system")}
-          className={`w-full text-left rounded-lg hover:bg-gray-700 transition-all duration-200 text-gray-400 flex items-center group relative mb-2 ${
-            isExpanded ? 'px-3 py-2.5' : 'p-2 justify-center'
-          }`}
-          data-testid="admin-button-settings"
-        >
-          <Settings className={`w-5 h-5 flex-shrink-0 ${isExpanded ? 'mr-3' : ''} transition-all duration-200`} />
-          <span className={`transition-all duration-200 whitespace-nowrap overflow-hidden ${
-            isExpanded ? 'opacity-100 translate-x-0 w-auto' : 'opacity-0 -translate-x-2 w-0'
-          }`}>
-            Configurações
-          </span>
-          
-          {!isExpanded && (
-            <div className="absolute left-full ml-2 px-2 py-1 bg-gray-800 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50 whitespace-nowrap">
-              Configurações
-            </div>
-          )}
-        </button>
         
         {/* Logout Button */}
         <button
@@ -289,7 +226,7 @@ export function AdminSidebar() {
       <nav className="space-y-6">
         <div>
           <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">
-            Administração
+            Painel Principal
           </h3>
           <ul className="space-y-2">
             {getAdminTools().map((item) => (
