@@ -19,7 +19,7 @@ interface ChatMessage {
 }
 
 export function ChatWidget() {
-  const { user } = useAuth();
+  const { user, incrementRequestCount } = useAuth();
   const { toast } = useToast();
   const { trackChatInteraction } = useTradingTracking();
   const [isOpen, setIsOpen] = useState(false);
@@ -66,6 +66,9 @@ export function ChatWidget() {
         timestamp: new Date()
       };
       setMessages(prev => [...prev, assistantMessage]);
+      
+      // Increment request count in frontend to update UI immediately
+      incrementRequestCount();
     },
     onError: (error: any) => {
       console.error('Chat error:', error);
