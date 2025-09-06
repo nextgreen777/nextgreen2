@@ -26,7 +26,14 @@ export function UsageIndicator() {
 
   const fetchUsageStatus = async () => {
     try {
-      const token = localStorage.getItem("token");
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      const token = savedAuth ? JSON.parse(savedAuth).token : null;
+      
+      if (!token) {
+        console.log("No auth token found");
+        return;
+      }
+      
       const response = await fetch("/api/usage/status", {
         headers: {
           Authorization: `Bearer ${token}`,
