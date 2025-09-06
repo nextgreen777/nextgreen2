@@ -79,12 +79,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // After registration, automatically login to get token
       await login(email, password);
     } catch (error: any) {
-      // Check if it's a response error with JSON data
-      if (error?.message) {
-        throw new Error(error.message);
-      }
-      // Fallback to generic message if no specific error
-      throw new Error("Falha no registro. Tente novamente.");
+      // Re-throw the original error message from the server
+      throw error;
     }
   };
 
