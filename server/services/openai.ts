@@ -19,6 +19,16 @@ export interface ChartAnalysisResult {
   keyLevels: {
     support: string;
     resistance: string;
+    stopLoss?: string;
+    takeProfit1?: string;
+    takeProfit2?: string;
+  };
+  executionPlan?: {
+    timing: string;
+    positionSize: string;
+    confirmations: string;
+    invalidation: string;
+    monitoring: string;
   };
 }
 
@@ -28,37 +38,49 @@ export class OpenAIAnalysisService {
     const prompts = {
       pt: {
         tradingPrompt: `
-Análise técnica rápida e precisa de gráfico de trading.
+Análise técnica detalhada e precisa de gráfico de trading.
 
 TIPOS ACEITOS: Gráficos desktop/mobile, MT4/MT5, candlesticks/barras/linhas.
 
-ANÁLISE:
+ANÁLISE COMPLETA:
 1. Identifique direção dos preços (último candlestick)
-2. Determine sinal: BUY (subindo) ou SELL (descendo)
-3. Encontre zona de entrada e níveis chave
-4. Avalie padrão e confiança
+2. Determine sinal: BUY (subindo) ou SELL (descendo) 
+3. Encontre zona de entrada precisa e níveis chave
+4. Avalie padrão, momentum e confluência
+5. Defina estratégia de execução completa
 
-JSON OTIMIZADO:
+JSON DETALHADO:
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
   "entryZone": "1.3320-1.3340",
   "currentPrice": "1.3330",
   "timeframe": "1min",
-  "pattern": "Hammer/Doji/Engulfing pattern",
-  "reasoning": "Análise técnica concisa: padrão + direção + confluência",
-  "entryDetails": "Condições específicas de entrada",
+  "pattern": "Hammer/Doji/Engulfing pattern detalhado",
+  "reasoning": "Análise técnica: padrão + direção + confluência + momentum",
+  "entryDetails": "ENTRADA: Aguardar breakout acima de 1.3335 com volume. Confirmar com fechamento de candlestick. Executar entre 1.3337-1.3342.",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
-    "support": "1.3300",
-    "resistance": "1.3360"
+    "support": "1.3300 (suporte dinâmico MA20)",
+    "resistance": "1.3360 (resistência anterior)",
+    "stopLoss": "1.3295 (8 pips abaixo entrada)",
+    "takeProfit1": "1.3365 (25 pips - R:R 1:3)",
+    "takeProfit2": "1.3385 (45 pips - R:R 1:5)"
+  },
+  "executionPlan": {
+    "timing": "Entrada imediata após confirmação do padrão",
+    "positionSize": "2% do capital (gestão de risco)",
+    "confirmations": "Volume crescente + RSI divergência + MA support",
+    "invalidation": "Feche posição se price < 1.3290",
+    "monitoring": "Observe momentum nas próximas 3-5 velas"
   }
 }
 
 REGRAS:
 - BUY se preços sobem, SELL se preços descem
 - NUNCA HOLD
-- Seja preciso e conciso
+- Seja preciso e técnico
+- Forneça níveis exatos e estratégia completa
 `,
         tradeReviewPrompt: `Análise educativa rápida de trade.
 
@@ -652,7 +674,7 @@ INSTRUCCIONES ESPECÍFICAS PARA GRÁFICOS MÓVILES:
             }
           ],
           response_format: { type: "json_object" },
-          max_completion_tokens: 800, // Reduced for speed
+          max_completion_tokens: 1000, // Increased for detailed analysis
         });
         
         return {

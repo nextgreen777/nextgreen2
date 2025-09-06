@@ -308,7 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const aiAnalysis = await analysisPromise;
       
       // Track single OpenAI call
-      simpleOpenAITracker.track("gpt-4o", 800, "Análise otimizada de gráfico", true);
+      simpleOpenAITracker.track("gpt-4o", 1000, "Análise detalhada de gráfico", true);
       
       // If analysis failed, it means chart is likely invalid
       if (!aiAnalysis || !aiAnalysis.signal) {
@@ -366,8 +366,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pattern: aiAnalysis.pattern,
         recommendation: aiAnalysis.signal,
         entryPrice: extractPriceFromRange(aiAnalysis.entryZone),
-        stopLoss: extractPriceFromRange(aiAnalysis.keyLevels?.support),
-        takeProfit: extractPriceFromRange(aiAnalysis.keyLevels?.resistance),
+        stopLoss: extractPriceFromRange(aiAnalysis.keyLevels?.stopLoss || aiAnalysis.keyLevels?.support),
+        takeProfit: extractPriceFromRange(aiAnalysis.keyLevels?.takeProfit1 || aiAnalysis.keyLevels?.resistance),
         riskReward: null
       };
 
@@ -383,7 +383,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(201).json({
         ...analysis,
-        analysisDetails: aiAnalysis,
+        analysisDetails: {
+          ...aiAnalysis,
+          // Enhanced details for frontend display
+          executionDetails: aiAnalysis.executionPlan || {},
+          riskManagement: {
+            stopLoss: aiAnalysis.keyLevels?.stopLoss,
+            takeProfit1: aiAnalysis.keyLevels?.takeProfit1,
+            takeProfit2: aiAnalysis.keyLevels?.takeProfit2,
+            positionSize: aiAnalysis.executionPlan?.positionSize,
+            invalidation: aiAnalysis.executionPlan?.invalidation
+          }
+        },
         processedImage: `data:image/png;base64,${processedImage}`
       });
     } catch (error: any) {
