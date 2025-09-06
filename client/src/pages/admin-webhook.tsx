@@ -37,13 +37,6 @@ export default function AdminWebhook() {
 
   useEffect(() => {
     fetchWebhookData();
-    
-    // Auto refresh every 30 seconds
-    const interval = setInterval(() => {
-      fetchWebhookData();
-    }, 30000); // 30 segundos
-    
-    return () => clearInterval(interval);
   }, []);
 
   const fetchWebhookData = async () => {
