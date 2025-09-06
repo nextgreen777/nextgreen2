@@ -1110,6 +1110,11 @@ export const translations: Translations = {
     pt: "Salvar Perfil",
     es: "Guardar Perfil"
   },
+  "settings.savePreferences": {
+    en: "Save Preferences",
+    pt: "Salvar Preferências",
+    es: "Guardar Preferencias"
+  },
   "settings.tradingSettings": {
     en: "Trading Settings",
     pt: "Configurações de Trading",
@@ -1279,11 +1284,6 @@ export const translations: Translations = {
     en: "Saving...",
     pt: "Salvando...",
     es: "Guardando..."
-  },
-  "common.error": {
-    en: "Error",
-    pt: "Erro",
-    es: "Error"
   },
 
   // Plans additional translations
