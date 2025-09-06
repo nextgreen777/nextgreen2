@@ -1000,6 +1000,86 @@ export const translations: Translations = {
     pt: "UTC+1 (Horário da Europa Central)",
     es: "UTC+1 (Hora de Europa Central)"
   },
+  "settings.userPreferences": {
+    en: "User Preferences",
+    pt: "Preferências do Usuário",
+    es: "Preferencias del Usuario"
+  },
+  "settings.language": {
+    en: "Language",
+    pt: "Idioma",
+    es: "Idioma"
+  },
+  "settings.timezone": {
+    en: "Timezone",
+    pt: "Fuso Horário",
+    es: "Zona Horaria"
+  },
+  "settings.displayCurrency": {
+    en: "Display Currency",
+    pt: "Moeda de Exibição",
+    es: "Moneda de Visualización"
+  },
+  "settings.accountInfo": {
+    en: "Account Information",
+    pt: "Informações da Conta",
+    es: "Información de la Cuenta"
+  },
+  "settings.accountCreated": {
+    en: "Account Created",
+    pt: "Conta Criada",
+    es: "Cuenta Creada"
+  },
+  "settings.email": {
+    en: "Email",
+    pt: "Email",
+    es: "Correo Electrónico"
+  },
+  "settings.name": {
+    en: "Name",
+    pt: "Nome",
+    es: "Nombre"
+  },
+  "settings.currentMonth": {
+    en: "This Month",
+    pt: "Este Mês",
+    es: "Este Mes"
+  },
+  "settings.dataManagement": {
+    en: "Data Management",
+    pt: "Gerenciamento de Dados",
+    es: "Gestión de Datos"
+  },
+  "settings.clearLocalData": {
+    en: "Clear Local Data",
+    pt: "Limpar Dados Locais",
+    es: "Limpiar Datos Locales"
+  },
+  "settings.clearDataDesc": {
+    en: "Remove all locally stored analysis data and preferences.",
+    pt: "Remover todos os dados de análise e preferências armazenados localmente.",
+    es: "Eliminar todos los datos de análisis y preferencias almacenados localmente."
+  },
+  "settings.clearData": {
+    en: "Clear Data",
+    pt: "Limpar Dados",
+    es: "Limpiar Datos"
+  },
+  "settings.exportData": {
+    en: "Export Data",
+    pt: "Exportar Dados",
+    es: "Exportar Datos"
+  },
+  "settings.exportDataDesc": {
+    en: "Download all your trading data and analysis history as JSON.",
+    pt: "Baixar todos os seus dados de trading e histórico de análise como JSON.",
+    es: "Descargar todos tus datos de trading e historial de análisis como JSON."
+  },
+  "settings.exportJSON": {
+    en: "Export as JSON",
+    pt: "Exportar como JSON",
+    es: "Exportar como JSON"
+  },
 
   // Plans additional translations
   "plans.nextBillingDate": {
