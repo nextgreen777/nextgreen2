@@ -95,9 +95,15 @@ export default function AdminUsers() {
 
   const updateUser = async (userId: string, updateData: { name?: string; email?: string; phone?: string; planId?: string }) => {
     try {
+      // Convert "none" to null for planId
+      const processedData = {
+        ...updateData,
+        planId: updateData.planId === "none" ? null : updateData.planId
+      };
+      
       await apiRequest(`/api/admin/users/${userId}`, {
         method: "PATCH",
-        body: JSON.stringify(updateData),
+        body: JSON.stringify(processedData),
       });
 
       toast({
@@ -432,7 +438,7 @@ export default function AdminUsers() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="bg-gray-800 border-gray-700">
-                        <SelectItem value="">Nenhum plano</SelectItem>
+                        <SelectItem value="none">Nenhum plano</SelectItem>
                         {plans.map((plan) => (
                           <SelectItem key={plan.id} value={plan.id}>
                             {plan.name} - R$ {plan.price}
