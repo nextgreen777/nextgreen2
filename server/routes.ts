@@ -204,7 +204,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/analyses", requireAuth, checkAnalysisLimit, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
+  app.post("/api/analyses", requireAuth, checkRequestLimit, checkAnalysisLimit, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
         return res.status(400).json({ message: "Chart image is required" });
