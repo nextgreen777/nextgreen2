@@ -17,7 +17,7 @@ interface ChartAnalysisOverlayProps {
 
 export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOverlayProps) {
   const [currentPhase, setCurrentPhase] = useState(0);
-  const [timeRemaining, setTimeRemaining] = useState(30);
+  const [timeRemaining, setTimeRemaining] = useState(6); // Reduced from 30
   const [phaseProgress, setPhaseProgress] = useState(0);
   const [currentDataPoint, setCurrentDataPoint] = useState(0);
   const [processingData, setProcessingData] = useState("");
@@ -27,35 +27,35 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
       message: "Detectando padrões de candlesticks...",
       submessage: "Processando 847 velas identificadas",
       icon: <Search className="w-5 h-5" />,
-      duration: 3,
+      duration: 1.2, // Reduced from 3
       dataPoints: ["Iniciando análise...", "Doji encontrado", "Hammer detectado", "Engulfing pattern", "Support/Resistance"]
     },
     {
       message: "Calculando médias móveis...",
       submessage: "Analisando MA20, MA50, MA200",
       icon: <Calculator className="w-5 h-5" />,
-      duration: 3,
+      duration: 1.2, // Reduced from 3
       dataPoints: ["MA20: 1.3345", "MA50: 1.3298", "MA200: 1.3201", "Golden Cross", "Death Cross check"]
     },
     {
       message: "Identificando zonas de entrada...",
       submessage: "Processando níveis de Fibonacci",
       icon: <Target className="w-5 h-5" />,
-      duration: 3,
+      duration: 1.2, // Reduced from 3
       dataPoints: ["Fib 23.6%: 1.3340", "Fib 38.2%: 1.3325", "Fib 50%: 1.3310", "Fib 61.8%: 1.3295", "Confluência detectada"]
     },
     {
       message: "Analisando momentum do mercado...",
       submessage: "RSI, MACD, Estocástico em análise",
       icon: <Activity className="w-5 h-5" />,
-      duration: 3,
+      duration: 1.2, // Reduced from 3
       dataPoints: ["RSI: 67.3", "MACD: Bullish", "Stoch: 72.1", "ADX: 34.5", "Momentum confirmado"]
     },
     {
       message: "Processamento final da IA...",
       submessage: "Consolidando todos os indicadores",
       icon: <Brain className="w-5 h-5" />,
-      duration: 3,
+      duration: 1.2, // Reduced from 3
       dataPoints: ["Confluência: 85%", "Risk/Reward: 1:3", "Probabilidade: 78%", "Sinal: SELL", "Análise concluída"]
     }
   ];
@@ -63,7 +63,7 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
   useEffect(() => {
     if (!isVisible) {
       setCurrentPhase(0);
-      setTimeRemaining(30);
+      setTimeRemaining(6); // Reduced from 30
       setPhaseProgress(0);
       setCurrentDataPoint(0);
       setProcessingData("");
@@ -140,7 +140,7 @@ export function ChartAnalysisOverlay({ isVisible, onComplete }: ChartAnalysisOve
         clearInterval(interval);
         onComplete?.();
       }
-    }, 500); // Slower updates so we can see the progression
+    }, 200); // Faster updates for better responsiveness
 
     return () => clearInterval(interval);
   }, [isVisible, onComplete]);
