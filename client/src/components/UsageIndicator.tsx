@@ -18,15 +18,15 @@ interface UsageStatus {
 }
 
 export function UsageIndicator() {
-  // Use TanStack Query for automatic updates every 5 minutes
+  // Use TanStack Query for automatic updates 3 times per day
   const { data: usageData, isLoading } = useQuery({
     queryKey: ['/api/usage/status'],
-    refetchInterval: 60 * 1000, // Refetch every minute for real-time day counting
+    refetchInterval: 8 * 60 * 60 * 1000, // Refetch every 8 hours (3 times per day)
     refetchIntervalInBackground: true,
     enabled: true,
   });
 
-  const usage = usageData?.usage;
+  const usage = usageData?.usage as UsageStatus | undefined;
 
   if (isLoading) {
     return (
