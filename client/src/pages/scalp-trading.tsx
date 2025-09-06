@@ -57,7 +57,9 @@ export default function ScalpTrading() {
       
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.message || errorData.reason || "Failed to analyze chart");
+        const errorMessage = errorData.message || errorData.error || errorData.reason || "Failed to analyze chart";
+        console.log("API Error:", { status: response.status, errorData, errorMessage });
+        throw new Error(errorMessage);
       }
       
       return response.json();
@@ -83,8 +85,14 @@ export default function ScalpTrading() {
       queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
     },
     onError: (error: any) => {
-      // Check if it's a limit exceeded error
-      if (error.message?.includes("429:") || error.message?.includes("Analysis limit reached")) {
+      console.log("Analysis error caught:", error);
+      
+      // Check if it's a limit exceeded error (status 403 or 429)
+      if (error.message?.includes("Analysis limit reached") || 
+          error.message?.includes("Request limit reached") ||
+          error.message?.includes("429") || 
+          error.message?.includes("403")) {
+        console.log("Limit exceeded, showing upgrade modal");
         setShowUpgradeModal(true);
         return;
       }
