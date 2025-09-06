@@ -8,7 +8,7 @@ import facebookRouter from "./routes/facebook";
 import { usageRouter } from "./routes/usage";
 import { requireAuth, requireUserOwnership } from "./middleware";
 import { trackUserRequest } from "./middleware/requestTracking";
-import { requirePlanFeature, checkAnalysisLimit, checkRequestLimit, incrementRequestCount } from "./middleware/planLimits";
+import { requirePlanFeature, checkAnalysisLimit, checkRequestLimit } from "./middleware/planLimits";
 import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
@@ -193,7 +193,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/analyses", requireAuth, checkRequestLimit, uploadMiddleware.single('chart'), convertToBase64, incrementRequestCount, async (req, res) => {
+  app.post("/api/analyses", requireAuth, checkRequestLimit, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
         return res.status(400).json({ message: "Chart image is required" });
@@ -253,6 +253,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const validatedData = insertChartAnalysisSchema.parse(analysisData);
       const analysis = await storage.createChartAnalysis(validatedData);
       
+      // Increment request count after successful analysis
+      await storage.updateUser(user.id, {
+        requestsUsed: (user.requestsUsed || 0) + 1
+      });
+
       res.status(201).json({
         ...analysis,
         analysisDetails: aiAnalysis,

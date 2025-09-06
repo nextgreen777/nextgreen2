@@ -109,7 +109,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     
     try {
-      const response = await apiRequest("GET", `/api/users/${user.id}`);
+      const response = await apiRequest("GET", `/api/user/${user.id}`);
       const updatedUser = await response.json();
       
       setUser(updatedUser);
