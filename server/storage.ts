@@ -167,6 +167,9 @@ export class MemStorage implements IStorage {
       requestsUsed: 0,
       cycleStartDate: new Date(),
       planStartDate: new Date(),
+      planExpiresAt: null,
+      chatMessagesToday: 0,
+      lastChatDate: null,
       createdAt: new Date(),
     };
     this.users.set(adminUser.id, adminUser);
@@ -179,7 +182,7 @@ export class MemStorage implements IStorage {
       phone: "+5511999999999",
       passwordHash: "$2b$12$U/zX9rOB2usWo/aQJyNn6Oq/Upy23TVgbF0aSaUeayQCeDsqKROi2", // password123 hashed
       role: "USER",
-      planId: null, // Reset to no plan (free tier)
+      planId: "plan-monthly", // Give him access to monthly plan for journal access
       language: "pt",
       timezone: "UTC-3",
       currency: "BRL",
@@ -190,6 +193,9 @@ export class MemStorage implements IStorage {
       requestsUsed: 0,
       cycleStartDate: new Date(),
       planStartDate: new Date(),
+      planExpiresAt: null,
+      chatMessagesToday: 0,
+      lastChatDate: null,
       createdAt: new Date(),
     };
     this.users.set(currentUser.id, currentUser);
@@ -255,6 +261,12 @@ export class MemStorage implements IStorage {
       tradingStyle: insertUser.tradingStyle || "swing",
       isActive: insertUser.isActive ?? true,
       phone: insertUser.phone || null,
+      requestsUsed: insertUser.requestsUsed || 0,
+      cycleStartDate: insertUser.cycleStartDate || new Date(),
+      planStartDate: insertUser.planStartDate || new Date(),
+      planExpiresAt: insertUser.planExpiresAt || null,
+      chatMessagesToday: insertUser.chatMessagesToday || 0,
+      lastChatDate: insertUser.lastChatDate || null,
       createdAt: new Date(),
     };
     this.users.set(id, user);
@@ -403,7 +415,8 @@ export class MemStorage implements IStorage {
     const entry: TradeJournal = {
       ...insertEntry,
       id,
-      result: insertEntry.result || null,
+      risk: typeof insertEntry.risk === 'number' ? insertEntry.risk.toString() : insertEntry.risk,
+      result: typeof insertEntry.result === 'number' ? insertEntry.result.toString() : insertEntry.result || null,
       notes: insertEntry.notes || null,
       outcome: insertEntry.outcome || null,
       createdAt: new Date(),
