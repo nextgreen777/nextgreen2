@@ -154,6 +154,9 @@ export default function ScalpTrading() {
 
   // History Tab Component
   function HistoryTab({ userId, tradingType }: { userId: string; tradingType: string }) {
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 5;
+    
     const { data: analyses, isLoading } = useQuery({
       queryKey: [`/api/analyses/${userId}`],
       enabled: !!userId
@@ -179,16 +182,41 @@ export default function ScalpTrading() {
       );
     }
 
+    // Paginação
+    const totalPages = Math.ceil(filteredAnalyses.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const currentAnalyses = filteredAnalyses.slice(startIndex, endIndex);
+
+    const goToPage = (page: number) => {
+      setCurrentPage(page);
+    };
+
+    const goToPrevious = () => {
+      if (currentPage > 1) {
+        setCurrentPage(currentPage - 1);
+      }
+    };
+
+    const goToNext = () => {
+      if (currentPage < totalPages) {
+        setCurrentPage(currentPage + 1);
+      }
+    };
+
     return (
       <div className="space-y-4">
         <div className="flex items-center justify-between mb-4">
           <h3 className="font-semibold text-sm sm:text-base">
             {t("trading.analysisHistory")} ({filteredAnalyses.length})
           </h3>
+          <div className="text-xs text-gray-400">
+            Página {currentPage} de {totalPages}
+          </div>
         </div>
         
         <div className="grid gap-4">
-          {filteredAnalyses.map((analysis: any) => (
+          {currentAnalyses.map((analysis: any) => (
             <Card key={analysis.id} className="border border-border">
               <CardContent className="p-4">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -237,6 +265,48 @@ export default function ScalpTrading() {
             </Card>
           ))}
         </div>
+
+        {/* Barra de navegação */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center space-x-2 mt-6">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={goToPrevious}
+              disabled={currentPage === 1}
+              className="text-xs"
+              data-testid="button-previous-page"
+            >
+              Anterior
+            </Button>
+            
+            <div className="flex space-x-1">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                <Button
+                  key={page}
+                  variant={currentPage === page ? "default" : "outline"}
+                  size="sm"
+                  onClick={() => goToPage(page)}
+                  className="w-8 h-8 p-0 text-xs"
+                  data-testid={`button-page-${page}`}
+                >
+                  {page}
+                </Button>
+              ))}
+            </div>
+            
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={goToNext}
+              disabled={currentPage === totalPages}
+              className="text-xs"
+              data-testid="button-next-page"
+            >
+              Próximo
+            </Button>
+          </div>
+        )}
       </div>
     );
   }
