@@ -94,27 +94,11 @@ export default function AdminUsers() {
   };
 
   const handleSaveUser = async () => {
-    // Debug: verificar valores do formulário
-    console.log("🔍 Valores do formulário:", editForm);
+    // Validação simples e direta
+    const name = (editForm.name || "").trim();
+    const email = (editForm.email || "").trim();
     
-    // Validação mais rigorosa
-    const name = editForm.name?.toString().trim() || "";
-    const email = editForm.email?.toString().trim() || "";
-    
-    console.log("📋 Validação:", { 
-      name: `"${name}"`, 
-      email: `"${email}"`, 
-      nameLength: name.length,
-      emailLength: email.length 
-    });
-    
-    if (!name || !email) {
-      console.error("❌ Validação falhou:", { 
-        originalName: editForm.name, 
-        originalEmail: editForm.email,
-        trimmedName: name,
-        trimmedEmail: email
-      });
+    if (name.length === 0 || email.length === 0) {
       toast({
         title: "Erro",
         description: "Nome e email são obrigatórios",
@@ -134,20 +118,16 @@ export default function AdminUsers() {
 
     try {
       if (selectedUser) {
-        // Update existing user - usando dados limpos
-        const cleanData = {
-          name: name,
-          email: email,
-          phone: editForm.phone?.toString().trim() || "",
-          planId: editForm.planId || "",
-          password: editForm.password || ""
-        };
-        
-        console.log("📤 Enviando dados limpos:", cleanData);
-        
+        // Update existing user
         await apiRequest(`/api/admin/users/${selectedUser.id}`, {
           method: "PATCH",
-          body: JSON.stringify(cleanData),
+          body: JSON.stringify({
+            name,
+            email,
+            phone: editForm.phone || "",
+            planId: editForm.planId || "",
+            password: editForm.password || ""
+          }),
         });
         toast({
           title: "Sucesso",
@@ -204,19 +184,14 @@ export default function AdminUsers() {
   };
 
   const openEditDialog = (user: User) => {
-    console.log("🔧 Abrindo edição para usuário:", user);
     setSelectedUser(user);
-    
-    const formData = {
-      name: user.name,
-      email: user.email,
+    setEditForm({
+      name: user.name || "",
+      email: user.email || "",
       phone: user.phone || "",
       planId: user.planId || "",
       password: "", // Senha vazia para edição - será opcional
-    };
-    
-    console.log("📝 Formulário preenchido com:", formData);
-    setEditForm(formData);
+    });
     setIsUserDialogOpen(true);
   };
 
