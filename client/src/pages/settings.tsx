@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,6 +40,22 @@ export default function Settings() {
   });
 
   const [isLoading, setIsLoading] = useState(false);
+
+  // Sincronizar dados quando o usuário mudar
+  useEffect(() => {
+    if (user) {
+      setProfileData({
+        name: user.name || "",
+        email: user.email || "",
+        phone: user.phone || ""
+      });
+      setPreferences({
+        language: user.language || language || "en",
+        timezone: user.timezone || "UTC-5",
+        currency: user.currency || "USD"
+      });
+    }
+  }, [user, language]);
 
   if (!user) {
     setLocation("/");

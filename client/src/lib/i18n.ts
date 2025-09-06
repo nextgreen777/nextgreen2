@@ -1100,6 +1100,11 @@ export const translations: Translations = {
     pt: "Digite seu endereço de email",
     es: "Ingresa tu dirección de email"
   },
+  "settings.phone": {
+    en: "Phone",
+    pt: "Telefone",
+    es: "Teléfono"
+  },
   "settings.enterPhone": {
     en: "Enter your phone number",
     pt: "Digite seu número de telefone",
