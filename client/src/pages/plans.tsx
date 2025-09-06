@@ -370,7 +370,7 @@ export default function Plans() {
                     
                     <Button 
                       className="w-full"
-                      onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                      onClick={() => window.open('https://pay.kirvano.com/251cef06-0333-4a5d-8854-35449ca4074c', '_blank')}
                     >
                       Começar Agora
                     </Button>
@@ -427,7 +427,7 @@ export default function Plans() {
                     
                     <Button 
                       className="w-full"
-                      onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                      onClick={() => window.open('https://pay.kirvano.com/2df39985-ba38-4d40-bf68-6ebdfcf4d61b', '_blank')}
                     >
                       Assinar Agora
                     </Button>
@@ -485,7 +485,7 @@ export default function Plans() {
                   
                   <Button 
                     className="w-full"
-                    onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
+                    onClick={() => window.open('https://pay.kirvano.com/0a99b14d-7a49-4e70-82f0-6f0a06963c24', '_blank')}
                   >
                     Assinar Anual
                   </Button>
