@@ -222,54 +222,59 @@ export default function AdminPanel() {
   }
 
   return (
-    <div className="bg-gray-900 text-white min-h-screen flex">
-      <AdminSidebar />
-      
-      <div className="flex-1 w-full min-w-0">
-        {/* Topbar */}
-        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
-          <div className="flex items-center justify-between">
-            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold lg:ml-16" data-testid="text-page-title">Painel Admin</h1>
-            <div className="flex items-center space-x-2 sm:space-x-4">
-              <Badge variant="secondary" className="px-2 sm:px-3 py-1 text-xs sm:text-sm">
-                {users.length}
-              </Badge>
-              <div className="lg:hidden">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => {
-                    logout();
-                    setLocation("/");
-                  }}
-                  className="p-2"
-                  data-testid="button-admin-logout-mobile"
-                >
-                  <LogOut className="w-4 h-4" />
-                </Button>
-              </div>
-              <div className="hidden lg:flex items-center space-x-4">
-                <Button
-                  variant="outline"
-                  onClick={() => {
-                    logout();
-                    setLocation("/");
-                  }}
-                  className="flex items-center space-x-2 border-border hover:bg-secondary"
-                  data-testid="button-admin-logout"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sair</span>
-                </Button>
-                <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+    <div className="bg-gray-900 text-white min-h-screen w-full overflow-x-hidden">
+      {/* Mobile: Stack layout, Desktop: Sidebar layout */}
+      <div className="lg:flex lg:h-screen">
+        <AdminSidebar />
+        
+        <div className="flex-1 w-full min-w-0 lg:overflow-y-auto">
+          {/* Topbar */}
+          <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
+            <div className="flex items-center justify-between w-full">
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-bold lg:ml-16 truncate mr-2" data-testid="text-page-title">Painel Admin</h1>
+              <div className="flex items-center space-x-2 flex-shrink-0">
+                <Badge variant="secondary" className="px-2 py-1 text-xs hidden xs:block">
+                  {users.length}
+                </Badge>
+                <div className="lg:hidden">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      logout();
+                      setLocation("/");
+                    }}
+                    className="p-2"
+                    data-testid="button-admin-logout-mobile"
+                  >
+                    <LogOut className="w-4 h-4" />
+                  </Button>
+                </div>
+                <div className="hidden lg:flex items-center space-x-4">
+                  <Badge variant="secondary" className="px-3 py-1">
+                    {users.length} usuários
+                  </Badge>
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      logout();
+                      setLocation("/");
+                    }}
+                    className="flex items-center space-x-2 border-border hover:bg-secondary"
+                    data-testid="button-admin-logout"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sair</span>
+                  </Button>
+                  <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        
-        {/* Main Content */}
-        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20 w-full overflow-x-hidden lg:overflow-x-visible">
-          <div className="max-w-7xl mx-auto w-full">
+          
+          {/* Main Content */}
+          <div className="p-3 sm:p-4 lg:p-6 lg:pl-20 w-full">
+            <div className="w-full max-w-none lg:max-w-7xl lg:mx-auto">
         {/* Header - Hidden on mobile since topbar already shows the info */}
         <div className="hidden lg:flex items-center justify-between mb-8">
           <div className="flex items-center space-x-3">
@@ -351,13 +356,13 @@ export default function AdminPanel() {
 
           <TabsContent value="users">
             {/* Users Table/Cards */}
-            <Card className="bg-card border-border">
-              <CardHeader>
+            <Card className="bg-card border-border w-full">
+              <CardHeader className="px-3 sm:px-6">
                 <CardTitle className="text-lg sm:text-xl text-white">Gerenciamento de Usuários</CardTitle>
               </CardHeader>
               <CardContent className="px-3 sm:px-6">
                 {/* Desktop Table */}
-                <div className="hidden lg:block overflow-x-auto">
+                <div className="hidden lg:block w-full overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow className="border-border">
@@ -435,7 +440,7 @@ export default function AdminPanel() {
                 </div>
 
                 {/* Mobile Cards */}
-                <div className="lg:hidden space-y-3 sm:space-y-4">
+                <div className="lg:hidden w-full space-y-3">
                   {users.map((user) => {
                     const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
                     const planStatus = getPlanStatus(user.planExpiresAt || '');
@@ -443,61 +448,57 @@ export default function AdminPanel() {
                     return (
                       <div 
                         key={user.id}
-                        className="bg-gray-800/40 border border-gray-700 rounded-lg p-3 sm:p-4"
+                        className="bg-gray-800/40 border border-gray-700 rounded-lg p-3 w-full"
                       >
                         {/* Header */}
-                        <div className="flex items-start sm:items-center justify-between mb-3 flex-col sm:flex-row gap-2 sm:gap-0">
-                          <div className="flex items-center gap-2 flex-wrap">
+                        <div className="flex items-center justify-between mb-3 w-full">
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
                             <div className={`w-3 h-3 rounded-full flex-shrink-0 ${user.isActive ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                            <span className="font-bold text-white text-sm sm:text-base break-words">{user.name}</span>
-                            <Badge variant={user.role === "ADMIN" ? "default" : "secondary"} className="text-xs">
+                            <span className="font-bold text-white text-sm truncate">{user.name}</span>
+                            <Badge variant={user.role === "ADMIN" ? "default" : "secondary"} className="text-xs flex-shrink-0">
                               {user.role}
                             </Badge>
                           </div>
-                          <Badge variant={user.isActive ? "default" : "destructive"} className="text-xs flex-shrink-0">
+                          <Badge variant={user.isActive ? "default" : "destructive"} className="text-xs flex-shrink-0 ml-2">
                             {user.isActive ? "Ativo" : "Suspenso"}
                           </Badge>
                         </div>
                         
                         {/* Details */}
-                        <div className="space-y-2 mb-4">
-                          <div>
+                        <div className="space-y-2 mb-4 w-full">
+                          <div className="w-full">
                             <span className="text-xs text-gray-400">Email:</span>
-                            <div className="text-sm text-gray-300 break-all">{user.email}</div>
+                            <div className="text-sm text-gray-300 break-all w-full">{user.email}</div>
                           </div>
-                          <div className="grid grid-cols-2 gap-3">
-                            <div>
-                              <span className="text-xs text-gray-400">Telefone:</span>
-                              <div className="text-sm text-gray-300">{user.phone || "-"}</div>
-                            </div>
-                            <div>
-                              <span className="text-xs text-gray-400">Criado em:</span>
-                              <div className="text-sm text-gray-300">{new Date(user.createdAt).toLocaleDateString("pt-BR")}</div>
-                            </div>
+                          <div className="w-full">
+                            <span className="text-xs text-gray-400">Telefone:</span>
+                            <div className="text-sm text-gray-300 w-full">{user.phone || "-"}</div>
                           </div>
-                          <div>
+                          <div className="w-full">
                             <span className="text-xs text-gray-400">Plano:</span>
-                            <div className="flex flex-col">
-                              <span className="text-sm text-gray-300">{planName}</span>
-                              {user.planExpiresAt && (
-                                <div className="flex items-center space-x-1 mt-1">
-                                  <Calendar className="h-3 w-3 text-gray-500" />
-                                  <span className={`text-xs ${planStatus.className}`}>
-                                    {planStatus.text}
-                                  </span>
-                                </div>
-                              )}
-                            </div>
+                            <div className="text-sm text-gray-300 w-full">{planName}</div>
+                            {user.planExpiresAt && (
+                              <div className="flex items-center space-x-1 mt-1">
+                                <Calendar className="h-3 w-3 text-gray-500 flex-shrink-0" />
+                                <span className={`text-xs ${planStatus.className} truncate`}>
+                                  {planStatus.text}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+                          <div className="w-full">
+                            <span className="text-xs text-gray-400">Criado em:</span>
+                            <div className="text-sm text-gray-300">{new Date(user.createdAt).toLocaleDateString("pt-BR")}</div>
                           </div>
                         </div>
                         
                         {/* Actions */}
-                        <div className="flex flex-col sm:flex-row justify-end gap-2 pt-3 border-t border-gray-700">
+                        <div className="flex gap-2 pt-3 border-t border-gray-700 w-full">
                           <Button
                             variant="outline"
                             size="sm"
                             onClick={() => handleEditUser(user)}
-                            className="text-xs"
+                            className="text-xs flex-1"
                           >
                             <Edit className="w-3 h-3 mr-1" />
                             Editar
@@ -506,7 +507,7 @@ export default function AdminPanel() {
                             variant={user.isActive ? "destructive" : "default"}
                             size="sm"
                             onClick={() => toggleUserStatus(user.id, user.isActive)}
-                            className="text-xs"
+                            className="text-xs flex-1"
                           >
                             {user.isActive ? (
                               <>
@@ -530,7 +531,7 @@ export default function AdminPanel() {
 
             {/* Edit User Dialog */}
             <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-              <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-md mx-4 sm:mx-auto">
+              <DialogContent className="bg-gray-900 border-gray-700 text-white w-[calc(100vw-32px)] max-w-md mx-auto">
                 <DialogHeader>
                   <DialogTitle className="text-xl font-semibold text-white">Editar Usuário</DialogTitle>
                 </DialogHeader>
