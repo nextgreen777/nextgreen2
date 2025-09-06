@@ -292,8 +292,6 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* Main content spacing adjustment - always thin */}
-      <div className="hidden lg:block w-16" />
 
       {/* Mobile Menu Button */}
       <Button

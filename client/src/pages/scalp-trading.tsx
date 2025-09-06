@@ -159,7 +159,7 @@ export default function ScalpTrading() {
       enabled: !!userId
     });
 
-    const filteredAnalyses = analyses?.filter((analysis: any) => analysis.type === tradingType) || [];
+    const filteredAnalyses = (analyses as any[])?.filter((analysis: any) => analysis.type === tradingType) || [];
 
     if (isLoading) {
       return (
@@ -245,11 +245,11 @@ export default function ScalpTrading() {
     <div className="dashboard-bg text-white min-h-screen flex">
       <Sidebar />
       
-      <div className="flex-1 lg:ml-16">
+      <div className="flex-1">
         {/* Topbar */}
         <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold ml-10 sm:ml-12 lg:ml-0" data-testid="text-page-title">{t("nav.scalpTrading")}</h1>
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold ml-10 sm:ml-12 lg:ml-16" data-testid="text-page-title">{t("nav.scalpTrading")}</h1>
             <div className="flex lg:hidden items-center space-x-2">
               <LanguageSwitcher />
             </div>
@@ -261,7 +261,7 @@ export default function ScalpTrading() {
         </div>
         
         {/* Main Content */}
-        <div className="p-3 sm:p-4 lg:p-6">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
