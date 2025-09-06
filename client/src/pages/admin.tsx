@@ -14,6 +14,7 @@ import { useLocation } from "wouter";
 import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut, Settings, Calendar } from "lucide-react";
 import { FacebookConfig } from "@/components/facebook-config";
 import { calculateDaysRemaining, formatDaysRemaining, getPlanStatus } from "@/utils/plan-utils";
+import { Sidebar } from "@/components/sidebar";
 
 interface User {
   id: string;
@@ -355,7 +356,7 @@ export default function AdminPanel() {
                   <TableBody>
                     {users.map((user) => {
                       const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
-                      const planStatus = getPlanStatus(user.planExpiresAt);
+                      const planStatus = getPlanStatus(user.planExpiresAt || '');
                       
                       return (
                         <TableRow key={user.id} className="border-border">
@@ -493,7 +494,9 @@ export default function AdminPanel() {
           </TabsContent>
 
         </Tabs>
+        </div>
       </div>
     </div>
+  </div>
   );
 }

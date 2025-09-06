@@ -530,6 +530,7 @@ export default function FinancialManager() {
             </Card>
           </div>
         </div>
+            </div>
           </motion.div>
         </div>
       </div>
