@@ -173,11 +173,9 @@ export default function Journal() {
                   {t("journal.addTrade")}
                 </Button>
                 <LanguageSwitcher />
-                <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
               </div>
               <div className="flex lg:hidden items-center space-x-2">
                 <LanguageSwitcher />
-                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gray-600 rounded-full"></div>
               </div>
             </div>
           </div>

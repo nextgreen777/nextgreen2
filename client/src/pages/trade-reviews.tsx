@@ -158,7 +158,6 @@ export default function TradeReviews() {
             </div>
             <div className="hidden lg:flex items-center space-x-4">
               <LanguageSwitcher />
-              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>
         </div>

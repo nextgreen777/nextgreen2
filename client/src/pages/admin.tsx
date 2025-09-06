@@ -266,7 +266,6 @@ export default function AdminPanel() {
                     <LogOut className="w-4 h-4" />
                     <span>Sair</span>
                   </Button>
-                  <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
                 </div>
               </div>
             </div>

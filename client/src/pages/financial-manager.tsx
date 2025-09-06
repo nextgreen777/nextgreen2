@@ -225,7 +225,6 @@ export default function FinancialManager() {
                 Voltar ao Dashboard
               </Button>
               <LanguageSwitcher />
-              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
           </div>
         </div>
