@@ -79,9 +79,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // After registration, automatically login to get token
       await login(email, password);
     } catch (error: any) {
-      console.log("Register error in useAuth:", error);
-      console.log("Error type:", typeof error);
-      console.log("Error message:", error?.message);
       // Re-throw the original error message from the server
       throw error;
     }

@@ -56,10 +56,6 @@ export function AuthModal({ type, onClose, onSwitch }: AuthModalProps) {
       onClose();
       setLocation("/dashboard");
     } catch (error) {
-      console.log("AuthModal error caught:", error);
-      console.log("Error message:", error instanceof Error ? error.message : "Not an Error object");
-      console.log("Error toString:", String(error));
-      
       toast({
         title: "Erro",
         description: error instanceof Error ? error.message : "Algo deu errado",

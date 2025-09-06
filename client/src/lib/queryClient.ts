@@ -7,20 +7,15 @@ async function throwIfResNotOk(res: Response) {
     
     try {
       const errorData = await res.json();
-      console.log("Error data from server:", errorData);
       // Extract the error message from the JSON response
       const errorMessage = errorData.error || errorData.message || res.statusText;
-      console.log("Extracted error message:", errorMessage);
       throw new Error(errorMessage);
     } catch (jsonError) {
-      console.log("JSON parsing failed, trying text:", jsonError);
+      // If JSON parsing fails, try to read as text from the cloned response
       try {
-        // If JSON parsing fails, try to read as text from the cloned response
         const text = await responseClone.text();
-        console.log("Text response:", text);
         throw new Error(text || res.statusText);
       } catch (textError) {
-        console.log("Text parsing also failed:", textError);
         // If both fail, use status text as fallback
         throw new Error(res.statusText || `HTTP ${res.status}`);
       }

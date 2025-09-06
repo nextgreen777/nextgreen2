@@ -1,0 +1,46 @@
+queryClient.ts:50  POST https://f72a672d-6f39-4f9d-9d25-dd71cf4c2d24-00-1i5zi8q8ngsgo.picard.replit.dev/api/auth/register 409 (Conflict)
+apiRequest @ queryClient.ts:50
+register @ use-auth.tsx:76
+handleSubmit @ auth-modal.tsx:47
+callCallback2 @ chunk-RPCDYKBN.js?v=89095e01:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=89095e01:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=89095e01:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=89095e01:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=89095e01:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=89095e01:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=89095e01:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=89095e01:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=89095e01:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=89095e01:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=89095e01:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=89095e01:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=89095e01:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=89095e01:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=89095e01:5449Understand this error
+queryClient.ts:10 Error data from server: {error: 'Este email já está em uso. Tente outro email.'}
+queryClient.ts:13 Extracted error message: Este email já está em uso. Tente outro email.
+queryClient.ts:16 JSON parsing failed, trying text: Error: Este email já está em uso. Tente outro email.
+    at throwIfResNotOk (queryClient.ts:14:13)
+    at async apiRequest (queryClient.ts:57:3)
+    at async register (use-auth.tsx:76:24)
+    at async handleSubmit (auth-modal.tsx:47:9)
+queryClient.ts:20 Text response: {"error":"Este email já está em uso. Tente outro email."}
+queryClient.ts:23 Text parsing also failed: Error: {"error":"Este email já está em uso. Tente outro email."}
+    at throwIfResNotOk (queryClient.ts:21:15)
+    at async apiRequest (queryClient.ts:57:3)
+    at async register (use-auth.tsx:76:24)
+    at async handleSubmit (auth-modal.tsx:47:9)
+use-auth.tsx:82 Register error in useAuth: Error: Conflict
+    at throwIfResNotOk (queryClient.ts:25:15)
+    at async apiRequest (queryClient.ts:57:3)
+    at async register (use-auth.tsx:76:24)
+    at async handleSubmit (auth-modal.tsx:47:9)
+use-auth.tsx:83 Error type: object
+use-auth.tsx:84 Error message: Conflict
+auth-modal.tsx:59 AuthModal error caught: Error: Conflict
+    at throwIfResNotOk (queryClient.ts:25:15)
+    at async apiRequest (queryClient.ts:57:3)
+    at async register (use-auth.tsx:76:24)
+    at async handleSubmit (auth-modal.tsx:47:9)
+auth-modal.tsx:60 Error message: Conflict
+auth-modal.tsx:61 Error toString: Error: Conflict
