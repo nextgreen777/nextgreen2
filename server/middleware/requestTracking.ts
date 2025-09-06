@@ -86,6 +86,10 @@ export const getUserUsage = async (userId: string) => {
       } else {
         planStatus = 'active';
       }
+    } else if (plan?.id === 'plan-free') {
+      // Free plan doesn't expire but should have status 'free'
+      planStatus = 'free';
+      daysRemaining = 999; // Infinite for free plan
     }
 
     return {

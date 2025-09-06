@@ -92,7 +92,14 @@ export function UsageIndicator() {
         </div>
 
         {/* Plan expiration info */}
-        {usage.planExpiresAt && usage.daysRemaining !== undefined && (
+        {usage.planStatus === 'free' ? (
+          <div className="flex justify-between text-xs">
+            <span className="text-muted-foreground">Tipo:</span>
+            <span className="font-medium text-blue-500">
+              Plano Gratuito (Sem expiração)
+            </span>
+          </div>
+        ) : usage.planExpiresAt && usage.daysRemaining !== undefined && (
           <div className="flex justify-between text-xs">
             <span className="text-muted-foreground">Plano expira em:</span>
             <span className={`font-medium ${
