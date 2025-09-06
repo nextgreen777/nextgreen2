@@ -159,10 +159,11 @@ export const checkAnalysisLimit = async (req: Request, res: Response, next: Next
     if (!user.planId) {
       const analysisCount = await storage.getAnalysisCount(userId, getCurrentCycleStart(user));
       if (analysisCount >= 5) {
-        return res.status(403).json({
+        return res.status(429).json({
           error: "Analysis limit reached",
           message: "Você atingiu o limite de 5 análises por mês do plano gratuito. Faça upgrade para análises ilimitadas.",
           upgradeRequired: true,
+          errorType: "UPGRADE_REQUIRED",
           limit: 5,
           used: analysisCount
         });

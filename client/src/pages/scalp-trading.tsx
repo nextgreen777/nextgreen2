@@ -7,6 +7,7 @@ import { ChartUpload } from "@/components/chart-upload";
 import { RiskCalculator } from "@/components/risk-calculator";
 import { FinancialDisclaimer } from "@/components/financial-disclaimer";
 import { AnalysisModal } from "@/components/analysis-modal";
+import { UpgradeModal } from "@/components/upgrade-modal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Info, Zap, Calendar, BarChart, Target, Activity } from "lucide-react";
@@ -24,6 +25,7 @@ export default function ScalpTrading() {
   const [activeTab, setActiveTab] = useState("setup");
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [chartPreview, setChartPreview] = useState<string | null>(null);
   const { user, incrementRequestCount } = useAuth();
   const { t } = useLanguage();
@@ -81,6 +83,12 @@ export default function ScalpTrading() {
       queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
     },
     onError: (error: any) => {
+      // Check if it's a limit exceeded error
+      if (error.message?.includes("429:") || error.message?.includes("Analysis limit reached")) {
+        setShowUpgradeModal(true);
+        return;
+      }
+      
       let title = "Erro na Análise";
       let description = error.message || "Erro ao analisar o gráfico. Tente novamente.";
       
@@ -323,6 +331,12 @@ export default function ScalpTrading() {
           chartImage={chartPreview || undefined}
         />
       )}
+
+      {/* Upgrade Modal */}
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+      />
     </div>
   );
 }
