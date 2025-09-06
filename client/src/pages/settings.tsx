@@ -193,39 +193,6 @@ export default function Settings() {
               </CardContent>
             </Card>
             
-            {/* Usage Statistics */}
-            <div className="grid md:grid-cols-3 gap-6 mb-8">
-              {[
-                { title: t("dashboard.tradesAnalyzed"), value: "87", icon: BarChart3, color: "text-primary" },
-                { title: t("settings.journalEntries"), value: "43", icon: BookOpen, color: "text-primary" },
-                { title: t("dashboard.lessonsCompleted"), value: "12", icon: GraduationCap, color: "text-primary" }
-              ].map((stat, index) => (
-                <motion.div
-                  key={stat.title}
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.6, delay: index * 0.1 }}
-                >
-                  <Card className="p-6 border border-border">
-                    <CardContent className="p-0">
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-gray-400" data-testid={`text-usage-title-${index}`}>
-                          {stat.title}
-                        </span>
-                        <stat.icon className={`w-5 h-5 ${stat.color}`} />
-                      </div>
-                      <div className="text-2xl font-bold mb-1" data-testid={`text-usage-value-${index}`}>
-                        {stat.value}
-                      </div>
-                      <div className="text-sm text-gray-400" data-testid={`text-usage-limit-${index}`}>
-                        {t("settings.currentMonth")}
-                      </div>
-                    </CardContent>
-                  </Card>
-                </motion.div>
-              ))}
-            </div>
-            
           </motion.div>
         </div>
       </div>
