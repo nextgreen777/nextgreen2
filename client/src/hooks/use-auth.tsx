@@ -25,6 +25,7 @@ interface AuthContextType {
   register: (name: string, email: string, phone: string, password: string) => Promise<void>;
   logout: () => void;
   updateUser: (updates: Partial<User>) => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -104,8 +105,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const refreshUser = async () => {
+    if (!user) return;
+    
+    try {
+      const response = await apiRequest("GET", `/api/users/${user.id}`);
+      const updatedUser = await response.json();
+      
+      setUser(updatedUser);
+      // Update localStorage
+      const savedAuth = localStorage.getItem("screenTrade:auth");
+      if (savedAuth) {
+        const authData = JSON.parse(savedAuth);
+        authData.user = updatedUser;
+        localStorage.setItem("screenTrade:auth", JSON.stringify(authData));
+      }
+    } catch (error) {
+      console.error("Failed to refresh user:", error);
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, login, register, logout, updateUser }}>
+    <AuthContext.Provider value={{ user, login, register, logout, updateUser, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );

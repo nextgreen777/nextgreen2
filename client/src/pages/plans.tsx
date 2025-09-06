@@ -10,11 +10,21 @@ import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { format, addDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useEffect } from "react";
 
 export default function Plans() {
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { t } = useLanguage();
+
+  // Refresh user data on component mount and every 10 seconds
+  useEffect(() => {
+    if (user) {
+      refreshUser();
+      const interval = setInterval(refreshUser, 10000); // Refresh every 10 seconds
+      return () => clearInterval(interval);
+    }
+  }, [user?.id, refreshUser]);
 
   if (!user) {
     setLocation("/");
@@ -153,7 +163,7 @@ export default function Plans() {
                     <div className="flex justify-between items-center mb-2">
                       <span className="text-sm text-gray-400">Requisições utilizadas</span>
                       <span className="text-sm font-medium">
-                        {user?.requestsUsed || 0} / {(currentPlan as any)?.requestLimit?.toLocaleString() || "Ilimitado"}
+                        {user?.requestsUsed || 0} / {(currentPlan as any)?.requestLimit || "Ilimitado"}
                       </span>
                     </div>
                     <div className="w-full bg-gray-700 rounded-full h-2">
