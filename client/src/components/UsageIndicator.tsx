@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { AlertCircle, CheckCircle, Clock } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 
 interface UsageStatus {
   totalRequests: number;
@@ -17,41 +18,17 @@ interface UsageStatus {
 }
 
 export function UsageIndicator() {
-  const [usage, setUsage] = useState<UsageStatus | null>(null);
-  const [loading, setLoading] = useState(true);
+  // Use TanStack Query for automatic updates every 5 minutes
+  const { data: usageData, isLoading } = useQuery({
+    queryKey: ['/api/usage/status'],
+    refetchInterval: 60 * 1000, // Refetch every minute for real-time day counting
+    refetchIntervalInBackground: true,
+    enabled: true,
+  });
 
-  useEffect(() => {
-    fetchUsageStatus();
-  }, []);
+  const usage = usageData?.usage;
 
-  const fetchUsageStatus = async () => {
-    try {
-      const savedAuth = localStorage.getItem("screenTrade:auth");
-      const token = savedAuth ? JSON.parse(savedAuth).token : null;
-      
-      if (!token) {
-        console.log("No auth token found");
-        return;
-      }
-      
-      const response = await fetch("/api/usage/status", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUsage(data.usage);
-      }
-    } catch (error) {
-      console.error("Error fetching usage status:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  if (loading) {
+  if (isLoading) {
     return (
       <Card className="w-full max-w-md">
         <CardContent className="p-4">

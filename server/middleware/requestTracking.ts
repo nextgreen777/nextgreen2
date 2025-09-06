@@ -71,7 +71,12 @@ export const getUserUsage = async (userId: string) => {
     if (user.planExpiresAt) {
       const now = new Date();
       const expirationDate = new Date(user.planExpiresAt);
-      const timeDiff = expirationDate.getTime() - now.getTime();
+      
+      // Reset time to compare only dates for consistency
+      const expiryDate = new Date(expirationDate.getFullYear(), expirationDate.getMonth(), expirationDate.getDate());
+      const currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      
+      const timeDiff = expiryDate.getTime() - currentDate.getTime();
       daysRemaining = Math.ceil(timeDiff / (1000 * 3600 * 24));
       
       if (daysRemaining < 0) {

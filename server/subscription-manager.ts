@@ -107,7 +107,12 @@ class SubscriptionManager {
   // Calcula dias restantes de um plano
   getDaysRemaining(expirationDate: Date): number {
     const now = new Date();
-    const diffTime = expirationDate.getTime() - now.getTime();
+    
+    // Reset time to compare only dates for consistency with client-side calculations
+    const expiryDate = new Date(expirationDate.getFullYear(), expirationDate.getMonth(), expirationDate.getDate());
+    const currentDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    
+    const diffTime = expiryDate.getTime() - currentDate.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     return Math.max(0, diffDays);
   }
