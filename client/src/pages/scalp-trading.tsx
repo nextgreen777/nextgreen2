@@ -25,7 +25,7 @@ export default function ScalpTrading() {
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const { user } = useAuth();
+  const { user, incrementRequestCount } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -61,6 +61,9 @@ export default function ScalpTrading() {
       return response.json();
     },
     onSuccess: (data) => {
+      // Increment request count immediately for UI feedback
+      incrementRequestCount();
+      
       setAnalysisResult(data.analysis || data.analysisDetails);
       setChartPreview(data.processedImage || chartPreview); // Use processed image if available
       setShowAnalysisModal(true);
