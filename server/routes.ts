@@ -237,7 +237,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("Image processed successfully, length:", processedImage.length);
       
       const analysisData = {
-        userId: user.id, // Use authenticated user ID
+        userId: user?.id || "", // Use authenticated user ID
         type: req.body.type || "swing",
         imageUrl: `data:image/png;base64,${processedImage}`, // Store processed image
         analysis: aiAnalysis,
@@ -254,9 +254,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysis = await storage.createChartAnalysis(validatedData);
       
       // Increment request count after successful analysis
-      await storage.updateUser(user.id, {
-        requestsUsed: (user.requestsUsed || 0) + 1
-      });
+      if (user?.id) {
+        await storage.updateUser(user.id, {
+          requestsUsed: (user.requestsUsed || 0) + 1
+        });
+      }
 
       res.status(201).json({
         ...analysis,

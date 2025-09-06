@@ -42,12 +42,23 @@ function Router() {
 }
 
 function AppContent() {
-  // Inicializar Meta Pixel
-  useMetaPixel();
+  // Inicializar Meta Pixel - comentado temporariamente
+  // useMetaPixel();
   
   return <Router />;
 }
 
+function App() {
+  return (
+    <div style={{ padding: '20px', background: 'white', color: 'black', minHeight: '100vh' }}>
+      <h1>NEXTGREEN - Sistema Funcionando</h1>
+      <p>Teste básico: Se você vê esta mensagem, o React está funcionando!</p>
+      <div>Data atual: {new Date().toLocaleString()}</div>
+    </div>
+  );
+}
+
+/*
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
@@ -62,5 +73,6 @@ function App() {
     </QueryClientProvider>
   );
 }
+*/
 
 export default App;

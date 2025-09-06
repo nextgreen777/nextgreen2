@@ -10,6 +10,9 @@ import {
   type Plan
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from './db';
+import { users, chartAnalyses, tradeJournal, learningProgress, plans } from '@shared/schema';
+import { eq, and, gte } from 'drizzle-orm';
 
 export interface IStorage {
   // User management
@@ -39,6 +42,20 @@ export interface IStorage {
   
   // Analysis count for limits
   getAnalysisCount(userId: string, cycleStart: Date): Promise<number>;
+  
+  // User statistics
+  getUserStatistics(userId: string): Promise<{
+    totalAnalyses: number;
+    swingAnalyses: number;
+    scalpAnalyses: number;
+    winRate: number;
+    profitFactor: number;
+    totalTrades: number;
+    winningTrades: number;
+    losingTrades: number;
+    avgConfidence: number;
+    monthlyAnalyses: number;
+  }>;
 }
 
 export class MemStorage implements IStorage {
@@ -217,6 +234,7 @@ export class MemStorage implements IStorage {
     const user: User = { 
       ...insertUser,
       id,
+      phone: insertUser.phone || null,
       role: insertUser.role || "USER",
       planId: insertUser.planId || null,
       language: insertUser.language || "en",
@@ -426,6 +444,178 @@ export class MemStorage implements IStorage {
     };
     this.learningProgress.set(id, progress);
     return progress;
+  }
+}
+
+export class DatabaseStorage implements IStorage {
+  // User management
+  async getUser(id: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const [updatedUser] = await db.update(users).set(updates).where(eq(users.id, id)).returning();
+    return updatedUser;
+  }
+
+  // Chart analyses
+  async getChartAnalyses(userId: string): Promise<ChartAnalysis[]> {
+    return await db.select().from(chartAnalyses).where(eq(chartAnalyses.userId, userId));
+  }
+
+  async getChartAnalysis(id: string): Promise<ChartAnalysis | undefined> {
+    const [analysis] = await db.select().from(chartAnalyses).where(eq(chartAnalyses.id, id));
+    return analysis;
+  }
+
+  async createChartAnalysis(analysis: InsertChartAnalysis): Promise<ChartAnalysis> {
+    const [newAnalysis] = await db.insert(chartAnalyses).values(analysis).returning();
+    return newAnalysis;
+  }
+
+  // Trade journal
+  async getTradeJournals(userId: string): Promise<TradeJournal[]> {
+    return await db.select().from(tradeJournal).where(eq(tradeJournal.userId, userId));
+  }
+
+  async getTradeJournal(id: string): Promise<TradeJournal | undefined> {
+    const [journal] = await db.select().from(tradeJournal).where(eq(tradeJournal.id, id));
+    return journal;
+  }
+
+  async createTradeJournal(entry: InsertTradeJournal): Promise<TradeJournal> {
+    const [newJournal] = await db.insert(tradeJournal).values(entry).returning();
+    return newJournal;
+  }
+
+  async updateTradeJournal(id: string, updates: Partial<InsertTradeJournal>): Promise<TradeJournal | undefined> {
+    const [updatedJournal] = await db.update(tradeJournal).set(updates).where(eq(tradeJournal.id, id)).returning();
+    return updatedJournal;
+  }
+
+  async deleteTradeJournal(id: string): Promise<boolean> {
+    const result = await db.delete(tradeJournal).where(eq(tradeJournal.id, id));
+    return result.rowCount > 0;
+  }
+
+  // Learning progress
+  async getLearningProgress(userId: string): Promise<LearningProgress[]> {
+    return await db.select().from(learningProgress).where(eq(learningProgress.userId, userId));
+  }
+
+  async updateLearningProgress(userId: string, topicId: string, completed: boolean): Promise<LearningProgress> {
+    const [existing] = await db.select().from(learningProgress)
+      .where(and(eq(learningProgress.userId, userId), eq(learningProgress.topicId, topicId)));
+
+    if (existing) {
+      const [updated] = await db.update(learningProgress)
+        .set({ 
+          completed, 
+          completedAt: completed ? new Date() : null 
+        })
+        .where(eq(learningProgress.id, existing.id))
+        .returning();
+      return updated;
+    }
+
+    const newProgress = {
+      userId,
+      topicId,
+      topicTitle: topicId,
+      completed,
+      completedAt: completed ? new Date() : null,
+    };
+    
+    const [created] = await db.insert(learningProgress).values(newProgress).returning();
+    return created;
+  }
+
+  // Plans
+  async getPlan(id: string | null): Promise<Plan | undefined> {
+    if (!id) return undefined;
+    const [plan] = await db.select().from(plans).where(eq(plans.id, id));
+    return plan;
+  }
+  
+  // Analysis count for limits
+  async getAnalysisCount(userId: string, cycleStart: Date): Promise<number> {
+    const analyses = await db.select().from(chartAnalyses)
+      .where(and(
+        eq(chartAnalyses.userId, userId),
+        gte(chartAnalyses.createdAt, cycleStart)
+      ));
+    return analyses.length;
+  }
+
+  // User statistics
+  async getUserStatistics(userId: string): Promise<{
+    totalAnalyses: number;
+    swingAnalyses: number;
+    scalpAnalyses: number;
+    winRate: number;
+    profitFactor: number;
+    totalTrades: number;
+    winningTrades: number;
+    losingTrades: number;
+    avgConfidence: number;
+    monthlyAnalyses: number;
+  }> {
+    // Get chart analyses
+    const analyses = await this.getChartAnalyses(userId);
+    const swingAnalyses = analyses.filter(a => a.type === 'swing').length;
+    const scalpAnalyses = analyses.filter(a => a.type === 'scalp').length;
+    
+    // Get trade journal entries
+    const trades = await this.getTradeJournals(userId);
+    const winningTrades = trades.filter(t => t.outcome === 'win').length;
+    const losingTrades = trades.filter(t => t.outcome === 'loss').length;
+    const totalTrades = trades.length;
+    
+    // Calculate win rate
+    const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
+    
+    // Calculate profit factor
+    const totalWins = trades.filter(t => t.outcome === 'win').reduce((sum, t) => sum + (Number(t.result) || 0), 0);
+    const totalLosses = Math.abs(trades.filter(t => t.outcome === 'loss').reduce((sum, t) => sum + (Number(t.result) || 0), 0));
+    const profitFactor = totalLosses > 0 ? totalWins / totalLosses : totalWins > 0 ? totalWins : 0;
+    
+    // Calculate average confidence
+    const analysesWithConfidence = analyses.filter(a => a.confidence !== null);
+    const avgConfidence = analysesWithConfidence.length > 0 
+      ? analysesWithConfidence.reduce((sum, a) => sum + (a.confidence || 0), 0) / analysesWithConfidence.length
+      : 0;
+    
+    // Get monthly analyses
+    const thisMonth = new Date();
+    thisMonth.setDate(1);
+    thisMonth.setHours(0, 0, 0, 0);
+    const monthlyAnalyses = analyses.filter(a => 
+      a.createdAt && new Date(a.createdAt) >= thisMonth
+    ).length;
+
+    return {
+      totalAnalyses: analyses.length,
+      swingAnalyses,
+      scalpAnalyses,
+      winRate: Math.round(winRate),
+      profitFactor: Math.round(profitFactor * 100) / 100,
+      totalTrades,
+      winningTrades,
+      losingTrades,
+      avgConfidence: Math.round(avgConfidence),
+      monthlyAnalyses,
+    };
   }
 }
 
