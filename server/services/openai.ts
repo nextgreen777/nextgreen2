@@ -208,10 +208,6 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
 
   async generateChatResponse(userMessage: string, systemPrompt: string): Promise<string> {
     try {
-      console.log("Iniciando chamada OpenAI...");
-      console.log("Modelo:", "gpt-4");
-      console.log("Mensagem do usuário:", userMessage);
-      
       const response = await openai.chat.completions.create({
         model: "gpt-4", // Using GPT-4 which is the most advanced model available
         messages: [
@@ -224,10 +220,9 @@ SEJA FLEXÍVEL - Aceite a maioria dos gráficos de trading mesmo em formatos dif
             content: userMessage
           }
         ],
-        max_tokens: 1000, // Changed from max_completion_tokens to max_tokens
+        max_tokens: 1000,
       });
 
-      console.log("Resposta OpenAI recebida:", response.choices[0]?.message?.content);
       return response.choices[0]?.message?.content || "Desculpe, não consegui processar sua mensagem. Tente novamente.";
     } catch (error) {
       console.error("OpenAI chat error:", error);

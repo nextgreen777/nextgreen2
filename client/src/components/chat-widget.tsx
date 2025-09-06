@@ -67,18 +67,37 @@ export function ChatWidget() {
       };
       setMessages(prev => [...prev, assistantMessage]);
     },
-    onError: (error) => {
-      toast({
-        title: 'Erro',
-        description: 'Não foi possível enviar a mensagem. Tente novamente.',
-        variant: 'destructive',
-      });
+    onError: (error: any) => {
       console.error('Chat error:', error);
+      
+      if (error?.message?.includes('401')) {
+        toast({
+          title: 'Sessão Expirada',
+          description: 'Por favor, faça login novamente para usar o chat.',
+          variant: 'destructive',
+        });
+      } else {
+        toast({
+          title: 'Erro',
+          description: 'Não foi possível enviar a mensagem. Tente novamente.',
+          variant: 'destructive',
+        });
+      }
     }
   });
 
   const handleSendMessage = () => {
     if (!inputMessage.trim() || chatMutation.isPending) return;
+    
+    // Check if user is logged in
+    if (!user) {
+      toast({
+        title: 'Login Necessário',
+        description: 'Faça login para usar o chat de IA.',
+        variant: 'destructive',
+      });
+      return;
+    }
 
     const userMessage: ChatMessage = {
       id: Date.now().toString() + '_user',
