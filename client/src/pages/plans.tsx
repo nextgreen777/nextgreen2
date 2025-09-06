@@ -136,22 +136,7 @@ export default function Plans() {
                   </div>
                 </div>
                 
-                {planInfo.isActive && (
-                  <div className="flex space-x-4">
-                    <Button 
-                      onClick={() => window.open('https://pay.kirvano.com/3ffdf6fe-d142-432c-9740-feb573a352b1', '_blank')}
-                      data-testid="button-upgrade-annual"
-                    >
-                      {t("plans.upgradeAnnual")}
-                    </Button>
-                    <Button 
-                      variant="outline"
-                      data-testid="button-cancel-subscription"
-                    >
-                      {t("plans.cancelSubscription")}
-                    </Button>
-                  </div>
-                )}
+                
                 
                 {/* Plan usage info - Always show for all users */}
                 <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
