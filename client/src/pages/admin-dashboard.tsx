@@ -180,25 +180,25 @@ export default function AdminDashboard() {
       
       <div className="flex-1">
         {/* Header */}
-        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 ml-12 lg:ml-16">
-              <BarChart3 className="w-8 h-8 text-primary" />
+        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
+            <div className="flex items-center space-x-2 sm:space-x-3 ml-12 lg:ml-16">
+              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
               <div>
-                <h1 className="text-xl lg:text-2xl font-bold">Visão Geral</h1>
-                <p className="text-sm text-gray-400">Dashboard administrativo</p>
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Visão Geral</h1>
+                <p className="text-xs sm:text-sm text-gray-400">Dashboard administrativo</p>
               </div>
             </div>
           </div>
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6 lg:pl-20">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
+          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
             
             {/* Stats Cards */}
             {stats && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 <Card className="bg-card border-border hover:shadow-lg transition-shadow">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium text-gray-400">Total de Usuários</CardTitle>

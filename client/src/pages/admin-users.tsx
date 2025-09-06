@@ -79,13 +79,13 @@ export default function AdminUsers() {
         apiRequest("/api/admin/users"),
         apiRequest("/api/admin/plans"),
       ]);
-
+      
       setUsers(usersData.users || []);
       setPlans(plansData.plans || []);
     } catch (error: any) {
       toast({
         title: "Erro",
-        description: error.message || "Erro ao carregar usuários",
+        description: error.message || "Erro ao carregar dados",
         variant: "destructive",
       });
     } finally {
@@ -93,30 +93,45 @@ export default function AdminUsers() {
     }
   };
 
-  const updateUser = async (userId: string, updateData: { name?: string; email?: string; phone?: string; planId?: string }) => {
-    try {
-      // Convert "none" to null for planId
-      const processedData = {
-        ...updateData,
-        planId: updateData.planId === "none" ? null : updateData.planId
-      };
-      
-      await apiRequest(`/api/admin/users/${userId}`, {
-        method: "PATCH",
-        body: JSON.stringify(processedData),
-      });
-
+  const handleSaveUser = async () => {
+    if (!editForm.name || !editForm.email) {
       toast({
-        title: "Sucesso",
-        description: "Usuário atualizado com sucesso",
+        title: "Erro",
+        description: "Nome e email são obrigatórios",
+        variant: "destructive",
       });
+      return;
+    }
 
-      fetchData();
+    try {
+      if (selectedUser) {
+        // Update existing user
+        await apiRequest(`/api/admin/users/${selectedUser.id}`, {
+          method: "PATCH",
+          body: JSON.stringify(editForm),
+        });
+        toast({
+          title: "Sucesso",
+          description: "Usuário atualizado com sucesso",
+        });
+      } else {
+        // Create new user
+        await apiRequest("/api/admin/users", {
+          method: "POST",
+          body: JSON.stringify(editForm),
+        });
+        toast({
+          title: "Sucesso",
+          description: "Usuário criado com sucesso",
+        });
+      }
+
       setIsUserDialogOpen(false);
+      fetchData();
     } catch (error: any) {
       toast({
         title: "Erro",
-        description: error.message || "Erro ao atualizar usuário",
+        description: error.message || "Erro ao salvar usuário",
         variant: "destructive",
       });
     }
@@ -219,256 +234,318 @@ export default function AdminUsers() {
       <AdminSidebar />
       
       <div className="flex-1">
-        {/* Header */}
-        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 ml-12 lg:ml-16">
-              <Users className="w-8 h-8 text-primary" />
+        {/* Header - Mobile Responsive */}
+        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-0">
+            <div className="flex items-center space-x-2 sm:space-x-3 ml-12 lg:ml-16">
+              <Users className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
               <div>
-                <h1 className="text-xl lg:text-2xl font-bold">Gerenciamento de Usuários</h1>
-                <p className="text-sm text-gray-400">{filteredUsers.length} usuários encontrados</p>
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Usuários</h1>
+                <p className="text-xs sm:text-sm text-gray-400">{filteredUsers.length} encontrados</p>
               </div>
             </div>
           </div>
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6 lg:pl-20">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
           <div className="max-w-7xl mx-auto">
             
             {/* Filters */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
-              <div className="flex flex-col sm:flex-row gap-4 flex-1">
-                {/* Search */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-6">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 flex-1">
+                {/* Search - Mobile First */}
                 <div className="relative flex-1 max-w-md">
                   <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
                   <Input
-                    placeholder="Buscar por nome ou email..."
+                    placeholder="Buscar nome ou email..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-gray-800 border-gray-700 text-white"
+                    className="pl-10 bg-gray-800 border-gray-700 text-white text-sm"
                   />
                 </div>
 
-                {/* Status Filter */}
-                <Select value={statusFilter} onValueChange={(value: "all" | "active" | "suspended") => setStatusFilter(value)}>
-                  <SelectTrigger className="w-40 bg-gray-800 border-gray-700">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all">Todos Status</SelectItem>
-                    <SelectItem value="active">Ativos</SelectItem>
-                    <SelectItem value="suspended">Suspensos</SelectItem>
-                  </SelectContent>
-                </Select>
+                {/* Filters Row for Mobile */}
+                <div className="flex gap-2 sm:gap-3">
+                  {/* Status Filter */}
+                  <Select value={statusFilter} onValueChange={(value: "all" | "active" | "suspended") => setStatusFilter(value)}>
+                    <SelectTrigger className="w-24 sm:w-32 bg-gray-800 border-gray-700 text-xs sm:text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-700">
+                      <SelectItem value="all">Todos</SelectItem>
+                      <SelectItem value="active">Ativos</SelectItem>
+                      <SelectItem value="suspended">Suspensos</SelectItem>
+                    </SelectContent>
+                  </Select>
 
-                {/* Role Filter */}
-                <Select value={roleFilter} onValueChange={(value: "all" | "USER" | "ADMIN") => setRoleFilter(value)}>
-                  <SelectTrigger className="w-40 bg-gray-800 border-gray-700">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
-                    <SelectItem value="all">Todas Roles</SelectItem>
-                    <SelectItem value="USER">Usuários</SelectItem>
-                    <SelectItem value="ADMIN">Admins</SelectItem>
-                  </SelectContent>
-                </Select>
+                  {/* Role Filter */}
+                  <Select value={roleFilter} onValueChange={(value: "all" | "USER" | "ADMIN") => setRoleFilter(value)}>
+                    <SelectTrigger className="w-24 sm:w-32 bg-gray-800 border-gray-700 text-xs sm:text-sm">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-gray-800 border-gray-700">
+                      <SelectItem value="all">Roles</SelectItem>
+                      <SelectItem value="USER">User</SelectItem>
+                      <SelectItem value="ADMIN">Admin</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
 
-              {/* Add User Button (future implementation) */}
-              <Button className="bg-primary hover:bg-primary/80">
-                <Plus className="w-4 h-4 mr-2" />
-                Novo Usuário
+              {/* Add User Button */}
+              <Button className="bg-primary hover:bg-primary/80 text-xs sm:text-sm">
+                <Plus className="w-4 h-4 mr-1 sm:mr-2" />
+                <span className="hidden sm:inline">Novo Usuário</span>
+                <span className="sm:hidden">Novo</span>
               </Button>
             </div>
 
-            {/* Users Table */}
+            {/* Users Table - Mobile Responsive */}
             <Card className="bg-card border-border">
               <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="border-border">
-                      <TableHead className="text-gray-400">Nome</TableHead>
-                      <TableHead className="text-gray-400">Email</TableHead>
-                      <TableHead className="text-gray-400">Telefone</TableHead>
-                      <TableHead className="text-gray-400">Role</TableHead>
-                      <TableHead className="text-gray-400">Plano</TableHead>
-                      <TableHead className="text-gray-400">Status</TableHead>
-                      <TableHead className="text-gray-400">Criado em</TableHead>
-                      <TableHead className="text-gray-400">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {loading ? (
-                      <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8">
-                          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-                          <p className="text-gray-400">Carregando usuários...</p>
-                        </TableCell>
+                {/* Desktop Table View */}
+                <div className="hidden md:block">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="border-border">
+                        <TableHead className="text-gray-400">Nome</TableHead>
+                        <TableHead className="text-gray-400">Email</TableHead>
+                        <TableHead className="text-gray-400">Telefone</TableHead>
+                        <TableHead className="text-gray-400">Role</TableHead>
+                        <TableHead className="text-gray-400">Plano</TableHead>
+                        <TableHead className="text-gray-400">Status</TableHead>
+                        <TableHead className="text-gray-400">Criado</TableHead>
+                        <TableHead className="text-gray-400">Ações</TableHead>
                       </TableRow>
-                    ) : filteredUsers.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={8} className="text-center py-8">
-                          <p className="text-gray-400">Nenhum usuário encontrado</p>
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredUsers.map((user) => {
-                        const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
-                        const planStatus = getPlanStatus(user.planExpiresAt || '');
-                        
-                        return (
+                    </TableHeader>
+                    <TableBody>
+                      {loading ? (
+                        <TableRow>
+                          <TableCell colSpan={8} className="text-center py-8 text-gray-400">
+                            <div className="flex items-center justify-center space-x-2">
+                              <div className="animate-spin w-4 h-4 border-2 border-primary border-t-transparent rounded-full"></div>
+                              <span>Carregando...</span>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ) : filteredUsers.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={8} className="text-center py-8 text-gray-400">
+                            Nenhum usuário encontrado
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        filteredUsers.map((user) => (
                           <TableRow key={user.id} className="border-border hover:bg-gray-800/50">
-                            <TableCell className="font-medium">
-                              <div className="flex items-center space-x-3">
-                                <div className="w-8 h-8 bg-gray-600 rounded-full flex items-center justify-center">
-                                  <span className="text-white text-sm font-medium">
-                                    {user.name.charAt(0).toUpperCase()}
-                                  </span>
-                                </div>
-                                <span className="text-white">{user.name}</span>
-                              </div>
-                            </TableCell>
+                            <TableCell className="font-medium text-white">{user.name}</TableCell>
                             <TableCell className="text-gray-300">{user.email}</TableCell>
-                            <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
+                            <TableCell className="text-gray-300">{user.phone || "--"}</TableCell>
                             <TableCell>
-                              <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                              <Badge variant={user.role === "ADMIN" ? "secondary" : "outline"}>
                                 {user.role}
                               </Badge>
                             </TableCell>
                             <TableCell>
-                              <div className="flex flex-col space-y-1">
-                                <span className="text-sm font-medium text-gray-300">{planName}</span>
-                                {user.planExpiresAt && (
-                                  <Badge 
-                                    variant={planStatus.status === "expired" ? "destructive" : planStatus.status === "warning" ? "outline" : "secondary"}
-                                    className="w-fit text-xs"
-                                  >
-                                    {planStatus.text}
-                                  </Badge>
-                                )}
-                              </div>
+                              {user.planId ? (
+                                <Badge variant="outline" className="text-primary border-primary">
+                                  {plans.find(p => p.id === user.planId)?.name || "Plano"}
+                                </Badge>
+                              ) : (
+                                <span className="text-gray-500">Gratuito</span>
+                              )}
                             </TableCell>
                             <TableCell>
                               <Badge variant={user.isActive ? "default" : "destructive"}>
                                 {user.isActive ? "Ativo" : "Suspenso"}
                               </Badge>
                             </TableCell>
-                            <TableCell className="text-gray-300">
+                            <TableCell className="text-gray-400">
                               {new Date(user.createdAt).toLocaleDateString('pt-BR')}
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center space-x-2">
                                 <Button
-                                  variant="ghost"
+                                  variant="outline"
                                   size="sm"
                                   onClick={() => openEditDialog(user)}
-                                  className="text-blue-400 hover:text-blue-300 hover:bg-blue-500/10"
-                                  data-testid={`button-edit-${user.id}`}
+                                  className="h-8 w-8 p-0"
                                 >
-                                  <Edit className="w-4 h-4" />
+                                  <Edit className="w-3 h-3" />
                                 </Button>
-                                
                                 <Button
-                                  variant="ghost"
+                                  variant={user.isActive ? "destructive" : "default"}
                                   size="sm"
                                   onClick={() => toggleUserStatus(user.id, user.isActive)}
-                                  className={user.isActive 
-                                    ? "text-red-400 hover:text-red-300 hover:bg-red-500/10" 
-                                    : "text-green-400 hover:text-green-300 hover:bg-green-500/10"
-                                  }
-                                  data-testid={`button-toggle-${user.id}`}
+                                  className="h-8 w-8 p-0"
                                 >
-                                  {user.isActive ? <UserX className="w-4 h-4" /> : <UserCheck className="w-4 h-4" />}
+                                  {user.isActive ? (
+                                    <UserX className="w-3 h-3" />
+                                  ) : (
+                                    <UserCheck className="w-3 h-3" />
+                                  )}
                                 </Button>
                               </div>
                             </TableCell>
                           </TableRow>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile Card View */}
+                <div className="md:hidden divide-y divide-gray-700">
+                  {loading ? (
+                    <div className="p-6 text-center text-gray-400">
+                      <div className="flex items-center justify-center space-x-2">
+                        <div className="animate-spin w-4 h-4 border-2 border-primary border-t-transparent rounded-full"></div>
+                        <span>Carregando...</span>
+                      </div>
+                    </div>
+                  ) : filteredUsers.length === 0 ? (
+                    <div className="p-6 text-center text-gray-400">
+                      Nenhum usuário encontrado
+                    </div>
+                  ) : (
+                    filteredUsers.map((user) => (
+                      <div key={user.id} className="p-4 hover:bg-gray-800/50 transition-colors">
+                        <div className="flex items-start justify-between mb-3">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="font-medium text-white truncate">{user.name}</h3>
+                            <p className="text-sm text-gray-400 truncate">{user.email}</p>
+                            {user.phone && (
+                              <p className="text-xs text-gray-500">{user.phone}</p>
+                            )}
+                          </div>
+                          <div className="flex items-center space-x-2 ml-4">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => openEditDialog(user)}
+                              className="h-8 w-8 p-0"
+                            >
+                              <Edit className="w-3 h-3" />
+                            </Button>
+                            <Button
+                              variant={user.isActive ? "destructive" : "default"}
+                              size="sm"
+                              onClick={() => toggleUserStatus(user.id, user.isActive)}
+                              className="h-8 w-8 p-0"
+                            >
+                              {user.isActive ? (
+                                <UserX className="w-3 h-3" />
+                              ) : (
+                                <UserCheck className="w-3 h-3" />
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        <div className="flex flex-wrap items-center gap-2 mb-2">
+                          <Badge variant={user.role === "ADMIN" ? "secondary" : "outline"} className="text-xs">
+                            {user.role}
+                          </Badge>
+                          {user.planId ? (
+                            <Badge variant="outline" className="text-primary border-primary text-xs">
+                              {plans.find(p => p.id === user.planId)?.name || "Plano"}
+                            </Badge>
+                          ) : (
+                            <Badge variant="outline" className="text-gray-500 border-gray-500 text-xs">
+                              Gratuito
+                            </Badge>
+                          )}
+                          <Badge variant={user.isActive ? "default" : "destructive"} className="text-xs">
+                            {user.isActive ? "Ativo" : "Suspenso"}
+                          </Badge>
+                        </div>
+                        
+                        <div className="text-xs text-gray-500">
+                          Criado em {new Date(user.createdAt).toLocaleDateString('pt-BR')}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
               </CardContent>
             </Card>
-
-            {/* Edit User Dialog */}
-            <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-              <DialogContent className="bg-card border-border text-white">
-                <DialogHeader>
-                  <DialogTitle>Editar Usuário</DialogTitle>
-                </DialogHeader>
-                <div className="space-y-4 py-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="name">Nome</Label>
-                    <Input
-                      id="name"
-                      value={editForm.name}
-                      onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                      className="bg-gray-800 border-gray-700 text-white"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={editForm.email}
-                      onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
-                      className="bg-gray-800 border-gray-700 text-white"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="phone">Telefone</Label>
-                    <Input
-                      id="phone"
-                      value={editForm.phone}
-                      onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                      className="bg-gray-800 border-gray-700 text-white"
-                      placeholder="(11) 99999-9999"
-                    />
-                  </div>
-                  
-                  <div className="space-y-2">
-                    <Label htmlFor="planId">Plano</Label>
-                    <Select value={editForm.planId} onValueChange={(value) => setEditForm({ ...editForm, planId: value })}>
-                      <SelectTrigger className="bg-gray-800 border-gray-700">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent className="bg-gray-800 border-gray-700">
-                        <SelectItem value="none">Nenhum plano</SelectItem>
-                        {plans.map((plan) => (
-                          <SelectItem key={plan.id} value={plan.id}>
-                            {plan.name} - R$ {plan.price}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  
-                  <div className="flex justify-end space-x-2 pt-4">
-                    <Button
-                      variant="outline"
-                      onClick={() => setIsUserDialogOpen(false)}
-                      className="border-gray-700 hover:bg-gray-800"
-                    >
-                      Cancelar
-                    </Button>
-                    <Button
-                      onClick={() => selectedUser && updateUser(selectedUser.id, editForm)}
-                      className="bg-primary hover:bg-primary/80"
-                    >
-                      Salvar Alterações
-                    </Button>
-                  </div>
-                </div>
-              </DialogContent>
-            </Dialog>
-
           </div>
         </div>
+
+        {/* User Edit/Create Dialog */}
+        <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
+          <DialogContent className="bg-gray-800 border-gray-700 text-white max-w-md">
+            <DialogHeader>
+              <DialogTitle>
+                {selectedUser ? "Editar Usuário" : "Novo Usuário"}
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div>
+                <Label htmlFor="name" className="text-gray-300">Nome</Label>
+                <Input
+                  id="name"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                  className="bg-gray-700 border-gray-600 text-white"
+                  placeholder="Nome completo"
+                />
+              </div>
+              <div>
+                <Label htmlFor="email" className="text-gray-300">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                  className="bg-gray-700 border-gray-600 text-white"
+                  placeholder="email@exemplo.com"
+                />
+              </div>
+              <div>
+                <Label htmlFor="phone" className="text-gray-300">Telefone</Label>
+                <Input
+                  id="phone"
+                  value={editForm.phone}
+                  onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
+                  className="bg-gray-700 border-gray-600 text-white"
+                  placeholder="(11) 99999-9999"
+                />
+              </div>
+              <div>
+                <Label htmlFor="plan" className="text-gray-300">Plano</Label>
+                <Select value={editForm.planId} onValueChange={(value) => setEditForm({ ...editForm, planId: value })}>
+                  <SelectTrigger className="bg-gray-700 border-gray-600">
+                    <SelectValue placeholder="Selecione um plano" />
+                  </SelectTrigger>
+                  <SelectContent className="bg-gray-700 border-gray-600">
+                    <SelectItem value="">Gratuito</SelectItem>
+                    {plans.map((plan) => (
+                      <SelectItem key={plan.id} value={plan.id}>
+                        {plan.name} - {plan.price}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="flex justify-end space-x-2">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsUserDialogOpen(false)}
+                  className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={handleSaveUser}
+                  className="bg-primary hover:bg-primary/90"
+                >
+                  {selectedUser ? "Atualizar" : "Criar"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

@@ -204,35 +204,35 @@ export default function AdminMonitoring() {
       <AdminSidebar />
       
       <div className="flex-1">
-        {/* Header */}
-        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3 ml-12 lg:ml-16">
-              <Activity className="w-8 h-8 text-primary" />
+        {/* Header - Mobile Responsive */}
+        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-0">
+            <div className="flex items-center space-x-2 sm:space-x-3 ml-12 lg:ml-16">
+              <Activity className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
               <div>
-                <h1 className="text-xl lg:text-2xl font-bold">Monitoramento</h1>
-                <p className="text-sm text-gray-400">Sistema em tempo real</p>
+                <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Monitoramento</h1>
+                <p className="text-xs sm:text-sm text-gray-400">Sistema em tempo real</p>
               </div>
             </div>
-            <div className="flex items-center space-x-2">
-              <Badge variant="outline" className="text-green-400 border-green-400">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-2">
+              <Badge variant="outline" className="text-green-400 border-green-400 text-xs sm:text-sm w-fit">
                 <div className="w-2 h-2 bg-green-400 rounded-full mr-2 animate-pulse"></div>
                 Sistema Online
               </Badge>
               <span className="text-xs text-gray-400">
-                Última atualização: {stats ? new Date(stats.lastUpdate).toLocaleTimeString('pt-BR') : '--:--'}
+                Atualizado: {stats ? new Date(stats.lastUpdate).toLocaleTimeString('pt-BR') : '--:--'}
               </span>
             </div>
           </div>
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6 lg:pl-20">
-          <div className="max-w-7xl mx-auto space-y-6">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
+          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
             
             {/* System Status Cards */}
             {stats && systemInfo && (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                 {/* Real Users Online */}
                 <Card className="bg-gradient-to-br from-green-900/20 to-green-800/20 border-green-700/30 hover:shadow-xl transition-all duration-300 hover:scale-105">
                   <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
@@ -243,7 +243,7 @@ export default function AdminMonitoring() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-white mb-1">{stats.onlineUsers}</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-white mb-1">{stats.onlineUsers}</div>
                     <div className="text-xs text-green-200">
                       <span className="font-medium">{stats.activeUsers}</span> ativos de <span className="font-medium">{stats.totalUsers}</span> total
                     </div>
@@ -260,7 +260,7 @@ export default function AdminMonitoring() {
                     <Clock className="h-5 w-5 text-blue-400" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-white mb-1">{formatUptime(systemInfo.uptime)}</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-white mb-1">{formatUptime(systemInfo.uptime)}</div>
                     <div className="text-xs text-blue-200">
                       Sistema operando
                     </div>
@@ -278,7 +278,7 @@ export default function AdminMonitoring() {
                     <HardDrive className="h-5 w-5 text-orange-400" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-white mb-1">{formatMemory(systemInfo.memory.rss)}</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-white mb-1">{formatMemory(systemInfo.memory.rss)}</div>
                     <div className="text-xs text-orange-200">
                       de {formatMemory(systemInfo.memory.total)} disponível
                     </div>
@@ -295,7 +295,7 @@ export default function AdminMonitoring() {
                     <TrendingUp className="h-5 w-5 text-purple-400" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-white mb-1">{systemInfo.requestsPerMinute}</div>
+                    <div className="text-2xl sm:text-3xl font-bold text-white mb-1">{systemInfo.requestsPerMinute}</div>
                     <div className="text-xs text-purple-200">
                       requisições/minuto
                     </div>
@@ -309,7 +309,7 @@ export default function AdminMonitoring() {
             )}
 
             {/* Charts Row */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
               {/* Activity Chart */}
               {stats && (
                 <Card className="bg-card border-border">
