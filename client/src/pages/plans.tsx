@@ -8,7 +8,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
-import { format, addDays } from "date-fns";
+import { format, addDays, differenceInDays, differenceInHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useEffect } from "react";
 
@@ -38,6 +38,25 @@ export default function Plans() {
     const nextDate = addDays(startDate, (currentPlan as any)?.cycleDays || 30);
     
     return format(nextDate, "dd 'de' MMMM, yyyy", { locale: ptBR });
+  };
+
+  // Calculate remaining time for current plan
+  const getRemainingTime = () => {
+    if (!currentPlan || !user?.planStartDate) return "";
+    
+    const startDate = new Date(user.planStartDate);
+    const endDate = addDays(startDate, (currentPlan as any)?.cycleDays || 30);
+    const now = new Date();
+    
+    const daysRemaining = differenceInDays(endDate, now);
+    
+    if (daysRemaining < 0) return "Expirado";
+    if (daysRemaining === 0) {
+      const hoursRemaining = differenceInHours(endDate, now);
+      return hoursRemaining > 0 ? `${hoursRemaining}h` : "Expira hoje";
+    }
+    if (daysRemaining === 1) return "1 dia";
+    return `${daysRemaining} dias`;
   };
 
   // Get plan display name and price in BRL
@@ -113,7 +132,7 @@ export default function Plans() {
                   </div>
                 </div>
                 
-                <div className="grid md:grid-cols-3 gap-6 mb-6">
+                <div className="grid md:grid-cols-4 gap-6 mb-6">
                   <div>
                     <div className="text-gray-400 text-sm">{t("plans.nextBilling")}</div>
                     <div className="font-semibold" data-testid="text-billing-date">
@@ -134,9 +153,13 @@ export default function Plans() {
                       {planInfo.isActive ? t("plans.active") : "Gratuito"}
                     </div>
                   </div>
+                  <div>
+                    <div className="text-gray-400 text-sm">Tempo Restante</div>
+                    <div className="font-semibold" data-testid="text-time-remaining">
+                      {planInfo.isActive ? getRemainingTime() : "N/A"}
+                    </div>
+                  </div>
                 </div>
-                
-                
                 
                 {/* Plan usage info - Always show for all users */}
                 <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
