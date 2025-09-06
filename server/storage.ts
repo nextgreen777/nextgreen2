@@ -47,6 +47,9 @@ export interface IStorage {
   
   // Analysis count for limits
   getAnalysisCount(userId: string, cycleStart: Date): Promise<number>;
+  
+  // Subscription management
+  getUsersWithExpiredPlans(now: Date): Promise<User[]>;
 }
 
 export class MemStorage implements IStorage {
@@ -309,6 +312,21 @@ export class MemStorage implements IStorage {
     
     console.log(`Total analyses found for user ${userId}: ${userAnalyses.length}`);
     return userAnalyses.length;
+  }
+
+  // Get users with expired plans
+  async getUsersWithExpiredPlans(now: Date): Promise<User[]> {
+    const expiredUsers = Array.from(this.users.values())
+      .filter(user => {
+        // Only users with active plans can expire
+        if (!user.planId || !user.planExpiresAt) return false;
+        
+        // Check if plan has expired
+        const expirationDate = new Date(user.planExpiresAt);
+        return expirationDate <= now;
+      });
+    
+    return expiredUsers;
   }
 
   // Chart analysis methods

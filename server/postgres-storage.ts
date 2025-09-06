@@ -1,6 +1,6 @@
 import { neon } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, desc, isNotNull, lte } from 'drizzle-orm';
 import * as schema from '@shared/schema';
 import type { 
   User, 
@@ -334,6 +334,21 @@ export class PostgresStorage implements IStorage {
         // Assuming createdAt is greater than cycleStart
       ));
     return result.length;
+  }
+
+  // Get users with expired plans
+  async getUsersWithExpiredPlans(now: Date): Promise<User[]> {
+    const result = await this.db.select().from(users)
+      .where(
+        and(
+          // Only users with active plans
+          isNotNull(users.planId),
+          isNotNull(users.planExpiresAt),
+          // Plan has expired
+          lte(users.planExpiresAt, now)
+        )
+      );
+    return result;
   }
 
   // Pending purchase methods (Kirvano webhook integration)

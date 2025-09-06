@@ -1,6 +1,6 @@
 interface ActivityLog {
   id: string;
-  type: 'LOGIN' | 'LOGOUT' | 'REGISTER' | 'PAGE_VIEW' | 'OPENAI_REQUEST' | 'PLAN_CHANGE' | 'TRADE_ANALYSIS' | 'JOURNAL_ENTRY';
+  type: 'LOGIN' | 'LOGOUT' | 'REGISTER' | 'PAGE_VIEW' | 'OPENAI_REQUEST' | 'PLAN_CHANGE' | 'TRADE_ANALYSIS' | 'JOURNAL_ENTRY' | 'PLAN_EXPIRED' | 'PLAN_ACTIVATED';
   userId: string | null;
   details: string;
   ipAddress: string;

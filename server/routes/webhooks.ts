@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { storage } from '../storage';
+import { subscriptionManager } from '../subscription-manager';
 
 const webhookRouter = Router();
 
@@ -137,17 +138,13 @@ webhookRouter.post('/kirvano', async (req, res) => {
         
       case 'SUBSCRIPTION_CANCELED':
       case 'SUBSCRIPTION_EXPIRED':
-        // Busca se existe usuário registrado e remove plano
+        // Busca se existe usuário registrado e cancela plano
         const existingUser = await storage.getUserByEmail(payload.customer.email);
         if (existingUser) {
-          await storage.updateUser(existingUser.id, {
-            planId: null,
-            planStartDate: null,
-            planExpiresAt: null,
-            requestsUsed: 0,
-            cycleStartDate: null
-          });
-          console.log(`[WEBHOOK] Plan removed for existing user: ${existingUser.email}`);
+          const success = await subscriptionManager.cancelPlan(existingUser.id);
+          if (success) {
+            console.log(`[WEBHOOK] Plan canceled for existing user: ${existingUser.email}`);
+          }
         }
         break;
         
@@ -156,23 +153,11 @@ webhookRouter.post('/kirvano', async (req, res) => {
         const renewUser = await storage.getUserByEmail(payload.customer.email);
         if (renewUser) {
           const planType = mapProductToPlan(payload.products, payload.plan?.name);
-          let expirationDate = new Date();
-          if (payload.plan?.charge_frequency === 'MONTHLY') {
-            expirationDate.setMonth(expirationDate.getMonth() + 1);
-          } else if (payload.plan?.charge_frequency === 'ANNUALLY') {
-            expirationDate.setFullYear(expirationDate.getFullYear() + 1);
-          } else {
-            expirationDate.setMonth(expirationDate.getMonth() + 1);
+          const chargeFrequency = payload.plan?.charge_frequency || 'MONTHLY';
+          const success = await subscriptionManager.renewPlan(renewUser.id, planType, chargeFrequency);
+          if (success) {
+            console.log(`[WEBHOOK] Plan renewed for existing user: ${renewUser.email}`);
           }
-          
-          await storage.updateUser(renewUser.id, {
-            planId: planType,
-            planStartDate: new Date(),
-            planExpiresAt: expirationDate,
-            requestsUsed: 0,
-            cycleStartDate: new Date()
-          });
-          console.log(`[WEBHOOK] Plan renewed for existing user: ${renewUser.email}`);
         }
         break;
         
