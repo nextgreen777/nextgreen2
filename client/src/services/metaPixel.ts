@@ -116,27 +116,15 @@ export class MetaPixelService {
 
   // Detectar se estamos em ambiente de desenvolvimento
   private isDevelopment(): boolean {
-    // Múltiplas verificações para determinar o ambiente
-    const hostname = typeof window !== 'undefined' ? window.location.hostname : '';
+    if (typeof window === 'undefined') return false;
     
-    // Verificar hostname local/desenvolvimento
-    const isDev = hostname === 'localhost' || 
-                  hostname.includes('127.0.0.1') || 
-                  hostname.includes('.replit.dev') ||
-                  hostname.includes('replit.app');
+    // Verificar se há parâmetro específico na URL para debug
+    const urlParams = new URLSearchParams(window.location.search);
+    const debugMode = urlParams.get('debug') === 'true' || urlParams.get('meta_debug') === 'true';
     
-    // Verificar variáveis de ambiente do Vite
-    const viteDevMode = import.meta.env.DEV;
-    
-    // Verificar se há parâmetro específico na URL
-    const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
-    const forceProduction = urlParams.get('meta_logs') === 'false';
-    
-    // Se forceProduction estiver ativo, não mostrar logs
-    if (forceProduction) return false;
-    
-    // Retornar true apenas se tivermos certeza que é desenvolvimento
-    return isDev && viteDevMode;
+    // Por padrão, não mostrar logs (modo produção)
+    // Só mostrar se explicitamente solicitado via parâmetro URL
+    return debugMode;
   }
 
   // Capturar parâmetros UTM da URL
