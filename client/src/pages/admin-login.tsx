@@ -100,12 +100,6 @@ export default function AdminLogin() {
                 {isLoading ? "Fazendo login..." : "Acessar Painel Admin"}
               </Button>
             </form>
-            
-            <div className="mt-6 p-4 bg-surface-1 rounded-lg">
-              <h4 className="text-sm font-medium text-white mb-2">Credenciais de Teste:</h4>
-              <p className="text-xs text-gray-400">Email: admin@screentrade.com</p>
-              <p className="text-xs text-gray-400">Senha: admin123</p>
-            </div>
           </CardContent>
         </Card>
       </div>
