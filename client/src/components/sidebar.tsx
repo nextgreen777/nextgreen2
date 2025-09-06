@@ -130,7 +130,7 @@ export function Sidebar() {
           <img 
             src={logoUrl} 
             alt="NEXTGREEN Logo" 
-            className="h-16 md:h-20 w-auto transition-all duration-300 hover:scale-105"
+            className="h-12 sm:h-14 md:h-16 lg:h-18 xl:h-20 w-auto transition-all duration-300 hover:scale-110 hover:brightness-125 hover:drop-shadow-[0_0_15px_rgba(59,130,246,0.5)] drop-shadow-[0_0_8px_rgba(59,130,246,0.3)] brightness-110 filter"
           />
         </div>
       )}
@@ -183,7 +183,7 @@ export function Sidebar() {
         <img 
           src={logoUrl} 
           alt="NEXTGREEN Logo" 
-          className="h-16 md:h-20 w-auto transition-all duration-300 hover:scale-105"
+          className="h-14 sm:h-16 md:h-18 lg:h-20 w-auto transition-all duration-300 hover:scale-110 hover:brightness-125 hover:drop-shadow-[0_0_20px_rgba(59,130,246,0.6)] drop-shadow-[0_0_10px_rgba(59,130,246,0.4)] brightness-110 filter"
         />
       </div>
       
