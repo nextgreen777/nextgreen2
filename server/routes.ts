@@ -236,6 +236,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log("Image processed successfully, length:", processedImage.length);
       
+      // Helper function to extract numeric value from price range
+      const extractPriceFromRange = (priceRange: string | undefined): number | null => {
+        if (!priceRange) return null;
+        
+        // Handle range format like "1.3340-1.3350"
+        if (typeof priceRange === 'string' && priceRange.includes('-')) {
+          const [start, end] = priceRange.split('-').map(p => parseFloat(p.trim()));
+          if (!isNaN(start) && !isNaN(end)) {
+            // Return midpoint of range
+            return (start + end) / 2;
+          }
+        }
+        
+        // Handle single price
+        const singlePrice = parseFloat(String(priceRange));
+        return isNaN(singlePrice) ? null : singlePrice;
+      };
+
       const analysisData = {
         userId: user.id, // Use authenticated user ID
         type: req.body.type || "swing",
@@ -244,10 +262,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence: aiAnalysis.signalConfidence,
         pattern: aiAnalysis.pattern,
         recommendation: aiAnalysis.signal,
-        entryPrice: aiAnalysis.entryZone || "",
-        stopLoss: "",
-        takeProfit: "",
-        riskReward: "N/A"
+        entryPrice: extractPriceFromRange(aiAnalysis.entryZone),
+        stopLoss: extractPriceFromRange(aiAnalysis.stopLoss),
+        takeProfit: extractPriceFromRange(aiAnalysis.takeProfit),
+        riskReward: aiAnalysis.riskReward ? parseFloat(String(aiAnalysis.riskReward)) : null
       };
 
       const validatedData = insertChartAnalysisSchema.parse(analysisData);
