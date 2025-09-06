@@ -625,11 +625,14 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
 
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing', userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<ChartAnalysisResult> {
     try {
-      const timeframePrompt = `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 
-        ? "Foque em análise de scalping (operações de curto prazo)."
-        : "Foque em análise de swing trading (operações de médio prazo)."}`;
-
-      const mobileAnalysisPrompt = `
+      const prompts = this.getPrompts(language);
+      
+      const texts = {
+        pt: {
+          important: `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 
+            ? "Foque em análise de scalping (operações de curto prazo)."
+            : "Foque em análise de swing trading (operações de médio prazo)."}`,
+          mobile: `
 INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
 - Se for um gráfico mobile (vertical), observe a sequência de candlesticks da esquerda para direita
 - Identifique o movimento de preços nos últimos candlesticks visíveis
@@ -637,7 +640,42 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
 - Ignore elementos da interface mobile, foque apenas nos dados de preço
 - Seja EXTRA cuidadoso na identificação da direção real dos preços
 - Considere o contexto completo do movimento, não apenas um candlestick isolado
-`;
+`,
+          userText: "Analise CUIDADOSAMENTE este gráfico de trading. Se for um gráfico mobile, preste atenção especial na direção dos candlesticks e na tendência atual dos preços. Forneça uma análise técnica PRECISA:"
+        },
+        en: {
+          important: `IMPORTANT: ALWAYS specify timeframe as "1min" in JSON response. ${tradingType === 'scalp' 
+            ? "Focus on scalping analysis (short-term operations)."
+            : "Focus on swing trading analysis (medium-term operations)."}`,
+          mobile: `
+SPECIFIC INSTRUCTIONS FOR MOBILE CHARTS:
+- If it's a mobile chart (vertical), observe candlestick sequence from left to right
+- Identify price movement in the last visible candlesticks
+- Analyze if there's a downtrend (SELL) or uptrend (BUY) in recent data
+- Ignore mobile interface elements, focus only on price data
+- Be EXTRA careful in identifying real price direction
+- Consider complete movement context, not just isolated candlestick
+`,
+          userText: "Analyze CAREFULLY this trading chart. If it's a mobile chart, pay special attention to candlestick direction and current price trend. Provide PRECISE technical analysis:"
+        },
+        es: {
+          important: `IMPORTANTE: SIEMPRE especifica el marco temporal como "1min" en la respuesta JSON. ${tradingType === 'scalp' 
+            ? "Enfócate en análisis de scalping (operaciones de corto plazo)."
+            : "Enfócate en análisis de swing trading (operaciones de mediano plazo)."}`,
+          mobile: `
+INSTRUCCIONES ESPECÍFICAS PARA GRÁFICOS MÓVILES:
+- Si es un gráfico móvil (vertical), observa la secuencia de velas de izquierda a derecha
+- Identifica el movimiento de precios en las últimas velas visibles
+- Analiza si hay una tendencia bajista (VENTA) o alcista (COMPRA) en datos recientes
+- Ignora elementos de interfaz móvil, enfócate solo en datos de precio
+- Sé EXTRA cuidadoso al identificar la dirección real del precio
+- Considera el contexto completo del movimiento, no solo una vela aislada
+`,
+          userText: "Analiza CUIDADOSAMENTE este gráfico de trading. Si es un gráfico móvil, presta atención especial a la dirección de las velas y la tendencia actual de precios. Proporciona análisis técnico PRECISO:"
+        }
+      };
+      
+      const currentTexts = texts[language] || texts.pt;
 
       const response = await trackOpenAICall('chart_analysis', 'gpt-4o', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
@@ -645,14 +683,14 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
           messages: [
             {
               role: "system",
-              content: this.tradingPrompt + "\n\n" + timeframePrompt + "\n\n" + mobileAnalysisPrompt
+              content: prompts.tradingPrompt + "\n\n" + currentTexts.important + "\n\n" + currentTexts.mobile
             },
             {
               role: "user",
               content: [
                 {
                   type: "text",
-                  text: "Analise CUIDADOSAMENTE este gráfico de trading. Se for um gráfico mobile, preste atenção especial na direção dos candlesticks e na tendência atual dos preços. Forneça uma análise técnica PRECISA:"
+                  text: currentTexts.userText
                 },
                 {
                   type: "image_url",
@@ -675,14 +713,24 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
 
       const content = response.choices[0].message.content;
       if (!content) {
-        throw new Error("Resposta vazia da OpenAI");
+        const errorMessages = {
+          pt: "Resposta vazia da OpenAI",
+          en: "Empty response from OpenAI",
+          es: "Respuesta vacía de OpenAI"
+        };
+        throw new Error(errorMessages[language] || errorMessages.pt);
       }
 
       const analysis: ChartAnalysisResult = JSON.parse(content);
       
       // Validate required fields
       if (!analysis.pattern || !analysis.signal || !analysis.reasoning) {
-        throw new Error("Análise incompleta recebida");
+        const errorMessages = {
+          pt: "Análise incompleta recebida",
+          en: "Incomplete analysis received",
+          es: "Análisis incompleto recibido"
+        };
+        throw new Error(errorMessages[language] || errorMessages.pt);
       }
 
       return analysis;
@@ -691,15 +739,38 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
       console.error("Erro na análise com OpenAI:", error);
       
       // Return fallback analysis if API fails
+      const fallbackMessages = {
+        pt: {
+          entryZone: "Análise indisponível",
+          pattern: "Erro na análise",
+          reasoning: "Não foi possível analisar o gráfico no momento. Tente novamente.",
+          entryDetails: "Tente enviar o gráfico novamente com melhor qualidade."
+        },
+        en: {
+          entryZone: "Analysis unavailable",
+          pattern: "Analysis error", 
+          reasoning: "Unable to analyze the chart at the moment. Please try again.",
+          entryDetails: "Try uploading the chart again with better quality."
+        },
+        es: {
+          entryZone: "Análisis no disponible",
+          pattern: "Error en análisis",
+          reasoning: "No se pudo analizar el gráfico en este momento. Inténtalo de nuevo.",
+          entryDetails: "Intenta subir el gráfico de nuevo con mejor calidad."
+        }
+      };
+      
+      const messages = fallbackMessages[language] || fallbackMessages.pt;
+      
       return {
         signal: 'BUY',
         signalConfidence: 0,
-        entryZone: "Análise indisponível",
+        entryZone: messages.entryZone,
         currentPrice: "N/A",
         timeframe: "1min",
-        pattern: "Erro na análise",
-        reasoning: "Não foi possível analisar o gráfico no momento. Tente novamente.",
-        entryDetails: "Tente enviar o gráfico novamente com melhor qualidade.",
+        pattern: messages.pattern,
+        reasoning: messages.reasoning,
+        entryDetails: messages.entryDetails,
         marketTrend: 'SIDEWAYS',
         keyLevels: {
           support: "N/A",
@@ -719,15 +790,41 @@ INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
     }
   }
 
-  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeType: string, outcome: string, userId?: string): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
+  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeType: string, outcome: string, userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
     try {
-      const contextPrompt = `
+      const prompts = this.getPrompts(language);
+      
+      const contextTexts = {
+        pt: `
 CONTEXTO DO TRADE:
 - Descrição: ${tradeDescription}
 - Tipo: ${tradeType}
 - Resultado: ${outcome}
 
-Use essas informações para dar feedback educativo específico sobre este trade.`;
+Use essas informações para dar feedback educativo específico sobre este trade.`,
+        en: `
+TRADE CONTEXT:
+- Description: ${tradeDescription}
+- Type: ${tradeType}
+- Outcome: ${outcome}
+
+Use this information to provide specific educational feedback about this trade.`,
+        es: `
+CONTEXTO DE LA OPERACIÓN:
+- Descripción: ${tradeDescription}
+- Tipo: ${tradeType}
+- Resultado: ${outcome}
+
+Usa esta información para dar retroalimentación educativa específica sobre esta operación.`
+      };
+      
+      const contextPrompt = contextTexts[language] || contextTexts.pt;
+      
+      const userTexts = {
+        pt: "Analise este gráfico e o trade descrito, dando feedback educativo detalhado:",
+        en: "Analyze this chart and the described trade, providing detailed educational feedback:",
+        es: "Analiza este gráfico y la operación descrita, proporcionando retroalimentación educativa detallada:"
+      };
 
       const response = await trackOpenAICall('trade_review', 'gpt-4o', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
@@ -735,14 +832,14 @@ Use essas informações para dar feedback educativo específico sobre este trade
           messages: [
             {
               role: "system",
-              content: this.tradeReviewPrompt + "\n\n" + contextPrompt
+              content: prompts.tradeReviewPrompt + "\n\n" + contextPrompt
             },
             {
               role: "user",
               content: [
                 {
                   type: "text",
-                  text: "Analise este gráfico e o trade descrito, dando feedback educativo detalhado:"
+                  text: userTexts[language] || userTexts.pt
                 },
                 {
                   type: "image_url",
