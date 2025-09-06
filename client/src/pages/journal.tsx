@@ -148,38 +148,55 @@ export default function Journal() {
       
       <div className="flex-1">
         {/* Topbar */}
-        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
+        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-16" data-testid="text-page-title">{t("nav.tradingJournal")}</h1>
-            <div className="hidden lg:flex items-center space-x-4">
-              <Button
-                onClick={() => setShowForm(true)}
-                className="flex items-center gap-2"
-                data-testid="button-add-trade"
-              >
-                <Plus className="w-4 h-4" />
-                {t("journal.addTrade")}
-              </Button>
-              <LanguageSwitcher />
-              <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold ml-10 sm:ml-12 lg:ml-16" data-testid="text-page-title">{t("nav.tradingJournal")}</h1>
+            <div className="flex items-center space-x-2 sm:space-x-4">
+              <div className="lg:hidden">
+                <Button
+                  onClick={() => setShowForm(true)}
+                  size="sm"
+                  className="flex items-center gap-1"
+                  data-testid="button-add-trade-mobile"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span className="hidden xs:inline">{t("journal.addTrade")}</span>
+                </Button>
+              </div>
+              <div className="hidden lg:flex items-center space-x-4">
+                <Button
+                  onClick={() => setShowForm(true)}
+                  className="flex items-center gap-2"
+                  data-testid="button-add-trade"
+                >
+                  <Plus className="w-4 h-4" />
+                  {t("journal.addTrade")}
+                </Button>
+                <LanguageSwitcher />
+                <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
+              </div>
+              <div className="flex lg:hidden items-center space-x-2">
+                <LanguageSwitcher />
+                <div className="w-6 h-6 sm:w-8 sm:h-8 bg-gray-600 rounded-full"></div>
+              </div>
             </div>
           </div>
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6 lg:pl-20">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">{t("nav.tradingJournal")}</h2>
-              <p className="text-gray-400">{t("journal.trackAnalyze")}</p>
+            <div className="mb-6 sm:mb-8">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-2">{t("nav.tradingJournal")}</h2>
+              <p className="text-gray-400 text-sm sm:text-base">{t("journal.trackAnalyze")}</p>
             </div>
             
             {/* Journal Stats */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
               {journalStats.map((stat, index) => (
                 <motion.div
                   key={stat.title}
@@ -187,15 +204,15 @@ export default function Journal() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                 >
-                  <Card className="p-6 border border-border">
+                  <Card className="p-4 sm:p-6 border border-border">
                     <CardContent className="p-0">
                       <div className="flex items-center justify-between mb-2">
-                        <span className="text-gray-400" data-testid={`text-stat-title-${index}`}>
+                        <span className="text-gray-400 text-xs sm:text-sm" data-testid={`text-stat-title-${index}`}>
                           {stat.title}
                         </span>
-                        <stat.icon className={`w-5 h-5 ${stat.color}`} />
+                        <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 ${stat.color}`} />
                       </div>
-                      <div className={`text-2xl font-bold ${stat.color}`} data-testid={`text-stat-value-${index}`}>
+                      <div className={`text-xl sm:text-2xl font-bold ${stat.color}`} data-testid={`text-stat-value-${index}`}>
                         {stat.value}
                       </div>
                     </CardContent>
@@ -216,16 +233,19 @@ export default function Journal() {
             )}
             
             {/* Recent Trades */}
-            <Card className="border border-border p-6">
+            <Card className="border border-border p-4 sm:p-6">
               <CardContent className="p-0">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-semibold">{t("journal.recentTrades")}</h3>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
+                  <h3 className="text-lg sm:text-xl font-semibold">{t("journal.recentTrades")}</h3>
                   <Button
                     variant="outline"
                     onClick={() => setShowForm(true)}
+                    size="sm"
+                    className="self-start sm:self-auto"
                     data-testid="button-add-new-trade"
                   >
-                    {t("journal.addNewTrade")}
+                    <Plus className="w-4 h-4 mr-1 sm:mr-2" />
+                    <span className="text-sm">{t("journal.addNewTrade")}</span>
                   </Button>
                 </div>
                 
@@ -238,89 +258,176 @@ export default function Journal() {
                     <p className="text-gray-400">{t("journal.noTradesYet")}</p>
                   </div>
                 ) : (
-                  <div className="overflow-x-auto">
-                    <table className="w-full">
-                      <thead>
-                        <tr className="border-b border-gray-700">
-                          <th className="text-left py-3">{t("journal.date")}</th>
-                          <th className="text-left py-3">{t("journal.asset")}</th>
-                          <th className="text-left py-3">{t("journal.type")}</th>
-                          <th className="text-left py-3">{t("journal.setup")}</th>
-                          <th className="text-left py-3">{t("journal.risk")}</th>
-                          <th className="text-left py-3">{t("journal.result")}</th>
-                          <th className="text-left py-3">{t("journal.rr")}</th>
-                          <th className="text-left py-3">{t("journal.actions")}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="text-gray-300">
-                        {trades.map((trade, index) => {
-                          const risk = parseFloat(trade.risk);
-                          const result = parseFloat(trade.result || "0");
-                          const riskReward = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
-                          
-                          return (
-                            <tr 
-                              key={trade.id} 
-                              className="border-b border-gray-800 hover:bg-gray-800/50 cursor-pointer transition-colors"
-                              onClick={() => setSelectedTrade(trade)}
-                              data-testid={`row-trade-${index}`}
-                            >
-                              <td className="py-3" data-testid={`text-trade-date-${index}`}>
-                                {new Date(trade.date).toLocaleDateString()}
-                              </td>
-                              <td className="py-3" data-testid={`text-trade-asset-${index}`}>
-                                {trade.asset}
-                              </td>
-                              <td className="py-3" data-testid={`text-trade-type-${index}`}>
-                                {trade.type}
-                              </td>
-                              <td className="py-3" data-testid={`text-trade-setup-${index}`}>
-                                {trade.setup}
-                              </td>
-                              <td className="py-3" data-testid={`text-trade-risk-${index}`}>
-                                ${trade.risk}
-                              </td>
-                              <td 
-                                className={`py-3 ${result >= 0 ? 'text-green-500' : 'text-red-500'}`}
-                                data-testid={`text-trade-result-${index}`}
+                  <>
+                    {/* Desktop Table */}
+                    <div className="hidden lg:block overflow-x-auto">
+                      <table className="w-full">
+                        <thead>
+                          <tr className="border-b border-gray-700">
+                            <th className="text-left py-3 text-sm">{t("journal.date")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.asset")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.type")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.setup")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.risk")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.result")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.rr")}</th>
+                            <th className="text-left py-3 text-sm">{t("journal.actions")}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="text-gray-300">
+                          {trades.map((trade, index) => {
+                            const risk = parseFloat(trade.risk);
+                            const result = parseFloat(trade.result || "0");
+                            const riskReward = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
+                            
+                            return (
+                              <tr 
+                                key={trade.id} 
+                                className="border-b border-gray-800 hover:bg-gray-800/50 cursor-pointer transition-colors"
+                                onClick={() => setSelectedTrade(trade)}
+                                data-testid={`row-trade-${index}`}
                               >
-                                {result >= 0 ? '+' : ''}${trade.result || '0'}
-                              </td>
-                              <td className="py-3" data-testid={`text-trade-rr-${index}`}>
-                                {riskReward}:1
-                              </td>
-                              <td className="py-3">
-                                <div className="flex gap-2">
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      setSelectedTrade(trade);
-                                    }}
-                                    data-testid={`button-view-trade-${index}`}
-                                  >
-                                    <Eye className="w-4 h-4" />
-                                  </Button>
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      deleteTradeJournal.mutate(trade.id);
-                                    }}
-                                    data-testid={`button-delete-trade-${index}`}
-                                  >
-                                    {t("journal.delete")}
-                                  </Button>
+                                <td className="py-3 text-sm" data-testid={`text-trade-date-${index}`}>
+                                  {new Date(trade.date).toLocaleDateString()}
+                                </td>
+                                <td className="py-3 text-sm font-semibold" data-testid={`text-trade-asset-${index}`}>
+                                  {trade.asset}
+                                </td>
+                                <td className="py-3 text-sm" data-testid={`text-trade-type-${index}`}>
+                                  <span className="px-2 py-1 bg-gray-700 rounded text-xs uppercase">{trade.type}</span>
+                                </td>
+                                <td className="py-3 text-sm" data-testid={`text-trade-setup-${index}`}>
+                                  {trade.setup}
+                                </td>
+                                <td className="py-3 text-sm text-red-400" data-testid={`text-trade-risk-${index}`}>
+                                  ${trade.risk}
+                                </td>
+                                <td 
+                                  className={`py-3 text-sm font-semibold ${result >= 0 ? 'text-green-500' : 'text-red-500'}`}
+                                  data-testid={`text-trade-result-${index}`}
+                                >
+                                  {result >= 0 ? '+' : ''}${trade.result || '0'}
+                                </td>
+                                <td className="py-3 text-sm font-semibold" data-testid={`text-trade-rr-${index}`}>
+                                  {riskReward}:1
+                                </td>
+                                <td className="py-3">
+                                  <div className="flex gap-1">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        setSelectedTrade(trade);
+                                      }}
+                                      data-testid={`button-view-trade-${index}`}
+                                    >
+                                      <Eye className="w-4 h-4" />
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        deleteTradeJournal.mutate(trade.id);
+                                      }}
+                                      data-testid={`button-delete-trade-${index}`}
+                                    >
+                                      <X className="w-4 h-4" />
+                                    </Button>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+
+                    {/* Mobile Cards */}
+                    <div className="lg:hidden space-y-4">
+                      {trades.map((trade, index) => {
+                        const risk = parseFloat(trade.risk);
+                        const result = parseFloat(trade.result || "0");
+                        const riskReward = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
+                        
+                        return (
+                          <div 
+                            key={trade.id}
+                            className="bg-gray-800/40 border border-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-800/60 transition-colors"
+                            onClick={() => setSelectedTrade(trade)}
+                            data-testid={`mobile-trade-card-${index}`}
+                          >
+                            {/* Header */}
+                            <div className="flex items-center justify-between mb-3">
+                              <div className="flex items-center gap-2">
+                                <div className={`w-3 h-3 rounded-full ${trade.outcome === 'win' ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                                <span className="font-bold text-white text-lg">{trade.asset}</span>
+                                <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-xs uppercase font-semibold">
+                                  {trade.type}
+                                </span>
+                              </div>
+                              <div className="text-xs text-gray-400">
+                                {new Date(trade.date).toLocaleDateString()}
+                              </div>
+                            </div>
+                            
+                            {/* Details Grid */}
+                            <div className="grid grid-cols-2 gap-3 mb-3">
+                              <div>
+                                <span className="text-xs text-gray-400">Setup:</span>
+                                <div className="text-sm text-white truncate">{trade.setup}</div>
+                              </div>
+                              <div>
+                                <span className="text-xs text-gray-400">R:R:</span>
+                                <div className="text-sm font-semibold text-white">{riskReward}:1</div>
+                              </div>
+                              <div>
+                                <span className="text-xs text-gray-400">Risco:</span>
+                                <div className="text-sm font-semibold text-red-400">${trade.risk}</div>
+                              </div>
+                              <div>
+                                <span className="text-xs text-gray-400">Resultado:</span>
+                                <div className={`text-sm font-semibold ${result >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                                  {result >= 0 ? '+' : ''}${trade.result || '0'}
                                 </div>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                              </div>
+                            </div>
+                            
+                            {/* Actions */}
+                            <div className="flex justify-end gap-2 pt-2 border-t border-gray-700">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setSelectedTrade(trade);
+                                }}
+                                className="text-xs"
+                                data-testid={`mobile-button-view-${index}`}
+                              >
+                                <Eye className="w-3 h-3 mr-1" />
+                                Ver
+                              </Button>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteTradeJournal.mutate(trade.id);
+                                }}
+                                className="text-xs text-red-400 border-red-400 hover:bg-red-400/10"
+                                data-testid={`mobile-button-delete-${index}`}
+                              >
+                                <X className="w-3 h-3 mr-1" />
+                                Excluir
+                              </Button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -335,13 +442,13 @@ export default function Journal() {
                   </h3>
                   
                   {/* Filters */}
-                  <div className="flex flex-wrap items-center gap-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-gray-300">Tipo:</span>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <div className="flex flex-col xs:flex-row gap-2 xs:items-center">
+                      <span className="text-xs sm:text-sm text-gray-300 min-w-[40px]">Tipo:</span>
                       <select
                         value={tradeTypeFilter}
                         onChange={(e) => setTradeTypeFilter(e.target.value)}
-                        className="px-3 py-1 text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         data-testid="select-trade-type-filter"
                       >
                         <option value="all">Todos</option>
@@ -351,12 +458,12 @@ export default function Journal() {
                       </select>
                     </div>
                     
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm text-gray-300">Resultado:</span>
+                    <div className="flex flex-col xs:flex-row gap-2 xs:items-center">
+                      <span className="text-xs sm:text-sm text-gray-300 min-w-[60px]">Resultado:</span>
                       <select
                         value={outcomeFilter}
                         onChange={(e) => setOutcomeFilter(e.target.value)}
-                        className="px-3 py-1 text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                         data-testid="select-outcome-filter"
                       >
                         <option value="all">Todos</option>
@@ -372,7 +479,7 @@ export default function Journal() {
                         setTradeTypeFilter('all');
                         setOutcomeFilter('all');
                       }}
-                      className="text-xs border-gray-600 text-gray-300 hover:bg-gray-700"
+                      className="text-xs border-gray-600 text-gray-300 hover:bg-gray-700 self-start xs:self-auto"
                       data-testid="button-clear-filters"
                     >
                       Limpar
