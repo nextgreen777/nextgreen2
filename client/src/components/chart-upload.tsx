@@ -119,7 +119,7 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
                 }
               }}
               className="w-full mt-4"
-              disabled={isAnalyzing || !canAnalyze}
+              disabled={isAnalyzing}
               data-testid="button-analyze-chart"
             >
               {!canAnalyze ? "Limite Atingido - Upgrade Necessário" : 
