@@ -148,12 +148,15 @@ export default function TradeReviews() {
     <div className="dashboard-bg text-white min-h-screen flex">
       <Sidebar />
       
-      <div className="flex-1 ml-64">
+      <div className="flex-1">
         {/* Topbar */}
-        <div className="surface-1 px-6 py-4 border-b border-gray-700">
+        <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-2xl font-bold" data-testid="text-page-title">{t("nav.tradeReviews")}</h1>
-            <div className="flex items-center space-x-4">
+            <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-16" data-testid="text-page-title">{t("nav.tradeReviews")}</h1>
+            <div className="flex lg:hidden items-center space-x-2">
+              <LanguageSwitcher />
+            </div>
+            <div className="hidden lg:flex items-center space-x-4">
               <LanguageSwitcher />
               <div className="w-8 h-8 bg-gray-600 rounded-full"></div>
             </div>
@@ -161,14 +164,14 @@ export default function TradeReviews() {
         </div>
         
         {/* Main Content */}
-        <div className="p-6">
+        <div className="p-4 lg:p-6 lg:pl-20">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
             <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">{t("nav.tradeReviews")}</h2>
+              <h2 className="text-2xl lg:text-3xl font-bold mb-2">{t("nav.tradeReviews")}</h2>
               <p className="text-gray-400">
                 {t("tradeReview.uploadDesc")}
               </p>
@@ -177,19 +180,19 @@ export default function TradeReviews() {
             <FinancialDisclaimer />
             
             {/* Trade Analysis Section */}
-            <Card className="border border-border p-6 mb-6">
+            <Card className="border border-border p-4 lg:p-6 mb-6">
               <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-4 flex items-center">
+                <h3 className="text-lg lg:text-xl font-semibold mb-4 flex items-center">
                   <Search className="w-5 h-5 mr-2 text-primary" />
                   {t("tradeReview.tradeAnalysis")}
                 </h3>
-                <p className="text-gray-400 mb-6">
+                <p className="text-gray-400 mb-4 lg:mb-6 text-sm lg:text-base">
                   {t("tradeReview.submitDesc")}
                 </p>
                 
-                <div className="grid lg:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
                   <div>
-                    <h4 className="font-medium mb-4">{t("tradeReview.uploadImage")}</h4>
+                    <h4 className="font-medium mb-3 lg:mb-4 text-sm lg:text-base">{t("tradeReview.uploadImage")}</h4>
                     <ChartUpload 
                       onFileSelect={handleFileSelect} 
                       canAnalyze={canAnalyze()}
@@ -198,17 +201,17 @@ export default function TradeReviews() {
                   </div>
                   
                   <div>
-                    <h4 className="font-medium mb-4">{t("tradeReview.describeTrade")}</h4>
+                    <h4 className="font-medium mb-3 lg:mb-4 text-sm lg:text-base">{t("tradeReview.describeTrade")}</h4>
                     <Textarea
-                      rows={6}
+                      rows={4}
                       placeholder={t("tradeReview.placeholderDesc")}
                       value={tradeDescription}
                       onChange={(e) => setTradeDescription(e.target.value)}
-                      className="resize-none mb-4"
+                      className="resize-none mb-4 text-sm lg:text-base"
                       data-testid="textarea-trade-description"
                     />
                     
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="trade-type">{t("journal.type")}</Label>
                         <Select value={tradeType} onValueChange={setTradeType}>
@@ -239,7 +242,7 @@ export default function TradeReviews() {
                   </div>
                 </div>
                 
-                <div className="flex justify-end mt-6">
+                <div className="flex flex-col sm:flex-row sm:justify-end mt-4 lg:mt-6">
                   <Button
                     onClick={() => {
                       if (!canAnalyze()) {
@@ -249,6 +252,7 @@ export default function TradeReviews() {
                       handleAnalyzeTrade();
                     }}
                     disabled={analysisMutation.isPending}
+                    className="w-full sm:w-auto text-sm lg:text-base px-4 lg:px-6 py-2 lg:py-3"
                     data-testid="button-analyze-trade"
                   >
                     {!canAnalyze() ? "Limite Atingido - Upgrade Necessário" :
@@ -259,7 +263,7 @@ export default function TradeReviews() {
             </Card>
             
             {/* Analysis Features */}
-            <div className="grid md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-6">
               {analysisFeatures.map((feature, index) => (
                 <motion.div
                   key={feature.title}
@@ -267,15 +271,15 @@ export default function TradeReviews() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.6, delay: index * 0.1 }}
                 >
-                  <Card className="p-6 border border-border text-center">
+                  <Card className="p-4 lg:p-6 border border-border text-center">
                     <CardContent className="p-0">
                       <div className="bg-primary/20 w-12 h-12 rounded-lg flex items-center justify-center mx-auto mb-4">
                         <feature.icon className="w-6 h-6 text-primary" />
                       </div>
-                      <h4 className="font-semibold mb-2" data-testid={`text-feature-title-${index}`}>
+                      <h4 className="font-semibold mb-2 text-sm lg:text-base" data-testid={`text-feature-title-${index}`}>
                         {feature.title}
                       </h4>
-                      <p className="text-gray-400 text-sm" data-testid={`text-feature-desc-${index}`}>
+                      <p className="text-gray-400 text-xs lg:text-sm" data-testid={`text-feature-desc-${index}`}>
                         {feature.description}
                       </p>
                     </CardContent>
