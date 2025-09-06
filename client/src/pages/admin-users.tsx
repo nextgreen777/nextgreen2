@@ -97,8 +97,24 @@ export default function AdminUsers() {
     // Debug: verificar valores do formulário
     console.log("🔍 Valores do formulário:", editForm);
     
-    if (!editForm.name || !editForm.email) {
-      console.error("❌ Validação falhou:", { name: editForm.name, email: editForm.email });
+    // Validação mais rigorosa
+    const name = editForm.name?.toString().trim() || "";
+    const email = editForm.email?.toString().trim() || "";
+    
+    console.log("📋 Validação:", { 
+      name: `"${name}"`, 
+      email: `"${email}"`, 
+      nameLength: name.length,
+      emailLength: email.length 
+    });
+    
+    if (!name || !email) {
+      console.error("❌ Validação falhou:", { 
+        originalName: editForm.name, 
+        originalEmail: editForm.email,
+        trimmedName: name,
+        trimmedEmail: email
+      });
       toast({
         title: "Erro",
         description: "Nome e email são obrigatórios",
@@ -118,10 +134,20 @@ export default function AdminUsers() {
 
     try {
       if (selectedUser) {
-        // Update existing user
+        // Update existing user - usando dados limpos
+        const cleanData = {
+          name: name,
+          email: email,
+          phone: editForm.phone?.toString().trim() || "",
+          planId: editForm.planId || "",
+          password: editForm.password || ""
+        };
+        
+        console.log("📤 Enviando dados limpos:", cleanData);
+        
         await apiRequest(`/api/admin/users/${selectedUser.id}`, {
           method: "PATCH",
-          body: JSON.stringify(editForm),
+          body: JSON.stringify(cleanData),
         });
         toast({
           title: "Sucesso",
