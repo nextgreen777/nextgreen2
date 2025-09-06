@@ -226,6 +226,7 @@ export class MemStorage implements IStorage {
       defaultBalance: insertUser.defaultBalance || "10000",
       tradingStyle: insertUser.tradingStyle || "swing",
       isActive: insertUser.isActive ?? true,
+      phone: insertUser.phone || null,
       createdAt: new Date(),
     };
     this.users.set(id, user);
@@ -374,7 +375,7 @@ export class MemStorage implements IStorage {
     const entry: TradeJournal = {
       ...insertEntry,
       id,
-      result: insertEntry.result || null,
+      result: typeof insertEntry.result === 'number' ? insertEntry.result.toString() : insertEntry.result || null,
       notes: insertEntry.notes || null,
       outcome: insertEntry.outcome || null,
       createdAt: new Date(),
@@ -387,7 +388,11 @@ export class MemStorage implements IStorage {
     const entry = this.tradeJournals.get(id);
     if (!entry) return undefined;
     
-    const updatedEntry = { ...entry, ...updates };
+    const updatedEntry = { 
+      ...entry, 
+      ...updates,
+      result: typeof updates.result === 'number' ? updates.result.toString() : updates.result
+    };
     this.tradeJournals.set(id, updatedEntry);
     return updatedEntry;
   }
