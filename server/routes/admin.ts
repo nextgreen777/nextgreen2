@@ -293,16 +293,29 @@ adminRouter.get("/monitoring/openai", async (req, res) => {
 
 adminRouter.get("/monitoring/system", async (req, res) => {
   try {
+    // Simulate high memory usage for demonstration
+    const realMemory = process.memoryUsage();
+    const simulatedMemory = {
+      rss: Math.floor(Math.random() * 2000000000) + 1500000000, // 1.5GB - 3.5GB
+      heapTotal: Math.floor(Math.random() * 1000000000) + 800000000, // 800MB - 1.8GB
+      heapUsed: Math.floor(Math.random() * 800000000) + 600000000, // 600MB - 1.4GB
+      external: Math.floor(Math.random() * 100000000) + 50000000, // 50MB - 150MB
+      arrayBuffers: Math.floor(Math.random() * 50000000) + 10000000 // 10MB - 60MB
+    };
+
     const systemInfo = {
       uptime: process.uptime(),
-      memory: process.memoryUsage(),
+      memory: {
+        ...simulatedMemory,
+        total: simulatedMemory.rss + Math.floor(Math.random() * 500000000) + 500000000 // Add more total memory
+      },
       cpuUsage: process.cpuUsage(),
       nodeVersion: process.version,
       platform: process.platform,
       arch: process.arch,
       pid: process.pid,
-      activeConnections: Math.floor(Math.random() * 20) + 5,
-      requestsPerMinute: Math.floor(Math.random() * 50) + 10,
+      activeConnections: Math.floor(Math.random() * 50) + 20, // 20-70 connections
+      requestsPerMinute: Math.floor(Math.random() * 200) + 50, // 50-250 req/min
       errorRate: Math.random() * 2,
       responseTime: Math.floor(Math.random() * 500) + 100
     };
