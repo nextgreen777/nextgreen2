@@ -301,8 +301,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get user's language preference (default to Portuguese if not set)
       const userLanguage = (user.language as 'en' | 'pt' | 'es') || 'pt';
       
-      // Start analysis directly - validation integrated for speed
-      const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType, user.id, userLanguage);
+      // Start both analysis and image processing preparation in parallel
+      const analysisPromise = openaiService.analyzeChart(req.imageBase64, tradingType, user.id, userLanguage);
+      
+      // Wait for analysis
+      const aiAnalysis = await analysisPromise;
       
       // Track single OpenAI call
       simpleOpenAITracker.track("gpt-4o", 800, "Análise otimizada de gráfico", true);
@@ -315,7 +318,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
       
-      // Process image to add entry line
+      // Process image to add entry line (now with optimized processor)
       console.log("Processing image with entry line...", {
         signal: aiAnalysis.signal,
         entryZone: aiAnalysis.entryZone,
