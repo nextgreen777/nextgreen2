@@ -1080,6 +1080,11 @@ export const translations: Translations = {
     pt: "Exportar como JSON",
     es: "Exportar como JSON"
   },
+  "settings.manageAccount": {
+    en: "Manage your account settings, preferences, and security options.",
+    pt: "Gerencie as configurações, preferências e opções de segurança da sua conta.",
+    es: "Gestiona la configuración, preferencias y opciones de seguridad de tu cuenta."
+  },
 
   // Plans additional translations
   "plans.nextBillingDate": {
