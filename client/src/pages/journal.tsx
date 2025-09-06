@@ -22,6 +22,8 @@ export default function Journal() {
   const [selectedTrade, setSelectedTrade] = useState<TradeJournal | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [currentDate, setCurrentDate] = useState(new Date());
+  const [tradeTypeFilter, setTradeTypeFilter] = useState<string>('all');
+  const [outcomeFilter, setOutcomeFilter] = useState<string>('all');
   const queryClient = useQueryClient();
 
   if (!user) {
@@ -71,12 +73,23 @@ export default function Journal() {
 
   const stats = calculateStats();
 
-  // Filter trades by selected date
+  // Filter trades by selected date and filters
   const getTradesForDate = (date: Date) => {
     const dateString = date.toISOString().split('T')[0];
-    return trades.filter(trade => 
-      new Date(trade.date).toISOString().split('T')[0] === dateString
-    );
+    return trades.filter(trade => {
+      const matchesDate = new Date(trade.date).toISOString().split('T')[0] === dateString;
+      const matchesType = tradeTypeFilter === 'all' || trade.type === tradeTypeFilter;
+      const matchesOutcome = outcomeFilter === 'all' || trade.outcome === outcomeFilter;
+      return matchesDate && matchesType && matchesOutcome;
+    });
+  };
+
+  const getFilteredTrades = () => {
+    return trades.filter(trade => {
+      const matchesType = tradeTypeFilter === 'all' || trade.type === tradeTypeFilter;
+      const matchesOutcome = outcomeFilter === 'all' || trade.outcome === outcomeFilter;
+      return matchesType && matchesOutcome;
+    });
   };
 
   // Calendar functions
@@ -313,109 +326,234 @@ export default function Journal() {
             </Card>
 
             {/* Calendar */}
-            <Card className="border border-border p-6 mt-8">
+            <Card className="border border-gray-600 bg-black/40 p-6 mt-8">
               <CardContent className="p-0">
-                <div className="flex items-center justify-between mb-6">
-                  <h3 className="text-xl font-semibold flex items-center gap-2">
-                    <Calendar className="w-5 h-5" />
-                    {t("journal.calendar")}
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 gap-4">
+                  <h3 className="text-xl font-semibold flex items-center gap-2 text-white">
+                    <Calendar className="w-5 h-5 text-blue-400" />
+                    Calendário de Trades
                   </h3>
-                  <div className="flex items-center gap-2">
-                    <Button 
-                      variant="outline" 
+                  
+                  {/* Filters */}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-300">Tipo:</span>
+                      <select
+                        value={tradeTypeFilter}
+                        onChange={(e) => setTradeTypeFilter(e.target.value)}
+                        className="px-3 py-1 text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        data-testid="select-trade-type-filter"
+                      >
+                        <option value="all">Todos</option>
+                        <option value="scalp">Scalp</option>
+                        <option value="swing">Swing</option>
+                        <option value="position">Position</option>
+                      </select>
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-gray-300">Resultado:</span>
+                      <select
+                        value={outcomeFilter}
+                        onChange={(e) => setOutcomeFilter(e.target.value)}
+                        className="px-3 py-1 text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        data-testid="select-outcome-filter"
+                      >
+                        <option value="all">Todos</option>
+                        <option value="win">Ganhos</option>
+                        <option value="loss">Perdas</option>
+                      </select>
+                    </div>
+                    
+                    <Button
+                      variant="outline"
                       size="sm"
-                      onClick={() => navigateMonth('prev')}
-                      data-testid="button-prev-month"
+                      onClick={() => {
+                        setTradeTypeFilter('all');
+                        setOutcomeFilter('all');
+                      }}
+                      className="text-xs border-gray-600 text-gray-300 hover:bg-gray-700"
+                      data-testid="button-clear-filters"
                     >
-                      <ChevronLeft className="w-4 h-4" />
-                    </Button>
-                    <span className="text-lg font-semibold min-w-[200px] text-center">
-                      {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
-                    </span>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => navigateMonth('next')}
-                      data-testid="button-next-month"
-                    >
-                      <ChevronRight className="w-4 h-4" />
+                      Limpar
                     </Button>
                   </div>
                 </div>
+
+                {/* Calendar Navigation */}
+                <div className="flex items-center justify-center gap-4 mb-6 bg-gray-800/50 p-4 rounded-lg">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => navigateMonth('prev')}
+                    className="border-gray-600 hover:bg-gray-700"
+                    data-testid="button-prev-month"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </Button>
+                  <span className="text-lg font-bold min-w-[220px] text-center text-white capitalize">
+                    {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
+                  </span>
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => navigateMonth('next')}
+                    className="border-gray-600 hover:bg-gray-700"
+                    data-testid="button-next-month"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
                 
-                <div className="grid grid-cols-7 gap-2">
-                  {/* Week headers */}
-                  {['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'].map((day) => (
-                    <div key={day} className="text-center py-2 text-sm font-semibold text-gray-400">
-                      {day}
-                    </div>
-                  ))}
-                  
-                  {/* Empty cells for days before month starts */}
-                  {Array.from({ length: getFirstDayOfMonth(currentDate) }, (_, i) => (
-                    <div key={`empty-${i}`} className="h-12"></div>
-                  ))}
-                  
-                  {/* Calendar days */}
-                  {Array.from({ length: getDaysInMonth(currentDate) }, (_, i) => {
-                    const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), i + 1);
-                    const isToday = date.toDateString() === new Date().toDateString();
-                    const isSelected = date.toDateString() === selectedDate.toDateString();
-                    const hasTrades = hasTradesOnDate(date);
+                <div className="bg-gray-900/60 p-4 rounded-xl border border-gray-700">
+                  <div className="grid grid-cols-7 gap-1">
+                    {/* Week headers */}
+                    {['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map((day, index) => (
+                      <div key={day} className="text-center py-3 text-xs font-bold text-gray-300 uppercase tracking-wider bg-gray-800 rounded-lg mb-1">
+                        <div className="hidden sm:block">{day}</div>
+                        <div className="sm:hidden">{day.slice(0, 3)}</div>
+                      </div>
+                    ))}
                     
-                    return (
-                      <button
-                        key={i}
-                        onClick={() => setSelectedDate(date)}
-                        className={`h-12 rounded-lg border transition-all duration-200 relative ${
-                          isSelected
-                            ? 'bg-primary text-white border-primary'
-                            : isToday
-                            ? 'bg-blue-900/20 border-blue-500 text-blue-300'
-                            : hasTrades
-                            ? 'bg-green-900/20 border-green-500/30 text-green-300 hover:bg-green-900/30'
-                            : 'border-gray-700 hover:bg-gray-800'
-                        }`}
-                        data-testid={`calendar-day-${i + 1}`}
-                      >
-                        <span className="text-sm">{i + 1}</span>
-                        {hasTrades && (
-                          <div className="absolute top-1 right-1 w-2 h-2 bg-green-500 rounded-full"></div>
-                        )}
-                      </button>
-                    );
-                  })}
+                    {/* Empty cells for days before month starts */}
+                    {Array.from({ length: getFirstDayOfMonth(currentDate) }, (_, i) => (
+                      <div key={`empty-${i}`} className="h-14 sm:h-16"></div>
+                    ))}
+                    
+                    {/* Calendar days */}
+                    {Array.from({ length: getDaysInMonth(currentDate) }, (_, i) => {
+                      const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), i + 1);
+                      const isToday = date.toDateString() === new Date().toDateString();
+                      const isSelected = date.toDateString() === selectedDate.toDateString();
+                      const dayTrades = getTradesForDate(date);
+                      const hasTrades = dayTrades.length > 0;
+                      const hasWins = dayTrades.some(t => t.outcome === 'win');
+                      const hasLosses = dayTrades.some(t => t.outcome === 'loss');
+                      
+                      return (
+                        <button
+                          key={i}
+                          onClick={() => setSelectedDate(date)}
+                          className={`h-14 sm:h-16 rounded-lg border transition-all duration-300 relative group hover:scale-105 ${
+                            isSelected
+                              ? 'bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/25'
+                              : isToday
+                              ? 'bg-gray-700 border-blue-400 text-blue-300 shadow-md'
+                              : hasTrades
+                              ? 'bg-gray-800 border-gray-600 text-gray-100 hover:bg-gray-700 hover:border-gray-500'
+                              : 'bg-gray-850 border-gray-700 text-gray-400 hover:bg-gray-800 hover:text-gray-300'
+                          }`}
+                          data-testid={`calendar-day-${i + 1}`}
+                        >
+                          <span className="text-sm font-semibold">{i + 1}</span>
+                          
+                          {/* Trade indicators */}
+                          {hasTrades && (
+                            <div className="absolute bottom-1 left-1/2 transform -translate-x-1/2 flex gap-1">
+                              {hasWins && (
+                                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                              )}
+                              {hasLosses && (
+                                <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                              )}
+                              <div className="text-xs font-bold text-gray-300 ml-1">
+                                {dayTrades.length}
+                              </div>
+                            </div>
+                          )}
+                          
+                          {/* Today indicator */}
+                          {isToday && (
+                            <div className="absolute top-1 right-1 w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
                 
                 {/* Selected date trades */}
                 {selectedDate && (
-                  <div className="mt-6 p-4 border border-gray-700 rounded-lg">
-                    <h4 className="font-semibold mb-3">
-                      Trades em {selectedDate.toLocaleDateString('pt-BR')}
-                    </h4>
+                  <div className="mt-6 p-5 bg-gray-800/30 border border-gray-600 rounded-xl">
+                    <div className="flex items-center justify-between mb-4">
+                      <h4 className="font-bold text-lg text-white flex items-center gap-2">
+                        <Calendar className="w-5 h-5 text-blue-400" />
+                        {selectedDate.toLocaleDateString('pt-BR', { 
+                          weekday: 'long', 
+                          day: 'numeric', 
+                          month: 'long', 
+                          year: 'numeric' 
+                        })}
+                      </h4>
+                      {(() => {
+                        const dayTrades = getTradesForDate(selectedDate);
+                        const wins = dayTrades.filter(t => t.outcome === 'win').length;
+                        const losses = dayTrades.filter(t => t.outcome === 'loss').length;
+                        return dayTrades.length > 0 && (
+                          <div className="flex items-center gap-3 text-sm">
+                            <div className="flex items-center gap-1">
+                              <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                              <span className="text-green-400 font-semibold">{wins} Win{wins !== 1 ? 's' : ''}</span>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                              <span className="text-red-400 font-semibold">{losses} Loss{losses !== 1 ? 'es' : ''}</span>
+                            </div>
+                          </div>
+                        );
+                      })()}
+                    </div>
                     {(() => {
                       const dayTrades = getTradesForDate(selectedDate);
                       return dayTrades.length === 0 ? (
-                        <p className="text-gray-400 text-sm">Nenhum trade registrado nesta data</p>
+                        <div className="text-center py-8">
+                          <Calendar className="w-12 h-12 text-gray-600 mx-auto mb-3" />
+                          <p className="text-gray-400">Nenhum trade registrado nesta data</p>
+                          <p className="text-gray-500 text-sm mt-1">
+                            {tradeTypeFilter !== 'all' || outcomeFilter !== 'all' 
+                              ? 'Considere ajustar os filtros acima' 
+                              : 'Clique em "Adicionar Novo Trade" para registrar'
+                            }
+                          </p>
+                        </div>
                       ) : (
-                        <div className="space-y-2">
-                          {dayTrades.map((trade) => (
-                            <div 
-                              key={trade.id}
-                              className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg cursor-pointer hover:bg-gray-800 transition-colors"
-                              onClick={() => setSelectedTrade(trade)}
-                              data-testid={`day-trade-${trade.id}`}
-                            >
-                              <div className="flex items-center gap-3">
-                                <span className="font-medium">{trade.asset}</span>
-                                <span className="text-sm text-gray-400">{trade.type}</span>
-                                <span className={`text-sm ${parseFloat(trade.result || '0') >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                                  {parseFloat(trade.result || '0') >= 0 ? '+' : ''}${trade.result || '0'}
-                                </span>
+                        <div className="space-y-3">
+                          {dayTrades.map((trade) => {
+                            const result = parseFloat(trade.result || '0');
+                            const risk = parseFloat(trade.risk);
+                            const rr = risk > 0 && result > 0 ? (result / risk).toFixed(1) : '0';
+                            
+                            return (
+                              <div 
+                                key={trade.id}
+                                className="flex items-center justify-between p-4 bg-gray-800/60 border border-gray-700 rounded-lg cursor-pointer hover:bg-gray-700/60 hover:border-gray-600 transition-all duration-200 group"
+                                onClick={() => setSelectedTrade(trade)}
+                                data-testid={`day-trade-${trade.id}`}
+                              >
+                                <div className="flex items-center gap-4">
+                                  <div className={`w-3 h-3 rounded-full ${trade.outcome === 'win' ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                                  <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
+                                    <span className="font-bold text-white">{trade.asset}</span>
+                                    <div className="flex items-center gap-3 text-sm">
+                                      <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded-md uppercase text-xs font-semibold">
+                                        {trade.type}
+                                      </span>
+                                      <span className={`font-bold ${result >= 0 ? 'text-green-400' : 'text-red-400'}`}>
+                                        {result >= 0 ? '+' : ''}${trade.result || '0'}
+                                      </span>
+                                      <span className="text-gray-400">R:R {rr}:1</span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <div className="text-xs text-gray-400 hidden sm:block">
+                                    {trade.setup}
+                                  </div>
+                                  <Eye className="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" />
+                                </div>
                               </div>
-                              <Eye className="w-4 h-4 text-gray-400" />
-                            </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       );
                     })()}
