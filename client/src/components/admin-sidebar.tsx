@@ -91,11 +91,11 @@ const getSystemTools = (): AdminSidebarItem[] => [
     description: "Auditoria e logs"
   },
   { 
-    id: "monitor", 
+    id: "monitoring", 
     title: "Monitoramento", 
     icon: Activity, 
-    path: "/admin/monitor",
-    description: "Status do sistema"
+    path: "/admin/monitoring",
+    description: "Status do sistema em tempo real"
   },
 ];
 

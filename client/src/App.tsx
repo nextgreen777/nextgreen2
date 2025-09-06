@@ -19,6 +19,7 @@ import Settings from "@/pages/settings";
 import AdminPanel from "@/pages/admin";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminUsers from "@/pages/admin-users";
+import AdminMonitoring from "@/pages/admin-monitoring";
 import AdminLogin from "@/pages/admin-login";
 import FinancialManager from "@/pages/financial-manager";
 import NotFound from "@/pages/not-found";
@@ -38,6 +39,7 @@ function Router() {
       <Route path="/gestao" component={FinancialManager} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/users" component={AdminUsers} />
+      <Route path="/admin/monitoring" component={AdminMonitoring} />
       <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
