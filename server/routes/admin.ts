@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db } from "../db";
-import { users, plans } from "@shared/schema";
+import { users, plans, planMigrations, requestUsage } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../middleware";
 import type { InsertPlan } from "@shared/schema";
@@ -59,13 +59,25 @@ adminRouter.get("/users/:userId", async (req, res) => {
   }
 });
 
-// Update user plan
+// Update user plan with migration tracking
 adminRouter.patch("/users/:userId/plan", async (req, res) => {
   try {
     const { userId } = req.params;
-    const { planId } = req.body;
+    const { planId, reason, resetRequestsUsed = true } = req.body;
+    const adminId = req.user?.id;
 
-    // Verify plan exists
+    // Get current user data
+    const [currentUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!currentUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Verify new plan exists
     if (planId) {
       const [plan] = await db
         .select()
@@ -78,19 +90,41 @@ adminRouter.patch("/users/:userId/plan", async (req, res) => {
       }
     }
 
+    // Record migration in history
+    if (currentUser.planId !== planId) {
+      await db.insert(planMigrations).values({
+        userId,
+        fromPlanId: currentUser.planId,
+        toPlanId: planId,
+        adminId,
+        reason,
+        previousRequestsUsed: currentUser.requestsUsed || 0,
+        resetRequestsUsed
+      });
+    }
+
+    // Update user with new plan
+    const updateData: any = { planId };
+    
+    if (resetRequestsUsed) {
+      updateData.requestsUsed = 0;
+      updateData.cycleStartDate = new Date();
+    }
+    
+    if (planId !== currentUser.planId) {
+      updateData.planStartDate = new Date();
+    }
+
     const [updatedUser] = await db
       .update(users)
-      .set({ planId })
+      .set(updateData)
       .where(eq(users.id, userId))
       .returning();
 
-    if (!updatedUser) {
-      return res.status(404).json({ error: "User not found" });
-    }
-
     res.json({ 
       message: "User plan updated successfully",
-      user: updatedUser 
+      user: updatedUser,
+      migrationRecorded: currentUser.planId !== planId
     });
   } catch (error) {
     console.error("Error updating user plan:", error);
@@ -181,7 +215,7 @@ adminRouter.get("/plans", async (req, res) => {
 // Create plan
 adminRouter.post("/plans", async (req, res) => {
   try {
-    const { name, price, features } = req.body;
+    const { name, price, features, requestLimit, cycleType, cycleDays, analysisLimit } = req.body;
 
     if (!name || price === undefined) {
       return res.status(400).json({ error: "Name and price are required" });
@@ -190,7 +224,12 @@ adminRouter.post("/plans", async (req, res) => {
     const planData: InsertPlan = {
       name,
       price: price.toString(),
-      features: features || []
+      features: features || [],
+      requestLimit: requestLimit || 3000,
+      cycleType: cycleType || "mensal",
+      cycleDays: cycleDays || 30,
+      analysisLimit,
+      isActive: true
     };
 
     const [newPlan] = await db.insert(plans).values(planData).returning();
@@ -205,6 +244,65 @@ adminRouter.post("/plans", async (req, res) => {
     }
     console.error("Error creating plan:", error);
     res.status(500).json({ error: "Failed to create plan" });
+  }
+});
+
+// Initialize default plans
+adminRouter.post("/plans/initialize-defaults", async (req, res) => {
+  try {
+    const defaultPlans = [
+      {
+        name: "Mensal",
+        price: "97.80",
+        features: ["3.000 requisições por mês", "Análise de gráficos com IA", "Chat com GPT integrado", "Suporte básico"],
+        requestLimit: 3000,
+        cycleType: "mensal",
+        cycleDays: 30,
+        analysisLimit: null,
+        isActive: true
+      },
+      {
+        name: "Semestral",
+        price: "497.00", 
+        features: ["15.000 requisições por semestre", "Análise de gráficos com IA", "Chat com GPT integrado", "Suporte prioritário", "Relatórios avançados"],
+        requestLimit: 15000,
+        cycleType: "semestral",
+        cycleDays: 180,
+        analysisLimit: null,
+        isActive: true
+      },
+      {
+        name: "Anual",
+        price: "897.00",
+        features: ["40.000 requisições por ano", "Análise de gráficos com IA", "Chat com GPT integrado", "Suporte VIP", "Relatórios avançados", "Acesso a funcionalidades beta"],
+        requestLimit: 40000,
+        cycleType: "anual", 
+        cycleDays: 365,
+        analysisLimit: null,
+        isActive: true
+      }
+    ];
+
+    // Check if plans already exist
+    const existingPlans = await db.select().from(plans);
+    if (existingPlans.length > 0) {
+      return res.status(400).json({ 
+        error: "Plans already exist. Use update endpoints to modify existing plans." 
+      });
+    }
+
+    const createdPlans = await db
+      .insert(plans)
+      .values(defaultPlans)
+      .returning();
+
+    res.status(201).json({ 
+      message: "Default plans created successfully",
+      plans: createdPlans 
+    });
+  } catch (error) {
+    console.error("Error creating default plans:", error);
+    res.status(500).json({ error: "Failed to create default plans" });
   }
 });
 
@@ -297,5 +395,136 @@ adminRouter.get("/stats", async (req, res) => {
   } catch (error) {
     console.error("Error fetching admin stats:", error);
     res.status(500).json({ error: "Failed to fetch stats" });
+  }
+});
+
+// Get detailed user information including plan usage
+adminRouter.get("/users/:userId/detailed", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    const [user] = await db
+      .select({
+        id: users.id,
+        email: users.email,
+        name: users.name,
+        phone: users.phone,
+        role: users.role,
+        planId: users.planId,
+        isActive: users.isActive,
+        requestsUsed: users.requestsUsed,
+        cycleStartDate: users.cycleStartDate,
+        planStartDate: users.planStartDate,
+        createdAt: users.createdAt,
+        language: users.language,
+        timezone: users.timezone,
+        currency: users.currency
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Get current plan details
+    let currentPlan = null;
+    if (user.planId) {
+      const [plan] = await db
+        .select()
+        .from(plans)
+        .where(eq(plans.id, user.planId))
+        .limit(1);
+      currentPlan = plan;
+    }
+
+    // Get migration history
+    const migrationHistory = await db
+      .select({
+        id: planMigrations.id,
+        fromPlanId: planMigrations.fromPlanId,
+        toPlanId: planMigrations.toPlanId,
+        reason: planMigrations.reason,
+        previousRequestsUsed: planMigrations.previousRequestsUsed,
+        resetRequestsUsed: planMigrations.resetRequestsUsed,
+        createdAt: planMigrations.createdAt
+      })
+      .from(planMigrations)
+      .where(eq(planMigrations.userId, userId))
+      .orderBy(desc(planMigrations.createdAt))
+      .limit(10);
+
+    res.json({ 
+      user,
+      currentPlan,
+      migrationHistory
+    });
+  } catch (error) {
+    console.error("Error fetching detailed user:", error);
+    res.status(500).json({ error: "Failed to fetch detailed user information" });
+  }
+});
+
+// Get plan migration history for all users
+adminRouter.get("/migrations", async (req, res) => {
+  try {
+    const migrations = await db
+      .select({
+        id: planMigrations.id,
+        userId: planMigrations.userId,
+        fromPlanId: planMigrations.fromPlanId,
+        toPlanId: planMigrations.toPlanId,
+        adminId: planMigrations.adminId,
+        reason: planMigrations.reason,
+        previousRequestsUsed: planMigrations.previousRequestsUsed,
+        resetRequestsUsed: planMigrations.resetRequestsUsed,
+        createdAt: planMigrations.createdAt,
+        userName: users.name,
+        userEmail: users.email
+      })
+      .from(planMigrations)
+      .leftJoin(users, eq(planMigrations.userId, users.id))
+      .orderBy(desc(planMigrations.createdAt))
+      .limit(50);
+
+    res.json({ migrations });
+  } catch (error) {
+    console.error("Error fetching migrations:", error);
+    res.status(500).json({ error: "Failed to fetch migration history" });
+  }
+});
+
+// Get user request usage analytics
+adminRouter.get("/users/:userId/usage", async (req, res) => {
+  try {
+    const { userId } = req.params;
+    
+    // Get user usage
+    const usage = await db
+      .select()
+      .from(requestUsage)
+      .where(eq(requestUsage.userId, userId))
+      .orderBy(desc(requestUsage.createdAt))
+      .limit(100);
+
+    // Get usage summary by request type
+    const usageSummary = usage.reduce((acc, req) => {
+      acc[req.requestType] = (acc[req.requestType] || 0) + 1;
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Filter current month requests
+    const currentMonth = new Date().toISOString().slice(0, 7);
+    const currentMonthUsage = usage.filter(r => r.cycleMonth === currentMonth);
+
+    res.json({ 
+      totalRequests: currentMonthUsage.length,
+      usageSummary,
+      recentRequests: currentMonthUsage.slice(0, 20)
+    });
+  } catch (error) {
+    console.error("Error fetching user usage:", error);
+    res.status(500).json({ error: "Failed to fetch user usage" });
   }
 });

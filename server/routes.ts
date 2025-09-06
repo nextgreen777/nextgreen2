@@ -5,7 +5,9 @@ import { insertUserSchema, insertChartAnalysisSchema, insertTradeJournalSchema }
 import { authRouter } from "./routes/auth";
 import { adminRouter } from "./routes/admin";
 import facebookRouter from "./routes/facebook";
+import { usageRouter } from "./routes/usage";
 import { requireAuth, requireUserOwnership } from "./middleware";
+import { trackUserRequest } from "./middleware/requestTracking";
 import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
@@ -30,10 +32,11 @@ function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Mount auth, admin and facebook routes
+  // Mount auth, admin, facebook and usage routes
   app.use("/api/auth", authRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/facebook", facebookRouter);
+  app.use("/api/usage", usageRouter);
   // Legacy routes - keeping for backward compatibility but adding auth
 
   // User routes (protected)
@@ -88,7 +91,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Trade Review Analysis endpoint - educative feedback for completed trades
-  app.post("/api/trade-review", requireAuth, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
+  app.post("/api/trade-review", requireAuth, trackUserRequest("trade_review"), uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
         return res.status(400).json({ message: "Chart image is required" });
@@ -138,7 +141,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post("/api/analyses", requireAuth, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
+  app.post("/api/analyses", requireAuth, trackUserRequest("chart_analysis"), uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
         return res.status(400).json({ message: "Chart image is required" });
@@ -345,7 +348,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat API route (protected)
-  app.post("/api/chat", requireAuth, async (req, res) => {
+  app.post("/api/chat", requireAuth, trackUserRequest("chat_interaction"), async (req, res) => {
     try {
       const { message, userId } = req.body;
       

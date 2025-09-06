@@ -13,6 +13,10 @@ export const plans = pgTable("plans", {
   price: decimal("price", { precision: 10, scale: 2 }).notNull(),
   features: jsonb("features"), // JSON array of features
   analysisLimit: integer("analysis_limit"), // null = unlimited
+  requestLimit: integer("request_limit").notNull().default(3000), // Monthly request limit
+  cycleType: text("cycle_type").notNull().default("mensal"), // 'mensal', 'semestral', 'anual'
+  cycleDays: integer("cycle_days").notNull().default(30), // Duration in days
+  isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -31,6 +35,9 @@ export const users = pgTable("users", {
   defaultBalance: decimal("default_balance", { precision: 12, scale: 2 }).default("10000"),
   tradingStyle: text("trading_style").default("swing"),
   isActive: boolean("is_active").default(true),
+  requestsUsed: integer("requests_used").default(0), // Current cycle requests used
+  cycleStartDate: timestamp("cycle_start_date").defaultNow(), // When current cycle started
+  planStartDate: timestamp("plan_start_date").defaultNow(), // When user started current plan
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -93,6 +100,32 @@ export const learningProgress = pgTable("learning_progress", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Request usage tracking table
+export const requestUsage = pgTable("request_usage", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  planId: varchar("plan_id").references(() => plans.id),
+  requestType: text("request_type").notNull(), // 'analysis', 'chart', 'facebook_event', etc.
+  endpoint: text("endpoint"), // API endpoint used
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  cycleMonth: text("cycle_month").notNull(), // YYYY-MM format for tracking monthly usage
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Plan migration history table
+export const planMigrations = pgTable("plan_migrations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id).notNull(),
+  fromPlanId: varchar("from_plan_id").references(() => plans.id),
+  toPlanId: varchar("to_plan_id").references(() => plans.id),
+  adminId: varchar("admin_id").references(() => users.id), // Admin who made the change
+  reason: text("reason"), // Optional reason for migration
+  previousRequestsUsed: integer("previous_requests_used").default(0),
+  resetRequestsUsed: boolean("reset_requests_used").default(true), // Whether to reset usage
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert Schemas
 export const insertPlanSchema = createInsertSchema(plans).omit({
   id: true,
@@ -133,6 +166,16 @@ export const insertLearningProgressSchema = createInsertSchema(learningProgress)
   createdAt: true,
 });
 
+export const insertRequestUsageSchema = createInsertSchema(requestUsage).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertPlanMigrationSchema = createInsertSchema(planMigrations).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type Plan = typeof plans.$inferSelect;
 export type InsertPlan = z.infer<typeof insertPlanSchema>;
@@ -148,3 +191,7 @@ export type TradeJournal = typeof tradeJournal.$inferSelect;
 export type InsertTradeJournal = z.infer<typeof insertTradeJournalSchema>;
 export type LearningProgress = typeof learningProgress.$inferSelect;
 export type InsertLearningProgress = z.infer<typeof insertLearningProgressSchema>;
+export type RequestUsage = typeof requestUsage.$inferSelect;
+export type InsertRequestUsage = z.infer<typeof insertRequestUsageSchema>;
+export type PlanMigration = typeof planMigrations.$inferSelect;
+export type InsertPlanMigration = z.infer<typeof insertPlanMigrationSchema>;
