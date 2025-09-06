@@ -22,15 +22,17 @@ export default function AdminLogin() {
 
     try {
       await login(email, password);
-      // Após login bem-sucedido, será redirecionado automaticamente pelo useAuth
-      setLocation("/admin");
+      // Aguardar um momento para o estado ser sincronizado antes de redirecionar
+      setTimeout(() => {
+        setLocation("/admin");
+        setIsLoading(false);
+      }, 100);
     } catch (error) {
       toast({
         title: "Erro de Autenticação",
         description: "Credenciais inválidas ou usuário não é administrador.",
         variant: "destructive",
       });
-    } finally {
       setIsLoading(false);
     }
   };
