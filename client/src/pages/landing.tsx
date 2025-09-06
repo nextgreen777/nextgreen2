@@ -124,6 +124,11 @@ export default function Landing() {
                   size="lg" 
                   className="text-lg px-8 py-4"
                   data-testid="button-view-pricing"
+                  onClick={() => {
+                    document.getElementById('pricing')?.scrollIntoView({ 
+                      behavior: 'smooth' 
+                    });
+                  }}
                 >
                   {t("landing.viewPricing")}
                 </Button>
