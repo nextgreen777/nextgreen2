@@ -230,8 +230,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Import real tracker
       const { simpleOpenAITracker } = await import("./simple-openai-tracker");
       
+      // Get user's language preference (default to Portuguese if not set)
+      const userLanguage = (user.language as 'en' | 'pt' | 'es') || 'pt';
+      
       // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64, user.id);
+      const validation = await openaiService.validateChartImage(req.imageBase64, user.id, userLanguage);
       
       // Track real OpenAI usage
       simpleOpenAITracker.track("gpt-4o", 300, "Validação de imagem", true);
@@ -250,7 +253,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         tradeDescription, 
         tradeType || "swing", 
         outcome || "win",
-        user.id
+        user.id,
+        userLanguage
       );
       
       // Track real OpenAI usage
@@ -289,8 +293,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Import real tracker
       const { simpleOpenAITracker } = await import("./simple-openai-tracker");
       
+      // Get user's language preference (default to Portuguese if not set)
+      const userLanguage = (user.language as 'en' | 'pt' | 'es') || 'pt';
+      
       // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64, user.id);
+      const validation = await openaiService.validateChartImage(req.imageBase64, user.id, userLanguage);
       
       // Track real OpenAI validation usage
       simpleOpenAITracker.track("gpt-4o", 400, "Validação de gráfico", true);
@@ -304,7 +311,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Analyze chart with OpenAI
-      const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType, user.id);
+      const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType, user.id, userLanguage);
       
       // Track real OpenAI chart analysis usage
       simpleOpenAITracker.track("gpt-4o", 1200, "Análise de gráfico", true);
