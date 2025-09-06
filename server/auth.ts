@@ -67,6 +67,14 @@ export async function registerUser(userData: {
   password: string;
   role?: "USER" | "ADMIN";
 }): Promise<User> {
+  // Check if email already exists
+  const existingUser = await storage.getUserByEmail(userData.email);
+  if (existingUser) {
+    const error = new Error("Email already exists") as Error & { code: string };
+    error.code = "EMAIL_EXISTS";
+    throw error;
+  }
+
   const passwordHash = await hashPassword(userData.password);
   
   // Get free plan by default

@@ -25,11 +25,14 @@ authRouter.post("/register", async (req, res) => {
       }
     });
   } catch (error: any) {
-    if (error.code === "23505") { // Unique constraint violation
-      return res.status(409).json({ error: "Email already exists" });
+    if (error.code === "EMAIL_EXISTS") {
+      return res.status(409).json({ error: "Este email já está em uso. Tente outro email." });
+    }
+    if (error.code === "23505") { // Unique constraint violation (PostgreSQL)
+      return res.status(409).json({ error: "Este email já está em uso. Tente outro email." });
     }
     console.error("Registration error:", error);
-    res.status(500).json({ error: "Registration failed" });
+    res.status(500).json({ error: "Falha no registro. Tente novamente." });
   }
 });
 
