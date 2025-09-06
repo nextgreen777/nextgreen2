@@ -52,6 +52,96 @@ export const requirePlanFeature = (feature: PlanFeature) => {
   };
 };
 
+// Middleware to check request limits using MemStorage
+export const checkRequestLimit = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ error: "Authentication required" });
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // If user has no plan, they're on free tier with very limited requests
+    if (!user.planId) {
+      // Free tier: only 5 requests total
+      if ((user.requestsUsed || 0) >= 5) {
+        return res.status(403).json({
+          error: "Request limit reached",
+          message: "Você atingiu o limite de 5 requisições do plano gratuito. Faça upgrade para continuar.",
+          upgradeRequired: true,
+          limit: 5,
+          used: user.requestsUsed || 0
+        });
+      }
+      return next();
+    }
+
+    const plan = await storage.getPlan(user.planId);
+    if (!plan) {
+      return res.status(403).json({ error: "Invalid plan" });
+    }
+
+    // Check if user needs cycle reset
+    const cycleStart = user.cycleStartDate ? new Date(user.cycleStartDate) : new Date();
+    const now = new Date();
+    const cycleDuration = plan.cycleDays * 24 * 60 * 60 * 1000;
+    
+    if (now.getTime() - cycleStart.getTime() > cycleDuration) {
+      // Reset cycle
+      await storage.updateUser(userId, {
+        requestsUsed: 0,
+        cycleStartDate: now
+      });
+      user.requestsUsed = 0;
+    }
+
+    // Check request limit
+    if ((user.requestsUsed || 0) >= plan.requestLimit) {
+      return res.status(403).json({
+        error: "Request limit reached",
+        message: `Você atingiu o limite de ${plan.requestLimit} requisições do seu plano ${plan.name}. Faça upgrade ou aguarde o próximo ciclo.`,
+        upgradeRequired: true,
+        limit: plan.requestLimit,
+        used: user.requestsUsed || 0
+      });
+    }
+
+    next();
+  } catch (error) {
+    console.error("Error checking request limit:", error);
+    res.status(500).json({ error: "Internal server error" });
+  }
+};
+
+// Middleware to increment request count after successful request
+export const incrementRequestCount = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return next();
+    }
+
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return next();
+    }
+
+    // Increment request count
+    await storage.updateUser(userId, {
+      requestsUsed: (user.requestsUsed || 0) + 1
+    });
+
+    next();
+  } catch (error) {
+    console.error("Error incrementing request count:", error);
+    next(); // Don't block on counting errors
+  }
+};
+
 // Middleware to check analysis limits
 export const checkAnalysisLimit = async (req: Request, res: Response, next: NextFunction) => {
   try {
