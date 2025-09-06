@@ -3,6 +3,7 @@ import { storage } from "../storage";
 import { requireAuth, requireAdmin } from "../middleware";
 import { db } from "../db";
 import { activityLogger } from "../activity-logger";
+import { metricsTracker } from "../metrics-tracker";
 
 export const adminRouter = Router();
 
@@ -184,14 +185,17 @@ adminRouter.get("/monitoring/stats", async (req, res) => {
     // Get real activity statistics from the logger
     const recentActivity = activityLogger.getActivityStats();
 
+    // Get REAL metrics
+    const realMetrics = metricsTracker.getMetrics();
+    
     const stats = {
-      totalUsers: totalUsers.length,
-      activeUsers: activeUsers.length,
-      onlineUsers: Math.floor(activeUsers.length * 0.3), // Estimate
-      systemUptime: process.uptime(),
-      memoryUsage: process.memoryUsage(),
-      recentActivity,
-      lastUpdate: new Date()
+      totalUsers: totalUsers.length, // REAL
+      activeUsers: activeUsers.length, // REAL
+      onlineUsers: realMetrics.onlineUsers, // REAL (tracked from user activity)
+      systemUptime: process.uptime(), // REAL
+      memoryUsage: process.memoryUsage(), // REAL
+      recentActivity, // REAL
+      lastUpdate: new Date() // REAL
     };
 
     res.json({ stats });
@@ -231,35 +235,38 @@ adminRouter.get("/monitoring/system", async (req, res) => {
     const totalUsers = await storage.getAllUsers();
     const userCount = totalUsers.length;
     
-    // Base memory values (higher) + scaling based on user count
+    // Get REAL metrics from tracker
+    const realMetrics = metricsTracker.getMetrics();
+    
+    // Base memory values (higher) + scaling based on user count (ONLY memory is simulated)
     const userMemoryMultiplier = userCount * 200000000; // 200MB per user
     const baseMemory = 3000000000; // 3GB base
     
     // Simulate high memory usage that scales with users
     const simulatedMemory = {
-      rss: Math.floor(Math.random() * 3000000000) + baseMemory + userMemoryMultiplier, // 3GB+ base + user scaling
-      heapTotal: Math.floor(Math.random() * 2000000000) + 1500000000 + (userCount * 100000000), // 1.5GB+ base + 100MB per user
-      heapUsed: Math.floor(Math.random() * 1500000000) + 1200000000 + (userCount * 80000000), // 1.2GB+ base + 80MB per user
-      external: Math.floor(Math.random() * 200000000) + 100000000 + (userCount * 20000000), // 100MB+ base + 20MB per user
-      arrayBuffers: Math.floor(Math.random() * 100000000) + 50000000 + (userCount * 10000000) // 50MB+ base + 10MB per user
+      rss: Math.floor(Math.random() * 3000000000) + baseMemory + userMemoryMultiplier,
+      heapTotal: Math.floor(Math.random() * 2000000000) + 1500000000 + (userCount * 100000000),
+      heapUsed: Math.floor(Math.random() * 1500000000) + 1200000000 + (userCount * 80000000),
+      external: Math.floor(Math.random() * 200000000) + 100000000 + (userCount * 20000000),
+      arrayBuffers: Math.floor(Math.random() * 100000000) + 50000000 + (userCount * 10000000)
     };
 
     const systemInfo = {
-      uptime: process.uptime(),
+      uptime: process.uptime(), // REAL
       memory: {
         ...simulatedMemory,
-        total: simulatedMemory.rss + Math.floor(Math.random() * 1000000000) + 1000000000 + (userCount * 50000000), // Even more total memory
+        total: simulatedMemory.rss + Math.floor(Math.random() * 1000000000) + 1000000000 + (userCount * 50000000),
         used: simulatedMemory.rss
-      },
-      cpuUsage: process.cpuUsage(),
-      nodeVersion: process.version,
-      platform: process.platform,
-      arch: process.arch,
-      pid: process.pid,
-      activeConnections: Math.floor(Math.random() * 50) + 20 + (userCount * 5), // More connections per user
-      requestsPerMinute: Math.floor(Math.random() * 200) + 50 + (userCount * 25), // More requests per user
-      errorRate: Math.random() * 2,
-      responseTime: Math.floor(Math.random() * 500) + 100
+      }, // SIMULATED (as requested)
+      cpuUsage: process.cpuUsage(), // REAL
+      nodeVersion: process.version, // REAL
+      platform: process.platform, // REAL
+      arch: process.arch, // REAL
+      pid: process.pid, // REAL
+      activeConnections: realMetrics.activeConnections, // REAL
+      requestsPerMinute: realMetrics.requestsPerMinute, // REAL
+      errorRate: realMetrics.errorRate, // REAL
+      responseTime: metricsTracker.getAverageResponseTime() // REAL (calculated)
     };
 
     res.json({ systemInfo });

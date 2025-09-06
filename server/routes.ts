@@ -13,6 +13,7 @@ import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
 import { activityLogger } from "./activity-logger";
+import { metricsTracker, trackRequestMetrics } from "./metrics-tracker";
 
 // Helper function to calculate risk/reward ratio
 function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?: string): string {
@@ -34,6 +35,9 @@ function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Add metrics tracking middleware FIRST
+  app.use(trackRequestMetrics);
+  
   // Mount auth, admin, facebook and usage routes
   app.use("/api/auth", authRouter);
   app.use("/api/admin", adminRouter);
