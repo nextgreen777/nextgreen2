@@ -607,7 +607,7 @@ export default function Landing() {
                 <img 
                   src={logoUrl} 
                   alt="NEXTGREEN Logo" 
-                  className="h-12 w-auto"
+                  className="h-10 md:h-16 w-auto"
                 />
               </div>
               <p className="text-gray-400">{t("footer.tagline")}</p>
@@ -654,7 +654,7 @@ export default function Landing() {
                 <img 
                   src={logoUrl} 
                   alt="NEXTGREEN Logo" 
-                  className="h-8 w-auto"
+                  className="h-6 md:h-10 w-auto"
                 />
                 <p className="text-gray-400">
                   © 2025 <span className="text-white font-medium">NEXTGREEN</span>. Todos os direitos reservados.
