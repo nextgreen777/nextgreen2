@@ -11,8 +11,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut, Settings } from "lucide-react";
+import { Users, BarChart3, UserCheck, UserX, Edit, Shield, LogOut, Settings, Calendar } from "lucide-react";
 import { FacebookConfig } from "@/components/facebook-config";
+import { calculateDaysRemaining, formatDaysRemaining, getPlanStatus } from "@/utils/plan-utils";
 
 interface User {
   id: string;
@@ -23,6 +24,9 @@ interface User {
   planId: string | null;
   isActive: boolean;
   createdAt: string;
+  planStartDate?: string;
+  planExpiresAt?: string;
+  requestsUsed?: number;
 }
 
 interface AdminStats {
@@ -312,52 +316,71 @@ export default function AdminPanel() {
                       <TableHead className="text-gray-400">Email</TableHead>
                       <TableHead className="text-gray-400">Telefone</TableHead>
                       <TableHead className="text-gray-400">Role</TableHead>
+                      <TableHead className="text-gray-400">Plano</TableHead>
                       <TableHead className="text-gray-400">Status</TableHead>
                       <TableHead className="text-gray-400">Criado em</TableHead>
                       <TableHead className="text-gray-400">Ações</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {users.map((user) => (
-                      <TableRow key={user.id} className="border-border">
-                        <TableCell className="text-white font-medium">{user.name}</TableCell>
-                        <TableCell className="text-gray-300">{user.email}</TableCell>
-                        <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
-                        <TableCell>
-                          <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
-                            {user.role}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={user.isActive ? "default" : "destructive"}>
-                            {user.isActive ? "Ativo" : "Suspenso"}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-gray-300">
-                          {new Date(user.createdAt).toLocaleDateString("pt-BR")}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex space-x-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleEditUser(user)}
-                              className="h-8 w-8 p-0"
-                            >
-                              <Edit className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              variant={user.isActive ? "destructive" : "default"}
-                              size="sm"
-                              onClick={() => toggleUserStatus(user.id, user.isActive)}
-                              className="h-8 w-8 p-0"
-                            >
-                              {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {users.map((user) => {
+                      const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
+                      const planStatus = getPlanStatus(user.planExpiresAt);
+                      
+                      return (
+                        <TableRow key={user.id} className="border-border">
+                          <TableCell className="text-white font-medium">{user.name}</TableCell>
+                          <TableCell className="text-gray-300">{user.email}</TableCell>
+                          <TableCell className="text-gray-300">{user.phone || "-"}</TableCell>
+                          <TableCell>
+                            <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                              {user.role}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex flex-col space-y-1">
+                              <span className="text-sm font-medium text-gray-300">{planName}</span>
+                              {user.planExpiresAt && (
+                                <div className="flex items-center space-x-1">
+                                  <Calendar className="h-3 w-3 text-gray-500" />
+                                  <span className={`text-xs ${planStatus.className}`}>
+                                    {planStatus.text}
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={user.isActive ? "default" : "destructive"}>
+                              {user.isActive ? "Ativo" : "Suspenso"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-gray-300">
+                            {new Date(user.createdAt).toLocaleDateString("pt-BR")}
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex space-x-2">
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleEditUser(user)}
+                                className="h-8 w-8 p-0"
+                              >
+                                <Edit className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant={user.isActive ? "destructive" : "default"}
+                                size="sm"
+                                onClick={() => toggleUserStatus(user.id, user.isActive)}
+                                className="h-8 w-8 p-0"
+                              >
+                                {user.isActive ? <UserX className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               </CardContent>

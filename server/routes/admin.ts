@@ -33,6 +33,21 @@ adminRouter.patch("/users/:userId", async (req, res) => {
     const { userId } = req.params;
     const updates = req.body;
 
+    // If planId is being updated, calculate plan expiration date
+    if (updates.planId) {
+      const plan = await storage.getPlan(updates.planId);
+      if (plan) {
+        const now = new Date();
+        const expirationDate = new Date(now);
+        expirationDate.setDate(now.getDate() + (plan.cycleDays || 30));
+        
+        updates.planStartDate = now;
+        updates.planExpiresAt = expirationDate;
+        updates.requestsUsed = 0; // Reset requests when plan changes
+        updates.cycleStartDate = now; // Reset cycle
+      }
+    }
+
     const updatedUser = await storage.updateUser(userId, updates);
 
     if (!updatedUser) {

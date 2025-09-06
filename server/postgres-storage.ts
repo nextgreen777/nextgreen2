@@ -79,6 +79,7 @@ export class PostgresStorage implements IStorage {
           requests_used INTEGER DEFAULT 0,
           cycle_start_date TIMESTAMP DEFAULT now(),
           plan_start_date TIMESTAMP DEFAULT now(),
+          plan_expires_at TIMESTAMP,
           created_at TIMESTAMP DEFAULT now()
         )
       `;
@@ -131,6 +132,9 @@ export class PostgresStorage implements IStorage {
           created_at TIMESTAMP DEFAULT now()
         )
       `;
+
+      // Add new column if it doesn't exist (for existing databases)
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMP;`
 
       await this.initializeDefaultData();
     } catch (error) {

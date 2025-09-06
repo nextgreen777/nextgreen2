@@ -48,6 +48,7 @@ export const users = pgTable("users", {
   requestsUsed: integer("requests_used").default(0), // Current cycle requests used
   cycleStartDate: timestamp("cycle_start_date").defaultNow(), // When current cycle started
   planStartDate: timestamp("plan_start_date").defaultNow(), // When user started current plan
+  planExpiresAt: timestamp("plan_expires_at"), // When current plan expires
   createdAt: timestamp("created_at").defaultNow(),
 });
 
