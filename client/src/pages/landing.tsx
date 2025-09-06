@@ -759,7 +759,7 @@ export default function Landing() {
           <div className="max-w-7xl mx-auto">
             
             {/* Newsletter Section */}
-            <div className="mb-16 text-center">
+            <div className="mb-16 text-center hidden">
               <motion.div
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
