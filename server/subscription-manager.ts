@@ -32,9 +32,9 @@ class SubscriptionManager {
     
     this.checkInterval = setInterval(() => {
       this.checkExpiredPlans();
-    }, 60 * 60 * 1000); // 1 hora
+    }, 4 * 60 * 60 * 1000); // 4 horas para produção
 
-    console.log('[SUBSCRIPTION-MANAGER] Periodic plan checks started (every 1 hour)');
+    console.log('[SUBSCRIPTION-MANAGER] Periodic plan checks started (every 4 hours)');
   }
 
   // Para verificação periódica
