@@ -68,7 +68,7 @@ export default function AdminLogin() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="admin@screentrade.com"
+                  placeholder="admin@nextgreen.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
@@ -82,7 +82,7 @@ export default function AdminLogin() {
                 <Input
                   id="password"
                   type="password"
-                  placeholder="••••••••"
+                  placeholder="admin$$$#!"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
