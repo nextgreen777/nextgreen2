@@ -127,11 +127,11 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           </DialogTitle>
         </DialogHeader>
 
-        <div className="space-y-8">
+        <div className="space-y-4 sm:space-y-8">
           {/* Chart Preview */}
           {chartImage && (
-            <div className="space-y-4">
-              <h3 className="text-base sm:text-lg font-semibold text-white">Gráfico com Linha de Entrada</h3>
+            <div className="space-y-3 sm:space-y-4">
+              <h3 className="text-sm sm:text-base lg:text-lg font-semibold text-white">Gráfico com Linha de Entrada</h3>
               <div className="border border-gray-700 rounded-lg overflow-hidden relative group cursor-pointer" onClick={() => setShowImageModal(true)}>
                 <img 
                   src={chartImage} 
@@ -160,26 +160,26 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           )}
 
           {/* Analysis Results */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Signal Header */}
-            <div className="text-center space-y-4">
-              <div className={`inline-flex items-center gap-2 px-6 py-3 rounded-full ${getSignalColor(analysis.signal)}`}>
+            <div className="text-center space-y-3 sm:space-y-4">
+              <div className={`inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full ${getSignalColor(analysis.signal)}`}>
                 {getSignalIcon(analysis.signal)}
-                <span className="font-bold text-lg text-white">{analysis.signal}</span>
+                <span className="font-bold text-base sm:text-lg text-white">{analysis.signal}</span>
               </div>
-              <div className="text-sm text-gray-400">
+              <div className="text-xs sm:text-sm text-gray-400">
                 Confiança: {analysis.signalConfidence}%
               </div>
             </div>
 
             {/* Entry Details */}
-            <div className="bg-gray-800 rounded-lg p-4 space-y-3">
+            <div className="bg-gray-800 rounded-lg p-3 sm:p-4 space-y-3">
               <div className="flex items-center gap-2 mb-3">
                 <Target className="w-5 h-5 text-blue-400" />
-                <h4 className="font-semibold text-white">Zona de Entrada</h4>
+                <h4 className="font-semibold text-sm sm:text-base text-white">Zona de Entrada</h4>
               </div>
               
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
                 <div>
                   <span className="text-gray-400">Zona de Entrada:</span>
                   <div className="font-mono text-green-400 font-bold">{analysis.entryZone}</div>
@@ -201,8 +201,8 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
             </div>
 
             {/* Pattern & Trend */}
-            <div className="bg-gray-800 rounded-lg p-4 space-y-3">
-              <h4 className="font-semibold text-white">Análise Técnica</h4>
+            <div className="bg-gray-800 rounded-lg p-3 sm:p-4 space-y-3">
+              <h4 className="font-semibold text-sm sm:text-base text-white">Análise Técnica</h4>
               
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
@@ -263,10 +263,10 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
             {/* Technical Analysis Section */}
             {analysis.technicalAnalysis && (
-              <div className="bg-gradient-to-br from-blue-900/20 to-blue-800/20 border border-blue-700/30 rounded-lg p-4 space-y-4">
+              <div className="bg-gradient-to-br from-blue-900/20 to-blue-800/20 border border-blue-700/30 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Activity className="w-5 h-5 text-blue-400" />
-                  <h4 className="font-semibold text-white">Análise Técnica Avançada</h4>
+                  <h4 className="font-semibold text-sm sm:text-base text-white">Análise Técnica Avançada</h4>
                 </div>
                 
                 <div className="space-y-3">
@@ -303,10 +303,10 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
             {/* Professional Insights Section */}
             {analysis.professionalInsights && (
-              <div className="bg-gradient-to-br from-purple-900/20 to-purple-800/20 border border-purple-700/30 rounded-lg p-4 space-y-4">
+              <div className="bg-gradient-to-br from-purple-900/20 to-purple-800/20 border border-purple-700/30 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Brain className="w-5 h-5 text-purple-400" />
-                  <h4 className="font-semibold text-white">Insights Profissionais</h4>
+                  <h4 className="font-semibold text-sm sm:text-base text-white">Insights Profissionais</h4>
                 </div>
                 
                 <div className="space-y-4">
@@ -356,13 +356,13 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
             {/* Execution Plan Section */}
             {analysis.executionPlan && (
-              <div className="bg-gradient-to-br from-green-900/20 to-green-800/20 border border-green-700/30 rounded-lg p-4 space-y-4">
+              <div className="bg-gradient-to-br from-green-900/20 to-green-800/20 border border-green-700/30 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4">
                 <div className="flex items-center gap-2 mb-3">
                   <Clock className="w-5 h-5 text-green-400" />
-                  <h4 className="font-semibold text-white">Plano de Execução</h4>
+                  <h4 className="font-semibold text-sm sm:text-base text-white">Plano de Execução</h4>
                 </div>
                 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
                   {analysis.executionPlan.entryConditions && (
                     <div className="space-y-2">
                       <h5 className="text-green-300 font-medium text-sm">Condições de Entrada</h5>
@@ -395,10 +395,10 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
             )}
 
             {/* Reasoning - Enhanced */}
-            <div className="bg-gray-800 rounded-lg p-4">
-              <h4 className="font-semibold text-white mb-2">Análise Detalhada</h4>
+            <div className="bg-gray-800 rounded-lg p-3 sm:p-4">
+              <h4 className="font-semibold text-sm sm:text-base text-white mb-2">Análise Detalhada</h4>
               <div className="prose prose-sm max-w-none">
-                <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-line">{analysis.reasoning}</p>
+                <p className="text-gray-300 text-xs sm:text-sm leading-relaxed whitespace-pre-line">{analysis.reasoning}</p>
               </div>
             </div>
 
@@ -419,7 +419,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                 );
                 onClose();
               }} 
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm sm:text-base py-2 sm:py-2.5"
               data-testid="button-close-analysis"
             >
               Fechar Análise
