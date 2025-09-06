@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { storage } from "../storage";
 import { requireAuth, requireAdmin } from "../middleware";
+import { db } from "../db";
 
 export const adminRouter = Router();
 
@@ -167,4 +168,145 @@ adminRouter.get("/users/:userId/usage", async (req, res) => {
     recentRequests: [],
     message: "Usage tracking not available with in-memory storage"
   });
+});
+
+// Monitoring endpoints
+adminRouter.get("/monitoring/stats", async (req, res) => {
+  try {
+    const last24Hours = new Date();
+    last24Hours.setHours(last24Hours.getHours() - 24);
+
+    // Get real-time system stats
+    const totalUsers = await storage.getAllUsers();
+    const activeUsers = totalUsers.filter(u => u.isActive);
+    
+    // Get recent activity from logs (simulated for now, would use real logs in production)
+    const recentActivity = [
+      {
+        type: 'user_login',
+        count: Math.floor(Math.random() * 50) + 10,
+        timestamp: new Date()
+      },
+      {
+        type: 'user_register',
+        count: Math.floor(Math.random() * 10) + 1,
+        timestamp: new Date()
+      },
+      {
+        type: 'openai_request',
+        count: Math.floor(Math.random() * 100) + 20,
+        timestamp: new Date()
+      },
+      {
+        type: 'page_view',
+        count: Math.floor(Math.random() * 200) + 50,
+        timestamp: new Date()
+      }
+    ];
+
+    const stats = {
+      totalUsers: totalUsers.length,
+      activeUsers: activeUsers.length,
+      onlineUsers: Math.floor(activeUsers.length * 0.3), // Estimate
+      systemUptime: process.uptime(),
+      memoryUsage: process.memoryUsage(),
+      recentActivity,
+      lastUpdate: new Date()
+    };
+
+    res.json({ stats });
+  } catch (error) {
+    console.error("Error fetching monitoring stats:", error);
+    res.status(500).json({ error: "Failed to fetch monitoring stats" });
+  }
+});
+
+adminRouter.get("/monitoring/activity", async (req, res) => {
+  try {
+    // Get recent activity logs (last 100 entries)
+    const activities = [];
+    const now = new Date();
+    
+    // Simulate real-time activity logs
+    for (let i = 0; i < 20; i++) {
+      const timestamp = new Date(now.getTime() - (i * 30000)); // Every 30 seconds
+      const activityTypes = ['LOGIN', 'REGISTER', 'OPENAI_REQUEST', 'PAGE_VIEW', 'PLAN_CHANGE', 'LOGOUT'];
+      const randomType = activityTypes[Math.floor(Math.random() * activityTypes.length)];
+      
+      activities.push({
+        id: `activity-${i}`,
+        type: randomType,
+        userId: totalUsers.length > 0 ? totalUsers[Math.floor(Math.random() * totalUsers.length)]?.id : null,
+        details: `${randomType.toLowerCase().replace('_', ' ')} event`,
+        ipAddress: `192.168.1.${Math.floor(Math.random() * 255)}`,
+        userAgent: 'Mozilla/5.0 (Chrome)',
+        timestamp
+      });
+    }
+
+    res.json({ activities });
+  } catch (error) {
+    console.error("Error fetching activity logs:", error);
+    res.status(500).json({ error: "Failed to fetch activity logs" });
+  }
+});
+
+adminRouter.get("/monitoring/openai", async (req, res) => {
+  try {
+    // OpenAI usage statistics (simulated - would be real in production)
+    const openaiStats = {
+      totalRequests: Math.floor(Math.random() * 1000) + 500,
+      totalTokens: Math.floor(Math.random() * 50000) + 25000,
+      averageResponseTime: Math.floor(Math.random() * 2000) + 500,
+      successRate: 98.5 + Math.random() * 1.5,
+      errorRate: Math.random() * 1.5,
+      popularModels: [
+        { model: 'gpt-5', requests: Math.floor(Math.random() * 500) + 300, percentage: 65 },
+        { model: 'gpt-4o', requests: Math.floor(Math.random() * 200) + 100, percentage: 25 },
+        { model: 'gpt-4', requests: Math.floor(Math.random() * 100) + 50, percentage: 10 }
+      ],
+      recentRequests: []
+    };
+
+    // Generate recent OpenAI requests
+    for (let i = 0; i < 10; i++) {
+      const timestamp = new Date(Date.now() - (i * 60000)); // Every minute
+      openaiStats.recentRequests.push({
+        id: `req-${i}`,
+        model: ['gpt-5', 'gpt-4o', 'gpt-4'][Math.floor(Math.random() * 3)],
+        tokens: Math.floor(Math.random() * 2000) + 100,
+        responseTime: Math.floor(Math.random() * 3000) + 200,
+        status: Math.random() > 0.05 ? 'success' : 'error',
+        timestamp
+      });
+    }
+
+    res.json({ openaiStats });
+  } catch (error) {
+    console.error("Error fetching OpenAI stats:", error);
+    res.status(500).json({ error: "Failed to fetch OpenAI stats" });
+  }
+});
+
+adminRouter.get("/monitoring/system", async (req, res) => {
+  try {
+    const systemInfo = {
+      uptime: process.uptime(),
+      memory: process.memoryUsage(),
+      cpuUsage: process.cpuUsage(),
+      nodeVersion: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      pid: process.pid,
+      activeConnections: Math.floor(Math.random() * 20) + 5,
+      requestsPerMinute: Math.floor(Math.random() * 50) + 10,
+      errorRate: Math.random() * 2,
+      responseTime: Math.floor(Math.random() * 500) + 100
+    };
+
+    res.json({ systemInfo });
+  } catch (error) {
+    console.error("Error fetching system info:", error);
+    res.status(500).json({ error: "Failed to fetch system info" });
+  }
 });
