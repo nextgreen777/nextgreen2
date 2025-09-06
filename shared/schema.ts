@@ -139,6 +139,89 @@ export const planMigrations = pgTable("plan_migrations", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// System configuration table for API settings and general config
+export const systemConfig = pgTable("system_config", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  key: text("key").notNull().unique(), // Configuration key (e.g., 'openai_model', 'max_requests_per_hour')
+  value: jsonb("value").notNull(), // Configuration value (flexible JSON)
+  description: text("description"), // Human-readable description
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// API keys and external service configurations
+export const apiConfigurations = pgTable("api_configurations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  service: text("service").notNull(), // 'openai', 'stripe', 'facebook', etc.
+  keyName: text("key_name").notNull(), // 'api_key', 'secret_key', 'webhook_url', etc.
+  encryptedValue: text("encrypted_value"), // Encrypted API key/secret
+  environment: text("environment").notNull().default("production"), // 'development', 'production'
+  isActive: boolean("is_active").default(true),
+  lastUsed: timestamp("last_used"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Admin audit logs for tracking admin actions
+export const adminLogs = pgTable("admin_logs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  adminId: varchar("admin_id").references(() => users.id).notNull(),
+  action: text("action").notNull(), // 'user_created', 'plan_changed', 'config_updated', etc.
+  targetType: text("target_type"), // 'user', 'plan', 'config', etc.
+  targetId: varchar("target_id"), // ID of the affected resource
+  details: jsonb("details"), // Additional details about the action
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// OpenAI specific configurations and usage tracking
+export const openaiUsage = pgTable("openai_usage", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  requestType: text("request_type").notNull(), // 'chart_analysis', 'chat', 'image_generation'
+  model: text("model").notNull(), // 'gpt-4', 'gpt-3.5-turbo', 'dall-e-3'
+  tokensUsed: integer("tokens_used").default(0),
+  cost: decimal("cost", { precision: 10, scale: 6 }), // Cost in USD
+  responseTime: integer("response_time"), // Response time in milliseconds
+  status: text("status").notNull().default("success"), // 'success', 'error', 'timeout'
+  errorMessage: text("error_message"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Email and notification logs
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  type: text("type").notNull(), // 'email', 'push', 'sms', 'in_app'
+  channel: text("channel"), // 'welcome', 'plan_expiry', 'trade_alert', etc.
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  status: text("status").notNull().default("pending"), // 'pending', 'sent', 'delivered', 'failed'
+  sentAt: timestamp("sent_at"),
+  readAt: timestamp("read_at"),
+  metadata: jsonb("metadata"), // Additional data like email template, recipient info
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// File uploads and management
+export const fileUploads = pgTable("file_uploads", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  filename: text("filename").notNull(),
+  originalName: text("original_name").notNull(),
+  mimeType: text("mime_type").notNull(),
+  fileSize: integer("file_size").notNull(), // Size in bytes
+  filePath: text("file_path").notNull(), // Path where file is stored
+  fileUrl: text("file_url"), // Public URL if accessible
+  category: text("category").default("chart"), // 'chart', 'profile', 'document', etc.
+  isProcessed: boolean("is_processed").default(false),
+  processingStatus: text("processing_status").default("pending"), // 'pending', 'processing', 'completed', 'failed'
+  metadata: jsonb("metadata"), // Additional file metadata
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Insert Schemas
 export const insertPlanSchema = createInsertSchema(plans).omit({
   id: true,
@@ -189,6 +272,38 @@ export const insertPlanMigrationSchema = createInsertSchema(planMigrations).omit
   createdAt: true,
 });
 
+export const insertSystemConfigSchema = createInsertSchema(systemConfig).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertApiConfigurationSchema = createInsertSchema(apiConfigurations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertAdminLogSchema = createInsertSchema(adminLogs).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertOpenaiUsageSchema = createInsertSchema(openaiUsage).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertFileUploadSchema = createInsertSchema(fileUploads).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type Plan = typeof plans.$inferSelect;
 export type InsertPlan = z.infer<typeof insertPlanSchema>;
@@ -208,3 +323,15 @@ export type RequestUsage = typeof requestUsage.$inferSelect;
 export type InsertRequestUsage = z.infer<typeof insertRequestUsageSchema>;
 export type PlanMigration = typeof planMigrations.$inferSelect;
 export type InsertPlanMigration = z.infer<typeof insertPlanMigrationSchema>;
+export type SystemConfig = typeof systemConfig.$inferSelect;
+export type InsertSystemConfig = z.infer<typeof insertSystemConfigSchema>;
+export type ApiConfiguration = typeof apiConfigurations.$inferSelect;
+export type InsertApiConfiguration = z.infer<typeof insertApiConfigurationSchema>;
+export type AdminLog = typeof adminLogs.$inferSelect;
+export type InsertAdminLog = z.infer<typeof insertAdminLogSchema>;
+export type OpenaiUsage = typeof openaiUsage.$inferSelect;
+export type InsertOpenaiUsage = z.infer<typeof insertOpenaiUsageSchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type FileUpload = typeof fileUploads.$inferSelect;
+export type InsertFileUpload = z.infer<typeof insertFileUploadSchema>;
