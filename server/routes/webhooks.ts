@@ -1,6 +1,5 @@
 import { Router } from 'express';
 import { storage } from '../storage';
-import bcryptjs from 'bcryptjs';
 
 const webhookRouter = Router();
 
@@ -93,62 +92,88 @@ function mapProductToPlan(products: KirvanoWebhookPayload['products'], planName?
   return 'plan-monthly';
 }
 
-// Função para criar ou encontrar usuário
-async function findOrCreateUser(customerData: KirvanoWebhookPayload['customer']): Promise<any> {
-  // Primeiro tenta encontrar por email
-  let user = await storage.getUserByEmail(customerData.email);
+// Função para salvar compra pendente (sem criar usuário)
+async function savePendingPurchase(payload: KirvanoWebhookPayload): Promise<void> {
+  const planType = mapProductToPlan(payload.products, payload.plan?.name);
   
-  if (user) {
-    console.log(`[WEBHOOK] User found: ${user.email}`);
-    return user;
+  // Calcula próxima data de cobrança se for recorrente
+  let nextChargeDate = null;
+  if (payload.type === 'RECURRING' && payload.plan?.next_charge_date) {
+    nextChargeDate = new Date(payload.plan.next_charge_date);
   }
   
-  // Se não encontrou, cria novo usuário
-  console.log(`[WEBHOOK] Creating new user: ${customerData.email}`);
+  const pendingPurchase = {
+    customerEmail: payload.customer.email,
+    customerName: payload.customer.name,
+    customerDocument: payload.customer.document || null,
+    customerPhone: payload.customer.phone_number || null,
+    saleId: payload.sale_id,
+    checkoutId: payload.checkout_id,
+    totalPrice: payload.total_price,
+    paymentMethod: payload.payment_method,
+    planType: planType,
+    purchaseType: payload.type,
+    chargeFrequency: payload.plan?.charge_frequency || null,
+    nextChargeDate: nextChargeDate,
+    webhookData: payload as any,
+  };
   
-  // Gera senha temporária
-  const tempPassword = Math.random().toString(36).slice(-8);
-  const passwordHash = bcryptjs.hashSync(tempPassword, 10);
-  
-  const newUser = await storage.createUser({
-    email: customerData.email,
-    name: customerData.name,
-    phone: customerData.phone_number,
-    passwordHash: passwordHash,
-    role: 'USER',
-    language: 'pt',
-    timezone: 'UTC-3',
-    currency: 'BRL'
-  });
-  
-  console.log(`[WEBHOOK] New user created: ${newUser.email} (temp password: ${tempPassword})`);
-  return newUser;
+  await storage.createPendingPurchase(pendingPurchase);
+  console.log(`[WEBHOOK] Pending purchase saved for: ${payload.customer.email} - Plan: ${planType}`);
 }
 
-// Webhook do Kirvano
+// Webhook do Kirvano - Nova lógica: apenas salva compras pendentes
 webhookRouter.post('/kirvano', async (req, res) => {
   try {
     const payload: KirvanoWebhookPayload = req.body;
     console.log(`[KIRVANO WEBHOOK] Received ${payload.event}:`, JSON.stringify(payload, null, 2));
     
-    // Encontra ou cria o usuário
-    const user = await findOrCreateUser(payload.customer);
-    
     switch (payload.event) {
       case 'SALE_APPROVED':
-        await handleSaleApproved(user, payload);
+        // Salva compra pendente para quando o usuário se cadastrar
+        await savePendingPurchase(payload);
+        console.log(`[WEBHOOK] Purchase saved for user registration: ${payload.customer.email}`);
         break;
         
       case 'SUBSCRIPTION_CANCELED':
-        await handleSubscriptionCanceled(user, payload);
-        break;
-        
       case 'SUBSCRIPTION_EXPIRED':
-        await handleSubscriptionExpired(user, payload);
+        // Busca se existe usuário registrado e remove plano
+        const existingUser = await storage.getUserByEmail(payload.customer.email);
+        if (existingUser) {
+          await storage.updateUser(existingUser.id, {
+            planId: null,
+            planStartDate: null,
+            planExpiresAt: null,
+            requestsUsed: 0,
+            cycleStartDate: null
+          });
+          console.log(`[WEBHOOK] Plan removed for existing user: ${existingUser.email}`);
+        }
         break;
         
       case 'SUBSCRIPTION_RENEWED':
-        await handleSubscriptionRenewed(user, payload);
+        // Busca se existe usuário registrado e renova plano
+        const renewUser = await storage.getUserByEmail(payload.customer.email);
+        if (renewUser) {
+          const planType = mapProductToPlan(payload.products, payload.plan?.name);
+          let expirationDate = new Date();
+          if (payload.plan?.charge_frequency === 'MONTHLY') {
+            expirationDate.setMonth(expirationDate.getMonth() + 1);
+          } else if (payload.plan?.charge_frequency === 'ANNUALLY') {
+            expirationDate.setFullYear(expirationDate.getFullYear() + 1);
+          } else {
+            expirationDate.setMonth(expirationDate.getMonth() + 1);
+          }
+          
+          await storage.updateUser(renewUser.id, {
+            planId: planType,
+            planStartDate: new Date(),
+            planExpiresAt: expirationDate,
+            requestsUsed: 0,
+            cycleStartDate: new Date()
+          });
+          console.log(`[WEBHOOK] Plan renewed for existing user: ${renewUser.email}`);
+        }
         break;
         
       default:
@@ -166,98 +191,5 @@ webhookRouter.post('/kirvano', async (req, res) => {
     });
   }
 });
-
-// Handler para compra aprovada
-async function handleSaleApproved(user: any, payload: KirvanoWebhookPayload) {
-  console.log(`[WEBHOOK] Processing sale approved for user ${user.email}`);
-  
-  // Determina o plano baseado nos produtos
-  const planId = mapProductToPlan(payload.products, payload.plan?.name);
-  console.log(`[WEBHOOK] Mapped to plan: ${planId}`);
-  
-  // Calcula data de expiração
-  let expirationDate = new Date();
-  if (payload.plan?.charge_frequency === 'MONTHLY') {
-    expirationDate.setMonth(expirationDate.getMonth() + 1);
-  } else if (payload.plan?.charge_frequency === 'ANNUALLY') {
-    expirationDate.setFullYear(expirationDate.getFullYear() + 1);
-  } else {
-    // Default: 1 mês
-    expirationDate.setMonth(expirationDate.getMonth() + 1);
-  }
-  
-  // Atualiza usuário com o novo plano
-  await storage.updateUser(user.id, {
-    planId: planId,
-    planStartDate: new Date(),
-    planExpiresAt: expirationDate,
-    requestsUsed: 0,
-    cycleStartDate: new Date()
-  });
-  
-  console.log(`[WEBHOOK] User ${user.email} updated with plan ${planId}, expires at ${expirationDate.toISOString()}`);
-}
-
-// Handler para assinatura cancelada
-async function handleSubscriptionCanceled(user: any, payload: KirvanoWebhookPayload) {
-  console.log(`[WEBHOOK] Processing subscription canceled for user ${user.email}`);
-  
-  // Remove o plano do usuário (volta para free)
-  await storage.updateUser(user.id, {
-    planId: null,
-    planStartDate: null,
-    planExpiresAt: null,
-    requestsUsed: 0,
-    cycleStartDate: null
-  });
-  
-  console.log(`[WEBHOOK] User ${user.email} downgraded to free plan`);
-}
-
-// Handler para assinatura expirada
-async function handleSubscriptionExpired(user: any, payload: KirvanoWebhookPayload) {
-  console.log(`[WEBHOOK] Processing subscription expired for user ${user.email}`);
-  
-  // Por enquanto, apenas remove o plano. Pode implementar grace period depois
-  await storage.updateUser(user.id, {
-    planId: null,
-    planStartDate: null,
-    planExpiresAt: null,
-    requestsUsed: 0,
-    cycleStartDate: null
-  });
-  
-  console.log(`[WEBHOOK] User ${user.email} downgraded due to expiration`);
-}
-
-// Handler para assinatura renovada
-async function handleSubscriptionRenewed(user: any, payload: KirvanoWebhookPayload) {
-  console.log(`[WEBHOOK] Processing subscription renewed for user ${user.email}`);
-  
-  // Determina o plano baseado nos produtos
-  const planId = mapProductToPlan(payload.products, payload.plan?.name);
-  console.log(`[WEBHOOK] Renewed plan: ${planId}`);
-  
-  // Calcula nova data de expiração
-  let newExpirationDate = new Date();
-  if (payload.plan?.charge_frequency === 'MONTHLY') {
-    newExpirationDate.setMonth(newExpirationDate.getMonth() + 1);
-  } else if (payload.plan?.charge_frequency === 'ANNUALLY') {
-    newExpirationDate.setFullYear(newExpirationDate.getFullYear() + 1);
-  } else {
-    newExpirationDate.setMonth(newExpirationDate.getMonth() + 1);
-  }
-  
-  // Atualiza usuário com renovação
-  await storage.updateUser(user.id, {
-    planId: planId,
-    planStartDate: new Date(),
-    planExpiresAt: newExpirationDate,
-    requestsUsed: 0, // Reset requests na renovação
-    cycleStartDate: new Date()
-  });
-  
-  console.log(`[WEBHOOK] User ${user.email} renewed with plan ${planId}, expires at ${newExpirationDate.toISOString()}`);
-}
 
 export default webhookRouter;

@@ -11,11 +11,13 @@ import type {
   InsertTradeJournal,
   LearningProgress,
   InsertLearningProgress,
-  Plan
+  Plan,
+  PendingPurchase,
+  InsertPendingPurchase
 } from '@shared/schema';
 import type { IStorage } from './storage';
 
-const { users, plans, chartAnalyses, tradeJournal, learningProgress } = schema;
+const { users, plans, chartAnalyses, tradeJournal, learningProgress, pendingPurchases } = schema;
 
 export class PostgresStorage implements IStorage {
   private db: ReturnType<typeof drizzle>;
@@ -258,11 +260,13 @@ export class PostgresStorage implements IStorage {
 
   async updateTradeJournal(id: string, updates: Partial<InsertTradeJournal>): Promise<TradeJournal | undefined> {
     // Convert numbers to strings for decimal fields
-    const dbUpdates = {
-      ...updates,
-      ...(updates.risk && { risk: updates.risk.toString() }),
-      ...(updates.result && { result: updates.result.toString() })
-    };
+    const dbUpdates: any = { ...updates };
+    if (updates.risk !== undefined) {
+      dbUpdates.risk = typeof updates.risk === 'number' ? updates.risk.toString() : updates.risk;
+    }
+    if (updates.result !== undefined) {
+      dbUpdates.result = updates.result === null ? null : (typeof updates.result === 'number' ? updates.result.toString() : updates.result);
+    }
     const result = await this.db.update(tradeJournal).set(dbUpdates).where(eq(tradeJournal.id, id)).returning();
     return result[0];
   }
@@ -330,5 +334,41 @@ export class PostgresStorage implements IStorage {
         // Assuming createdAt is greater than cycleStart
       ));
     return result.length;
+  }
+
+  // Pending purchase methods (Kirvano webhook integration)
+  async createPendingPurchase(purchase: InsertPendingPurchase): Promise<PendingPurchase> {
+    const result = await this.db.insert(pendingPurchases)
+      .values({
+        ...purchase,
+        customerDocument: purchase.customerDocument || null,
+        customerPhone: purchase.customerPhone || null,
+        chargeFrequency: purchase.chargeFrequency || null,
+        nextChargeDate: purchase.nextChargeDate || null,
+        webhookData: purchase.webhookData || null,
+        isProcessed: false,
+      })
+      .returning();
+    return result[0];
+  }
+
+  async getPendingPurchaseByEmail(email: string): Promise<PendingPurchase | undefined> {
+    const result = await this.db.select().from(pendingPurchases)
+      .where(and(
+        eq(pendingPurchases.customerEmail, email),
+        eq(pendingPurchases.isProcessed, false)
+      ))
+      .limit(1);
+    return result[0];
+  }
+
+  async markPendingPurchaseAsProcessed(id: string, userId: string): Promise<void> {
+    await this.db.update(pendingPurchases)
+      .set({
+        isProcessed: true,
+        processedAt: new Date(),
+        processedUserId: userId,
+      })
+      .where(eq(pendingPurchases.id, id));
   }
 }

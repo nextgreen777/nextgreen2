@@ -7,7 +7,9 @@ import {
   type InsertTradeJournal,
   type LearningProgress,
   type InsertLearningProgress,
-  type Plan
+  type Plan,
+  type PendingPurchase,
+  type InsertPendingPurchase
 } from "@shared/schema";
 import { randomUUID } from "crypto";
 import { PostgresStorage } from "./postgres-storage";
@@ -37,6 +39,11 @@ export interface IStorage {
 
   // Plans
   getPlan(id: string | null): Promise<Plan | undefined>;
+  
+  // Pending purchases (Kirvano webhook data before user registration)
+  createPendingPurchase(purchase: InsertPendingPurchase): Promise<PendingPurchase>;
+  getPendingPurchaseByEmail(email: string): Promise<PendingPurchase | undefined>;
+  markPendingPurchaseAsProcessed(id: string, userId: string): Promise<void>;
   
   // Analysis count for limits
   getAnalysisCount(userId: string, cycleStart: Date): Promise<number>;
@@ -473,6 +480,43 @@ export class MemStorage implements IStorage {
     };
     this.learningProgress.set(id, progress);
     return progress;
+  }
+
+  // Pending purchase methods (for MemStorage - not used in production)
+  private pendingPurchases: Map<string, PendingPurchase> = new Map();
+
+  async createPendingPurchase(purchase: InsertPendingPurchase): Promise<PendingPurchase> {
+    const id = randomUUID();
+    const pendingPurchase: PendingPurchase = {
+      ...purchase,
+      id,
+      customerDocument: purchase.customerDocument || null,
+      customerPhone: purchase.customerPhone || null,
+      chargeFrequency: purchase.chargeFrequency || null,
+      nextChargeDate: purchase.nextChargeDate || null,
+      webhookData: purchase.webhookData || null,
+      isProcessed: false,
+      processedAt: null,
+      processedUserId: null,
+      createdAt: new Date(),
+    };
+    this.pendingPurchases.set(id, pendingPurchase);
+    return pendingPurchase;
+  }
+
+  async getPendingPurchaseByEmail(email: string): Promise<PendingPurchase | undefined> {
+    return Array.from(this.pendingPurchases.values())
+      .find(purchase => purchase.customerEmail === email && !purchase.isProcessed);
+  }
+
+  async markPendingPurchaseAsProcessed(id: string, userId: string): Promise<void> {
+    const purchase = this.pendingPurchases.get(id);
+    if (purchase) {
+      purchase.isProcessed = true;
+      purchase.processedAt = new Date();
+      purchase.processedUserId = userId;
+      this.pendingPurchases.set(id, purchase);
+    }
   }
 }
 
