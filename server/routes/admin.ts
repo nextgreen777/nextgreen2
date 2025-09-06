@@ -138,6 +138,67 @@ adminRouter.get("/stats", async (req, res) => {
   }
 });
 
+// Create new user
+adminRouter.post("/users", async (req, res) => {
+  try {
+    const { name, email, phone, planId } = req.body;
+
+    // Validate required fields
+    if (!name || !email) {
+      return res.status(400).json({ error: "Name and email are required" });
+    }
+
+    // Check if user already exists
+    const existingUser = await storage.getUserByEmail(email);
+    if (existingUser) {
+      return res.status(409).json({ error: "User with this email already exists" });
+    }
+
+    // Create user data
+    const userData: any = {
+      name,
+      email,
+      phone: phone || null,
+      role: "USER",
+      isActive: true,
+    };
+
+    // If planId is provided, set plan details
+    if (planId && planId !== "none") {
+      const plan = await storage.getPlan(planId);
+      if (plan) {
+        const now = new Date();
+        const expirationDate = new Date(now);
+        expirationDate.setDate(now.getDate() + (plan.cycleDays || 30));
+        
+        userData.planId = planId;
+        userData.planStartDate = now;
+        userData.planExpiresAt = expirationDate;
+        userData.requestsUsed = 0;
+        userData.cycleStartDate = now;
+      }
+    }
+
+    // Generate a temporary password (user should change it later)
+    const tempPassword = Math.random().toString(36).slice(-8);
+    userData.passwordHash = require('bcryptjs').hashSync(tempPassword, 10);
+
+    const newUser = await storage.createUser(userData);
+
+    // Remove password hash from response
+    const { passwordHash: _, ...userResponse } = newUser;
+    
+    res.status(201).json({ 
+      message: "User created successfully",
+      user: userResponse,
+      tempPassword: tempPassword // Include temp password in response for admin
+    });
+  } catch (error) {
+    console.error("Error creating user:", error);
+    res.status(500).json({ error: "Failed to create user" });
+  }
+});
+
 // Get all users
 adminRouter.get("/users", async (req, res) => {
   try {

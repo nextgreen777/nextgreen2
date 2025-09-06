@@ -116,13 +116,13 @@ export default function AdminUsers() {
         });
       } else {
         // Create new user
-        await apiRequest("/api/admin/users", {
+        const response = await apiRequest("/api/admin/users", {
           method: "POST",
           body: JSON.stringify(editForm),
         });
         toast({
-          title: "Sucesso",
-          description: "Usuário criado com sucesso",
+          title: "Usuário criado com sucesso",
+          description: `Senha temporária: ${response.tempPassword}. O usuário deve alterar esta senha no primeiro login.`,
         });
       }
 
@@ -166,6 +166,17 @@ export default function AdminUsers() {
       email: user.email,
       phone: user.phone || "",
       planId: user.planId || "",
+    });
+    setIsUserDialogOpen(true);
+  };
+
+  const openCreateDialog = () => {
+    setSelectedUser(null);
+    setEditForm({
+      name: "",
+      email: "",
+      phone: "",
+      planId: "",
     });
     setIsUserDialogOpen(true);
   };
@@ -294,7 +305,10 @@ export default function AdminUsers() {
               </div>
 
               {/* Add User Button */}
-              <Button className="bg-primary hover:bg-primary/80 text-xs sm:text-sm">
+              <Button 
+                onClick={openCreateDialog}
+                className="bg-primary hover:bg-primary/80 text-xs sm:text-sm"
+              >
                 <Plus className="w-4 h-4 mr-1 sm:mr-2" />
                 <span className="hidden sm:inline">Novo Usuário</span>
                 <span className="sm:hidden">Novo</span>
@@ -514,7 +528,7 @@ export default function AdminUsers() {
               </div>
               <div>
                 <Label htmlFor="plan" className="text-gray-300">Plano</Label>
-                <Select value={editForm.planId?.toString() || "none"} onValueChange={(value) => setEditForm({ ...editForm, planId: value === "none" ? null : value })}>
+                <Select value={editForm.planId || "none"} onValueChange={(value) => setEditForm({ ...editForm, planId: value === "none" ? "" : value })}>
                   <SelectTrigger className="bg-gray-700 border-gray-600">
                     <SelectValue placeholder="Selecione um plano" />
                   </SelectTrigger>
