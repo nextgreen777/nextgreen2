@@ -172,64 +172,6 @@ export default function Settings() {
               </CardContent>
             </Card>
             
-            {/* Trading Preferences */}
-            <Card className="border border-border p-6 mb-6">
-              <CardContent className="p-0">
-                <h3 className="text-xl font-semibold mb-6">{t("settings.tradingPreferences")}</h3>
-                
-                <div className="space-y-6">
-                  <div>
-                    <Label htmlFor="default-risk">{t("settings.defaultRisk")}</Label>
-                    <Input
-                      id="default-risk"
-                      type="number"
-                      step="0.25"
-                      value={settings.defaultRisk}
-                      onChange={(e) => setSettings({ ...settings, defaultRisk: e.target.value })}
-                      className="w-full max-w-xs"
-                      data-testid="input-default-risk"
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="default-balance">{t("settings.defaultBalance")}</Label>
-                    <Input
-                      id="default-balance"
-                      type="number"
-                      value={settings.defaultBalance}
-                      onChange={(e) => setSettings({ ...settings, defaultBalance: e.target.value })}
-                      className="w-full max-w-xs"
-                      data-testid="input-default-balance"
-                    />
-                  </div>
-                  
-                  <div>
-                    <Label htmlFor="trading-style">{t("settings.tradingStyle")}</Label>
-                    <Select 
-                      value={settings.tradingStyle} 
-                      onValueChange={(value) => setSettings({ ...settings, tradingStyle: value })}
-                    >
-                      <SelectTrigger className="w-full max-w-xs" data-testid="select-trading-style">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="swing">{t("nav.swingTrading")}</SelectItem>
-                        <SelectItem value="scalp">{t("nav.scalpTrading")}</SelectItem>
-                        <SelectItem value="day">{t("settings.dayTrading")}</SelectItem>
-                        <SelectItem value="position">{t("settings.positionTrading")}</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                </div>
-                
-                <div className="mt-6">
-                  <Button onClick={handleSaveSettings} data-testid="button-save-settings">
-                    {t("settings.savePreferences")}
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-            
             {/* Account Information */}
             <Card className="border border-border p-6 mb-6">
               <CardContent className="p-0">
