@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { 
   TrendingUp, 
@@ -32,8 +32,178 @@ export default function Landing() {
   const [, setLocation] = useLocation();
   const [authModal, setAuthModal] = useState<"login" | "signup" | null>(null);
   const [faqOpen, setFaqOpen] = useState<number | null>(null);
+  const [currentTestimonials, setCurrentTestimonials] = useState(0);
   const { user } = useAuth();
   const { t } = useLanguage();
+
+  // Lista completa de depoimentos (20+ diferentes)
+  const allTestimonials = [
+    {
+      name: "Lucas Silva",
+      role: "Day Trader",
+      age: "28 anos",
+      image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Em 3 meses usando o NEXTGREEN, consegui aumentar minha taxa de acerto de 55% para 78%. A IA consegue detectar padrões que eu nem percebia antes!"
+    },
+    {
+      name: "Ana Rodrigues", 
+      role: "Swing Trader",
+      age: "25 anos",
+      image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Trabalho o dia todo e só consigo operar à noite. O NEXTGREEN me ajuda a identificar as melhores oportunidades em poucos minutos. Já fiz mais de R$ 15.000 só este mês!"
+    },
+    {
+      name: "Pedro Costa",
+      role: "Scalper",
+      age: "29 anos", 
+      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Como scalper, velocidade é tudo. A análise instantânea da IA me permite entrar e sair das operações no timing perfeito. Já eliminei 90% dos meus prejuízos!"
+    },
+    {
+      name: "Maria Santos",
+      role: "Day Trader",
+      age: "32 anos",
+      image: "https://images.unsplash.com/photo-1494790108755-2616b612b5bc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "A precisão das análises é impressionante! Em 2 meses já recuperei minha conta e estou operando com muito mais confiança."
+    },
+    {
+      name: "João Ferreira",
+      role: "Swing Trader", 
+      age: "35 anos",
+      image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Trabalho em construção civil e só posso operar nos fins de semana. O NEXTGREEN me permite fazer análises rápidas e certeiras!"
+    },
+    {
+      name: "Carla Mendes",
+      role: "Scalper",
+      age: "27 anos",
+      image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Sou iniciante no scalping e o NEXTGREEN me salvou de muitos erros. A IA me ensinou a ler padrões que levaria anos para aprender sozinha."
+    },
+    {
+      name: "Roberto Lima",
+      role: "Day Trader",
+      age: "42 anos",
+      image: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Depois de 10 anos no mercado, finalmente encontrei uma ferramenta que realmente funciona. Meus resultados melhoraram 300%!"
+    },
+    {
+      name: "Isabella Alves",
+      role: "Swing Trader",
+      age: "30 anos",
+      image: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Como mãe de dois filhos, preciso de análises rápidas e eficientes. O NEXTGREEN me permite operar nos intervalos do meu dia!"
+    },
+    {
+      name: "Carlos Eduardo",
+      role: "Scalper",
+      age: "26 anos",
+      image: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Estudante de economia que faz trading para pagar a faculdade. Com o NEXTGREEN, consigo ser consistente nas operações!"
+    },
+    {
+      name: "Fernanda Souza",
+      role: "Day Trader",
+      age: "31 anos",
+      image: "https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Trabalho como enfermeira e faço trading nas folgas. A IA me ajuda a não perder tempo com análises demoradas."
+    },
+    {
+      name: "Marcos Oliveira",
+      role: "Swing Trader",
+      age: "39 anos",
+      image: "https://images.unsplash.com/photo-1552058544-f2b08422138a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Professor universitário que descobriu no trading uma renda extra. O NEXTGREEN tornou tudo mais simples e lucrativo!"
+    },
+    {
+      name: "Juliana Castro",
+      role: "Scalper",
+      age: "24 anos",
+      image: "https://images.unsplash.com/photo-1464746133101-a2c3f88e0dd9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Recém-formada em administração, estou construindo minha independência financeira. O NEXTGREEN me deu a confiança necessária!"
+    },
+    {
+      name: "Ricardo Barbosa",
+      role: "Day Trader",
+      age: "37 anos",
+      image: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Gerente de vendas que usa o trading como diversificação. Com o NEXTGREEN, minha performance melhorou drasticamente!"
+    },
+    {
+      name: "Amanda Pereira",
+      role: "Swing Trader",
+      age: "28 anos",
+      image: "https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Designer freelancer que faz swing trading nos intervalos dos projetos. A IA identifica oportunidades que eu perderia!"
+    },
+    {
+      name: "Diego Santos",
+      role: "Scalper", 
+      age: "33 anos",
+      image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Motorista de aplicativo que descobriu o scalping. O NEXTGREEN me permite operar entre as corridas com segurança!"
+    },
+    {
+      name: "Camila Rocha",
+      role: "Day Trader",
+      age: "29 anos",
+      image: "https://images.unsplash.com/photo-1554151228-14d9def656e4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Analista de marketing que decidiu empreender no trading. Em 4 meses já consegui minha primeira meta de lucro!"
+    },
+    {
+      name: "Bruno Martins",
+      role: "Swing Trader",
+      age: "41 anos",
+      image: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Contador que sempre quis investir mas não tinha tempo para análises. O NEXTGREEN revolucionou minha estratégia!"
+    },
+    {
+      name: "Patrícia Lima",
+      role: "Scalper",
+      age: "26 anos",
+      image: "https://images.unsplash.com/photo-1580489944761-15a19d654956?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Veterinária que faz scalping nos intervalos das consultas. A velocidade da análise da IA é perfeita para minha rotina!"
+    },
+    {
+      name: "Gabriel Costa",
+      role: "Day Trader",
+      age: "34 anos",
+      image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Engenheiro de software que aplica lógica no trading. O NEXTGREEN complementa perfeitamente minha abordagem analítica!"
+    },
+    {
+      name: "Renata Silva",
+      role: "Swing Trader",
+      age: "36 anos",
+      image: "https://images.unsplash.com/photo-1551836022-d5d88e9218df?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Psicóloga que usa trading para complementar renda. A IA me ajuda a manter a disciplina emocional nas operações!"
+    },
+    {
+      name: "Felipe Nunes",
+      role: "Scalper",
+      age: "25 anos",
+      image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
+      quote: "Estudante de TI que paga os estudos com trading. O NEXTGREEN me deu a base sólida que eu precisava para ser consistente!"
+    }
+  ];
+
+  // Rotação automática dos depoimentos a cada 8 segundos
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentTestimonials(prev => (prev + 3) % allTestimonials.length);
+    }, 8000);
+
+    return () => clearInterval(interval);
+  }, [allTestimonials.length]);
+
+  // Função para obter os 3 depoimentos atuais
+  const getDisplayedTestimonials = () => {
+    return [
+      allTestimonials[currentTestimonials % allTestimonials.length],
+      allTestimonials[(currentTestimonials + 1) % allTestimonials.length], 
+      allTestimonials[(currentTestimonials + 2) % allTestimonials.length]
+    ];
+  };
 
   const handleGetStarted = () => {
     if (user) {
@@ -306,29 +476,7 @@ export default function Landing() {
           </motion.div>
           
           <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                name: "Lucas Silva",
-                role: "Day Trader",
-                age: "28 anos",
-                image: "https://images.unsplash.com/photo-1560250097-0b93528c311a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
-                quote: "Em 3 meses usando o NEXTGREEN, consegui aumentar minha taxa de acerto de 55% para 78%. A IA consegue detectar padrões que eu nem percebia antes!"
-              },
-              {
-                name: "Ana Rodrigues", 
-                role: "Swing Trader",
-                age: "25 anos",
-                image: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
-                quote: "Trabalho o dia todo e só consigo operar à noite. O NEXTGREEN me ajuda a identificar as melhores oportunidades em poucos minutos. Já fiz mais de R$ 15.000 só este mês!"
-              },
-              {
-                name: "Pedro Costa",
-                role: "Scalper",
-                age: "29 anos", 
-                image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=400&h=400",
-                quote: "Como scalper, velocidade é tudo. A análise instantânea da IA me permite entrar e sair das operações no timing perfeito. Já eliminei 90% dos meus prejuízos!"
-              }
-            ].map((testimonial, index) => (
+            {getDisplayedTestimonials().map((testimonial, index) => (
               <motion.div
                 key={testimonial.name}
                 initial={{ opacity: 0, y: 50 }}
