@@ -1,0 +1,54 @@
+Compra aprovada (Preço único):
+{
+    "event": "SALE_APPROVED",
+    "event_description": "Compra aprovada",
+    "checkout_id": "Q8J1N6K3",
+    "sale_id": "D2RP8RQ7",
+    "payment_method": "CREDIT_CARD",
+    "total_price": "R$ 169,80",
+    "type": "ONE_TIME",
+    "status": "APPROVED",
+    "created_at": "2023-12-18 16:40:06",
+    "customer": {
+        "name": "João da Silva",
+        "document": "23875090127",
+        "email": "exemplo@email.com",
+        "phone_number": "5511987654321"
+    },
+    "payment": {
+        "method": "CREDIT_CARD",
+        "brand": "visa",
+        "installments": 1,
+        "finished_at": "2023-12-18 16:40:21"
+    },
+    "products": [
+        {
+            "id": "6c5708c9-7ae9-4ba3-aefc-c16029d4e729",
+            "name": "Mercado de Ações no Brasil",
+            "offer_id": "568de0c1-3d20-45c2-b273-b91be1f7bd58",
+            "offer_name": "Mercado de Ações no Brasil",
+            "description": "Conheça os principais conceitos de renda variável e o funcionamento dos mercados",
+            "price": "R$ 119,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/3e7feeb4-a4db-4454-9275-141244d82283/cover-1702928406873.jpg",
+            "is_order_bump": false
+        },
+        {
+            "id": "b1e74f14-6013-4981-a831-d7fc45fa5c10",
+            "name": "Excel para Investidores",
+            "offer_id": "5b80c3ef-8309-4e63-b8c7-3be3c438c115",
+            "offer_name": "Excel para Investidores",
+            "description": "O melhor curso para quem quer começar a investir e ainda aprender a gerenciar sua carteira.",
+            "price": "R$ 49,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/b22a2474-f275-4640-a71d-1d61ffda22d8/cover-1702928406873.jpg",
+            "is_order_bump": true
+        }
+    ],
+    "utm": {
+        "src": "google",
+        "utm_source": "broadcast",
+        "utm_medium": "email",
+        "utm_campaign": "register",
+        "utm_term": "codes",
+        "utm_content": "link"
+    }
+}

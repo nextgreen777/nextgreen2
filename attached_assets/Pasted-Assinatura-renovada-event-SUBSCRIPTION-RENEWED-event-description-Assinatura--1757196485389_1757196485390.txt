@@ -1,0 +1,59 @@
+Assinatura renovada:
+{
+    "event": "SUBSCRIPTION_RENEWED",
+    "event_description": "Assinatura renovada",
+    "checkout_id": "Q8J1N6K3",
+    "sale_id": "D2RP8RQ7",
+    "payment_method": "CREDIT_CARD",
+    "total_price": "R$ 169,80",
+    "type": "RECURRING",
+    "status": "APPROVED",
+    "created_at": "2023-12-18 16:41:57",
+    "customer": {
+        "name": "João da Silva",
+        "document": "23875090127",
+        "email": "exemplo@email.com",
+        "phone_number": "5511987654321"
+    },
+    "payment": {
+        "method": "CREDIT_CARD",
+        "brand": "visa",
+        "installments": 1,
+        "finished_at": "2023-12-18 16:42:12"
+    },
+    "plan": {
+        "name": "Plano Anual",
+        "charge_frequency": "ANNUALLY",
+        "next_charge_date": "2024-12-18 16:41:57"
+    },
+    "products": [
+        {
+            "id": "5c15e85a-9ca7-4e05-b6a2-c6d238cc441b",
+            "name": "Mercado de Ações no Brasil",
+            "offer_id": "c1a220e0-9908-4145-b2fe-fd470e217974",
+            "offer_name": "Mercado de Ações no Brasil",
+            "description": "Conheça os principais conceitos de renda variável e o funcionamento dos mercados",
+            "price": "R$ 119,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/34c5f932-50d4-4547-8935-5621b1b49ac9/cover-1702928517590.jpg",
+            "is_order_bump": false
+        },
+        {
+            "id": "4eebc730-12c5-459a-998a-abf0271c3051",
+            "name": "Excel para Investidores",
+            "offer_id": "50ec3c8d-813e-4652-a2a9-35148114073c",
+            "offer_name": "Excel para Investidores",
+            "description": "O melhor curso para quem quer começar a investir e ainda aprender a gerenciar sua carteira.",
+            "price": "R$ 49,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/3769842e-a7e5-40bf-abce-11aae9b5e0bd/cover-1702928517590.jpg",
+            "is_order_bump": true
+        }
+    ],
+    "utm": {
+        "src": "google",
+        "utm_source": "broadcast",
+        "utm_medium": "email",
+        "utm_campaign": "register",
+        "utm_term": "codes",
+        "utm_content": "link"
+    }
+}
