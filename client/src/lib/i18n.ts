@@ -795,6 +795,16 @@ export const translations: Translations = {
     pt: "Dicas de Trading",
     es: "Consejos de Trading"
   },
+  "dashboard.marketSentiment": {
+    en: "Market sentiment analysis and weekly trends overview for informed trading decisions.",
+    pt: "Análise de sentimento do mercado e visão geral das tendências semanais para decisões de trading informadas.",
+    es: "Análisis del sentimiento del mercado y resumen de tendencias semanales para decisiones de trading informadas."
+  },
+  "dashboard.patternGuide": {
+    en: "Latest pattern recognition guides and trading strategies to improve your analysis skills.",
+    pt: "Guias mais recentes de reconhecimento de padrões e estratégias de trading para melhorar suas habilidades de análise.",
+    es: "Guías más recientes de reconocimiento de patrones y estrategias de trading para mejorar tus habilidades de análisis."
+  },
 
   // Testimonials
   "testimonials.quote1": {
