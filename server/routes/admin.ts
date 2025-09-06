@@ -394,11 +394,35 @@ adminRouter.get('/export/users', async (req, res) => {
   }
 });
 
+// Test endpoint to verify database connection
+adminRouter.get('/db-test', async (req, res) => {
+  try {
+    const purchases = await (storage as any).getAllPendingPurchases() || [];
+    const users = await (storage as any).getAllUsers?.() || [];
+    
+    res.json({ 
+      environment: process.env.NODE_ENV || 'unknown',
+      databaseUrl: process.env.DATABASE_URL ? 'SET' : 'NOT_SET',
+      purchasesCount: purchases.length,
+      usersCount: users.length,
+      latestPurchase: purchases[0] || null
+    });
+  } catch (error) {
+    console.error("Error in db test:", error);
+    res.status(500).json({ error: "Database test failed", details: error instanceof Error ? error.message : 'Unknown error' });
+  }
+});
+
 // Get webhook data for admin webhook page
 adminRouter.get('/webhook', async (req, res) => {
   try {
     // Get all pending purchases from database with full data
     const purchases = await (storage as any).getAllPendingPurchases() || [];
+    
+    // Log for debugging
+    console.log(`[ADMIN] Fetching webhook data - Found ${purchases.length} purchases`);
+    console.log(`[ADMIN] Environment: ${process.env.NODE_ENV || 'unknown'}`);
+    console.log(`[ADMIN] Database URL configured: ${process.env.DATABASE_URL ? 'YES' : 'NO'}`);
     
     // Transform data for frontend display
     const webhookData = purchases.map((purchase: any) => ({
