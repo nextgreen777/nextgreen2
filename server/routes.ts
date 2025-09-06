@@ -11,6 +11,7 @@ import { trackUserRequest } from "./middleware/requestTracking";
 import { requirePlanFeature, checkAnalysisLimit, checkRequestLimit } from "./middleware/planLimits";
 import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
+import { EnhancedImageProcessor } from "./services/enhancedImageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
 import { activityLogger } from "./activity-logger";
 import { metricsTracker, trackRequestMetrics } from "./metrics-tracker";
@@ -323,8 +324,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence: aiAnalysis.signalConfidence
       });
       
-      const processedImage = await imageProcessor.drawEntryLine(req.imageBase64, {
-        signal: aiAnalysis.signal,
+      // Use enhanced image processor for better quality
+      const enhancedProcessor = new EnhancedImageProcessor();
+      const processedImage = await enhancedProcessor.drawEntryLine(req.imageBase64, {
+        signal: aiAnalysis.signal === 'HOLD' ? 'BUY' : aiAnalysis.signal,
         entryZone: aiAnalysis.entryZone,
         currentPrice: aiAnalysis.currentPrice,
         confidence: aiAnalysis.signalConfidence,
