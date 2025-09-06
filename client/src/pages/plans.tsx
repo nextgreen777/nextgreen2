@@ -45,15 +45,9 @@ export default function Plans() {
     // For free plan users, show "Ilimitado"
     if (!currentPlan) return "Ilimitado";
     
-    // Debug logs
-    console.log("DEBUG - User planStartDate:", user?.planStartDate);
-    console.log("DEBUG - Current plan:", currentPlan);
-    console.log("DEBUG - Plan cycleDays:", (currentPlan as any)?.cycleDays);
-    
-    // If no plan start date, return error indicator
+    // If user has a plan but no start date, assume it's active indefinitely
     if (!user?.planStartDate) {
-      console.log("DEBUG - No planStartDate found");
-      return "Sem data de início";
+      return "Ativo";
     }
     
     try {
@@ -62,18 +56,12 @@ export default function Plans() {
       const endDate = addDays(startDate, cycleDays);
       const now = new Date();
       
-      console.log("DEBUG - Start date:", startDate);
-      console.log("DEBUG - End date:", endDate);
-      console.log("DEBUG - Now:", now);
-      
       // Check if dates are valid
       if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-        console.log("DEBUG - Invalid dates detected");
-        return "Data inválida";
+        return "Ativo";
       }
       
       const daysRemaining = differenceInDays(endDate, now);
-      console.log("DEBUG - Days remaining:", daysRemaining);
       
       if (daysRemaining < 0) return "Expirado";
       if (daysRemaining === 0) {
@@ -84,7 +72,7 @@ export default function Plans() {
       return `${daysRemaining} dias restantes`;
     } catch (error) {
       console.error("Error calculating remaining time:", error);
-      return "Erro no cálculo";
+      return "Ativo";
     }
   };
 
