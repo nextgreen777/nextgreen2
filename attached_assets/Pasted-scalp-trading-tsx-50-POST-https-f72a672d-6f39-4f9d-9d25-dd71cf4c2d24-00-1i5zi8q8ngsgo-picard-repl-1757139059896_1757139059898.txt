@@ -1,0 +1,29 @@
+scalp-trading.tsx:50  POST https://f72a672d-6f39-4f9d-9d25-dd71cf4c2d24-00-1i5zi8q8ngsgo.picard.replit.dev/api/analyses 403 (Forbidden)
+mutationFn @ scalp-trading.tsx:50
+fn @ @tanstack_react-query.js?v=89095e01:1189
+run @ @tanstack_react-query.js?v=89095e01:494
+start @ @tanstack_react-query.js?v=89095e01:536
+execute @ @tanstack_react-query.js?v=89095e01:1225
+await in execute
+mutate @ @tanstack_react-query.js?v=89095e01:2630
+(anonymous) @ @tanstack_react-query.js?v=89095e01:3295
+handleAnalyze @ scalp-trading.tsx:125
+onClick @ chart-upload.tsx:118
+callCallback2 @ chunk-RPCDYKBN.js?v=89095e01:3674
+invokeGuardedCallbackDev @ chunk-RPCDYKBN.js?v=89095e01:3699
+invokeGuardedCallback @ chunk-RPCDYKBN.js?v=89095e01:3733
+invokeGuardedCallbackAndCatchFirstError @ chunk-RPCDYKBN.js?v=89095e01:3736
+executeDispatch @ chunk-RPCDYKBN.js?v=89095e01:7014
+processDispatchQueueItemsInOrder @ chunk-RPCDYKBN.js?v=89095e01:7034
+processDispatchQueue @ chunk-RPCDYKBN.js?v=89095e01:7043
+dispatchEventsForPlugins @ chunk-RPCDYKBN.js?v=89095e01:7051
+(anonymous) @ chunk-RPCDYKBN.js?v=89095e01:7174
+batchedUpdates$1 @ chunk-RPCDYKBN.js?v=89095e01:18913
+batchedUpdates @ chunk-RPCDYKBN.js?v=89095e01:3579
+dispatchEventForPluginEventSystem @ chunk-RPCDYKBN.js?v=89095e01:7173
+dispatchEventWithEnableCapturePhaseSelectiveHydrationWithoutDiscreteEventReplay @ chunk-RPCDYKBN.js?v=89095e01:5478
+dispatchEvent @ chunk-RPCDYKBN.js?v=89095e01:5472
+dispatchDiscreteEvent @ chunk-RPCDYKBN.js?v=89095e01:5449Understand this error
+scalp-trading.tsx:61 API Error: {status: 403, errorData: {…}, errorMessage: 'Você atingiu o limite de 2 análises do seu plano Gratuito.'}errorData: {error: 'Analysis limit reached', message: 'Você atingiu o limite de 2 análises do seu plano Gratuito.', upgradeRequired: true, limit: 2, used: 5}errorMessage: "Você atingiu o limite de 2 análises do seu plano Gratuito."status: 403[[Prototype]]: Object
+scalp-trading.tsx:88 Analysis error caught: Error: Você atingiu o limite de 2 análises do seu plano Gratuito.
+    at Object.mutationFn (scalp-trading.tsx:62:15)
