@@ -225,11 +225,11 @@ export default function AdminPanel() {
     <div className="bg-gray-900 text-white min-h-screen flex">
       <AdminSidebar />
       
-      <div className="flex-1">
+      <div className="flex-1 w-full min-w-0">
         {/* Topbar */}
         <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
-            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold ml-10 sm:ml-12 lg:ml-16" data-testid="text-page-title">Painel Admin</h1>
+            <h1 className="text-lg sm:text-xl lg:text-2xl font-bold lg:ml-16" data-testid="text-page-title">Painel Admin</h1>
             <div className="flex items-center space-x-2 sm:space-x-4">
               <Badge variant="secondary" className="px-2 sm:px-3 py-1 text-xs sm:text-sm">
                 {users.length}
@@ -268,8 +268,8 @@ export default function AdminPanel() {
         </div>
         
         {/* Main Content */}
-        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
-          <div className="max-w-7xl mx-auto">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20 w-full overflow-x-hidden lg:overflow-x-visible">
+          <div className="max-w-7xl mx-auto w-full">
         {/* Header - Hidden on mobile since topbar already shows the info */}
         <div className="hidden lg:flex items-center justify-between mb-8">
           <div className="flex items-center space-x-3">
@@ -297,7 +297,7 @@ export default function AdminPanel() {
 
         {/* Stats Cards */}
         {stats && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6 mb-6 sm:mb-8">
             <Card className="bg-card border-border">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                 <CardTitle className="text-xs sm:text-sm font-medium text-gray-400">Total de Usuários</CardTitle>
@@ -355,7 +355,7 @@ export default function AdminPanel() {
               <CardHeader>
                 <CardTitle className="text-lg sm:text-xl text-white">Gerenciamento de Usuários</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="px-3 sm:px-6">
                 {/* Desktop Table */}
                 <div className="hidden lg:block overflow-x-auto">
                   <Table>
@@ -435,7 +435,7 @@ export default function AdminPanel() {
                 </div>
 
                 {/* Mobile Cards */}
-                <div className="lg:hidden space-y-4">
+                <div className="lg:hidden space-y-3 sm:space-y-4">
                   {users.map((user) => {
                     const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
                     const planStatus = getPlanStatus(user.planExpiresAt || '');
@@ -443,18 +443,18 @@ export default function AdminPanel() {
                     return (
                       <div 
                         key={user.id}
-                        className="bg-gray-800/40 border border-gray-700 rounded-lg p-4"
+                        className="bg-gray-800/40 border border-gray-700 rounded-lg p-3 sm:p-4"
                       >
                         {/* Header */}
-                        <div className="flex items-center justify-between mb-3">
-                          <div className="flex items-center gap-2">
-                            <div className={`w-3 h-3 rounded-full ${user.isActive ? 'bg-green-500' : 'bg-red-500'}`}></div>
-                            <span className="font-bold text-white">{user.name}</span>
+                        <div className="flex items-start sm:items-center justify-between mb-3 flex-col sm:flex-row gap-2 sm:gap-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <div className={`w-3 h-3 rounded-full flex-shrink-0 ${user.isActive ? 'bg-green-500' : 'bg-red-500'}`}></div>
+                            <span className="font-bold text-white text-sm sm:text-base break-words">{user.name}</span>
                             <Badge variant={user.role === "ADMIN" ? "default" : "secondary"} className="text-xs">
                               {user.role}
                             </Badge>
                           </div>
-                          <Badge variant={user.isActive ? "default" : "destructive"} className="text-xs">
+                          <Badge variant={user.isActive ? "default" : "destructive"} className="text-xs flex-shrink-0">
                             {user.isActive ? "Ativo" : "Suspenso"}
                           </Badge>
                         </div>
@@ -492,7 +492,7 @@ export default function AdminPanel() {
                         </div>
                         
                         {/* Actions */}
-                        <div className="flex justify-end gap-2 pt-3 border-t border-gray-700">
+                        <div className="flex flex-col sm:flex-row justify-end gap-2 pt-3 border-t border-gray-700">
                           <Button
                             variant="outline"
                             size="sm"
@@ -530,7 +530,7 @@ export default function AdminPanel() {
 
             {/* Edit User Dialog */}
             <Dialog open={isUserDialogOpen} onOpenChange={setIsUserDialogOpen}>
-              <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-md">
+              <DialogContent className="bg-gray-900 border-gray-700 text-white max-w-md mx-4 sm:mx-auto">
                 <DialogHeader>
                   <DialogTitle className="text-xl font-semibold text-white">Editar Usuário</DialogTitle>
                 </DialogHeader>
