@@ -302,7 +302,7 @@ export default function ScalpTrading() {
                       {t("trading.chartAnalysisInfo")}
                     </h3>
                     <p className="text-xs sm:text-sm text-gray-400">
-                      {t("trading.chartAnalysisDesc")}
+                      Faça upload dos seus gráficos para análise técnica com IA, reconhecimento de padrões e recomendações de trade baseadas em estratégias comprovadas de scalp trading
                     </p>
                   </div>
                   
