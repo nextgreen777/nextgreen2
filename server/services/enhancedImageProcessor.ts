@@ -93,37 +93,41 @@ export class EnhancedImageProcessor {
   }
   
   /**
-   * Draw high-quality entry line with professional styling
+   * Draw clean entry line with arrows only - no text
    */
   private async drawHighQualityEntryLine(ctx: CanvasRenderingContext2D, width: number, height: number, entryData: EntryLineData) {
     const lineColor = this.getHighQualityLineColor(entryData.signal);
-    const lineWidth = Math.max(4, Math.floor(width * 0.002)); // Scaled line width
-    const glowSize = lineWidth * 2;
+    const lineWidth = Math.max(4, Math.floor(width * 0.003)); // Slightly thicker for visibility
     
     // Calculate professional entry line position
     const lineY = height * 0.5;
-    const lineStartX = width * 0.05;
-    const lineEndX = width * 0.95;
+    const lineStartX = width * 0.08;
+    const lineEndX = width * 0.92;
     
-    // Draw glow effect for better visibility
-    this.drawGlowEffect(ctx, lineStartX, lineEndX, lineY, lineColor, glowSize);
+    // Draw subtle glow effect for better visibility
+    this.drawGlowEffect(ctx, lineStartX, lineEndX, lineY, lineColor, lineWidth * 1.5);
     
     // Draw main entry line with anti-aliasing
     ctx.strokeStyle = lineColor;
     ctx.lineWidth = lineWidth;
     ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
+    ctx.shadowBlur = 2;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
+    ctx.shadowOffsetX = 1;
+    ctx.shadowOffsetY = 1;
     
     ctx.beginPath();
     ctx.moveTo(lineStartX, lineY);
     ctx.lineTo(lineEndX, lineY);
     ctx.stroke();
     
-    // Draw professional arrows
-    this.drawHighQualityArrows(ctx, lineStartX, lineEndX, lineY, entryData.signal, lineWidth, lineColor);
+    // Reset shadow for arrows
+    ctx.shadowBlur = 0;
+    ctx.shadowOffsetX = 0;
+    ctx.shadowOffsetY = 0;
     
-    // Draw professional text overlay
-    this.drawProfessionalText(ctx, width, height, lineY, entryData, lineColor);
+    // Draw clean arrows
+    this.drawHighQualityArrows(ctx, lineStartX, lineEndX, lineY, entryData.signal, lineWidth, lineColor);
   }
   
   /**
@@ -148,21 +152,20 @@ export class EnhancedImageProcessor {
   }
   
   /**
-   * Draw high-quality arrows with smooth curves
+   * Draw clean arrows indicating direction
    */
   private drawHighQualityArrows(ctx: CanvasRenderingContext2D, startX: number, endX: number, y: number, signal: string, lineWidth: number, color: string) {
-    const arrowSize = lineWidth * 3;
-    const arrowSpacing = Math.min(50, endX * 0.05);
+    const arrowSize = lineWidth * 2.5;
     
     ctx.fillStyle = color;
     ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1, lineWidth / 2);
+    ctx.lineWidth = Math.max(1, lineWidth / 3);
     
-    // Multiple arrows along the line for better indication
+    // Draw arrows at strategic positions for clear indication
     const arrowPositions = [
-      startX + arrowSpacing,
+      startX + 30,
       (startX + endX) / 2,
-      endX - arrowSpacing
+      endX - 30
     ];
     
     arrowPositions.forEach(x => {
@@ -196,123 +199,8 @@ export class EnhancedImageProcessor {
     ctx.restore();
   }
   
-  /**
-   * Draw professional text with drop shadow and proper kerning
-   */
-  private drawProfessionalText(ctx: CanvasRenderingContext2D, width: number, height: number, lineY: number, entryData: EntryLineData, color: string) {
-    const baseFontSize = Math.max(28, Math.floor(width * 0.020)); // Scaled for high resolution
-    const smallFontSize = Math.max(20, Math.floor(width * 0.014));
-    
-    // Configure text rendering
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    
-    // Main signal text with professional styling
-    ctx.font = `bold ${baseFontSize}px "Segoe UI", Arial, sans-serif`;
-    ctx.fillStyle = color;
-    
-    // Add subtle drop shadow
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.7)';
-    ctx.shadowBlur = 4;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
-    
-    const mainText = `${entryData.signal} - ${entryData.entryZone}`;
-    ctx.fillText(mainText, width / 2, lineY - baseFontSize * 1.8);
-    
-    // Reset shadow for other text
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
-    
-    // Confidence badge
-    this.drawConfidenceBadge(ctx, width / 2 + (ctx.measureText(mainText).width / 2) + 40, 
-                            lineY - baseFontSize * 1.8, entryData.confidence, smallFontSize);
-    
-    // Additional info with better spacing
-    ctx.font = `${smallFontSize}px "Segoe UI", Arial, sans-serif`;
-    ctx.fillStyle = this.getLighterColor(color);
-    
-    let textY = lineY - baseFontSize * 1.2;
-    
-    if (entryData.pattern) {
-      ctx.fillText(`Padrão: ${entryData.pattern}`, width / 2, textY);
-      textY += smallFontSize + 8;
-    }
-    
-    if (entryData.trend) {
-      ctx.fillText(`Tendência: ${entryData.trend}`, width / 2, textY);
-    }
-    
-    // Entry details at bottom with word wrapping
-    if (entryData.entryDetails) {
-      this.drawWrappedText(ctx, entryData.entryDetails, width / 2, lineY + baseFontSize + 20, 
-                          width * 0.8, smallFontSize, this.getLighterColor(color));
-    }
-  }
   
-  /**
-   * Draw confidence badge with rounded background
-   */
-  private drawConfidenceBadge(ctx: CanvasRenderingContext2D, x: number, y: number, confidence: number, fontSize: number) {
-    const badgeWidth = 60;
-    const badgeHeight = fontSize + 8;
-    const radius = badgeHeight / 2;
-    
-    // Badge background
-    ctx.fillStyle = confidence >= 80 ? 'rgba(34, 197, 94, 0.9)' : 
-                    confidence >= 60 ? 'rgba(251, 191, 36, 0.9)' : 'rgba(239, 68, 68, 0.9)';
-    
-    // Draw rounded rectangle manually
-    ctx.beginPath();
-    ctx.moveTo(x - badgeWidth/2 + radius, y - badgeHeight/2);
-    ctx.lineTo(x + badgeWidth/2 - radius, y - badgeHeight/2);
-    ctx.arc(x + badgeWidth/2 - radius, y - badgeHeight/2 + radius, radius, -Math.PI/2, 0);
-    ctx.lineTo(x + badgeWidth/2, y + badgeHeight/2 - radius);
-    ctx.arc(x + badgeWidth/2 - radius, y + badgeHeight/2 - radius, radius, 0, Math.PI/2);
-    ctx.lineTo(x - badgeWidth/2 + radius, y + badgeHeight/2);
-    ctx.arc(x - badgeWidth/2 + radius, y + badgeHeight/2 - radius, radius, Math.PI/2, Math.PI);
-    ctx.lineTo(x - badgeWidth/2, y - badgeHeight/2 + radius);
-    ctx.arc(x - badgeWidth/2 + radius, y - badgeHeight/2 + radius, radius, Math.PI, -Math.PI/2);
-    ctx.closePath();
-    ctx.fill();
-    
-    // Badge text
-    ctx.fillStyle = 'white';
-    ctx.font = `bold ${fontSize * 0.8}px "Segoe UI", Arial, sans-serif`;
-    ctx.fillText(`${confidence}%`, x, y);
-  }
   
-  /**
-   * Draw text with proper word wrapping
-   */
-  private drawWrappedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, 
-                         maxWidth: number, fontSize: number, color: string) {
-    const words = text.split(' ');
-    const lines: string[] = [];
-    let currentLine = '';
-    
-    ctx.font = `${fontSize}px "Segoe UI", Arial, sans-serif`;
-    ctx.fillStyle = color;
-    
-    for (const word of words) {
-      const testLine = currentLine + (currentLine ? ' ' : '') + word;
-      if (ctx.measureText(testLine).width > maxWidth && currentLine) {
-        lines.push(currentLine);
-        currentLine = word;
-      } else {
-        currentLine = testLine;
-      }
-    }
-    
-    if (currentLine) {
-      lines.push(currentLine);
-    }
-    
-    lines.forEach((line, index) => {
-      ctx.fillText(line, x, y + (index * (fontSize + 4)));
-    });
-  }
   
   /**
    * Scale down canvas while maintaining quality
