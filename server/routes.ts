@@ -6,6 +6,7 @@ import { authRouter } from "./routes/auth";
 import { adminRouter } from "./routes/admin";
 import facebookRouter from "./routes/facebook";
 import { usageRouter } from "./routes/usage";
+import webhookRouter from "./routes/webhooks";
 import { requireAuth, requireUserOwnership } from "./middleware";
 import { trackUserRequest } from "./middleware/requestTracking";
 import { requirePlanFeature, checkAnalysisLimit, checkRequestLimit } from "./middleware/planLimits";
@@ -40,10 +41,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/auth", authRouter);
   app.use("/api/facebook", facebookRouter);
   
+  // Mount webhook routes (no auth required for webhooks)
+  app.use("/api/webhooks", webhookRouter);
+  
   // Add metrics tracking middleware AFTER auth routes but BEFORE protected routes
   app.use("/api", (req, res, next) => {
-    // Skip tracking for auth and facebook routes
-    if (req.path.startsWith('/auth') || req.path.startsWith('/facebook')) {
+    // Skip tracking for auth, facebook and webhook routes
+    if (req.path.startsWith('/auth') || req.path.startsWith('/facebook') || req.path.startsWith('/webhooks')) {
       return next();
     }
     // Apply tracking for all other API routes

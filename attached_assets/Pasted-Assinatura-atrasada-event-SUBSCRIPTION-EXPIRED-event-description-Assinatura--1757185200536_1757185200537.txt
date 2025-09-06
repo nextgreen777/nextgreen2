@@ -1,0 +1,58 @@
+Assinatura atrasada:
+{
+    "event": "SUBSCRIPTION_EXPIRED",
+    "event_description": "Assinatura atrasada",
+    "checkout_id": "Q8J1N6K3",
+    "sale_id": "D2RP8RQ7",
+    "payment_method": "CREDIT_CARD",
+    "total_price": "R$ 169,80",
+    "type": "RECURRING",
+    "status": "PENDING",
+    "created_at": "2023-12-18 16:41:37",
+    "customer": {
+        "name": "João da Silva",
+        "document": "23875090127",
+        "email": "exemplo@email.com",
+        "phone_number": "5511987654321"
+    },
+    "payment": {
+        "method": "CREDIT_CARD",
+        "brand": "visa",
+        "installments": 1
+    },
+    "plan": {
+        "name": "Plano Anual",
+        "charge_frequency": "ANNUALLY",
+        "next_charge_date": "2024-12-18 16:41:37"
+    },
+    "products": [
+        {
+            "id": "c72425fe-b4be-4617-9a1c-7b660ac3d14b",
+            "name": "Mercado de Ações no Brasil",
+            "offer_id": "9844e136-b6d3-42ac-82d6-40e54d791a77",
+            "offer_name": "Mercado de Ações no Brasil",
+            "description": "Conheça os principais conceitos de renda variável e o funcionamento dos mercados",
+            "price": "R$ 119,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/bcbaa061-7f5c-41bf-9628-706dd8f5f8f6/cover-1702928497406.jpg",
+            "is_order_bump": false
+        },
+        {
+            "id": "9d858190-2275-4dd7-b55b-e209ccc93028",
+            "name": "Excel para Investidores",
+            "offer_id": "8c3eb6b2-25b5-4763-9fff-49727bcd507c",
+            "offer_name": "Excel para Investidores",
+            "description": "O melhor curso para quem quer começar a investir e ainda aprender a gerenciar sua carteira.",
+            "price": "R$ 49,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/77378eaa-fcbc-444e-877e-9af9b66dcc8d/cover-1702928497406.jpg",
+            "is_order_bump": true
+        }
+    ],
+    "utm": {
+        "src": "google",
+        "utm_source": "broadcast",
+        "utm_medium": "email",
+        "utm_campaign": "register",
+        "utm_term": "codes",
+        "utm_content": "link"
+    }
+}

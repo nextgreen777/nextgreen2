@@ -1,0 +1,58 @@
+Assinatura cancelada:
+{
+    "event": "SUBSCRIPTION_CANCELED",
+    "event_description": "Assinatura cancelada",
+    "checkout_id": "Q8J1N6K3",
+    "sale_id": "D2RP8RQ7",
+    "payment_method": "CREDIT_CARD",
+    "total_price": "R$ 169,80",
+    "type": "RECURRING",
+    "status": "CANCELED",
+    "created_at": "2023-12-18 16:41:16",
+    "customer": {
+        "name": "João da Silva",
+        "document": "23875090127",
+        "email": "exemplo@email.com",
+        "phone_number": "5511987654321"
+    },
+    "payment": {
+        "method": "CREDIT_CARD",
+        "brand": "visa",
+        "installments": 1
+    },
+    "plan": {
+        "name": "Plano Anual",
+        "charge_frequency": "ANNUALLY",
+        "next_charge_date": "2024-12-18 16:41:16"
+    },
+    "products": [
+        {
+            "id": "6e74f4ec-b9cd-4030-a129-a8b3519ccb2d",
+            "name": "Mercado de Ações no Brasil",
+            "offer_id": "5ddb9986-3c94-43ed-989e-329fa9dd17a3",
+            "offer_name": "Mercado de Ações no Brasil",
+            "description": "Conheça os principais conceitos de renda variável e o funcionamento dos mercados",
+            "price": "R$ 119,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/4d2e3414-041b-4e32-80bd-5983bca79bf5/cover-1702928476737.jpg",
+            "is_order_bump": false
+        },
+        {
+            "id": "99636030-ef58-47d6-9785-be068f888ad9",
+            "name": "Excel para Investidores",
+            "offer_id": "a4d56451-4155-431b-9ece-2c1d85e035c7",
+            "offer_name": "Excel para Investidores",
+            "description": "O melhor curso para quem quer começar a investir e ainda aprender a gerenciar sua carteira.",
+            "price": "R$ 49,90",
+            "photo": "https://s3.amazonaws.com/develop.kirvano.com/products/afda7460-ab56-4f46-9e94-e965dfc6ace3/cover-1702928476737.jpg",
+            "is_order_bump": true
+        }
+    ],
+    "utm": {
+        "src": "google",
+        "utm_source": "broadcast",
+        "utm_medium": "email",
+        "utm_campaign": "register",
+        "utm_term": "codes",
+        "utm_content": "link"
+    }
+}
