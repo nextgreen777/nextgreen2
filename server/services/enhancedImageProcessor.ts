@@ -27,23 +27,22 @@ export class EnhancedImageProcessor {
       // Load enhanced image
       const image = await loadImage(enhancedBuffer);
       
-      // Create high-quality canvas with proper scaling
-      const scaleFactor = 2; // 2x scaling for better quality
-      const canvas = createCanvas(image.width * scaleFactor, image.height * scaleFactor);
+      // Create optimized canvas - use original size for speed
+      const scaleFactor = 1; // Remove 2x scaling for performance
+      const canvas = createCanvas(image.width, image.height);
       const ctx = canvas.getContext('2d');
       
-      // Configure high-quality rendering
-      this.configureHighQualityContext(ctx, scaleFactor);
+      // Configure basic but fast rendering
+      ctx.imageSmoothingEnabled = true;
       
-      // Draw the enhanced original image
-      ctx.drawImage(image, 0, 0, image.width * scaleFactor, image.height * scaleFactor);
+      // Draw the original image
+      ctx.drawImage(image, 0, 0, image.width, image.height);
       
-      // Draw high-quality entry lines and text
-      await this.drawHighQualityEntryLine(ctx, image.width * scaleFactor, image.height * scaleFactor, entryData);
+      // Draw optimized entry lines
+      await this.drawOptimizedEntryLine(ctx, image.width, image.height, entryData);
       
-      // Scale back and optimize output
-      const finalCanvas = this.scaleDownCanvas(canvas, image.width, image.height);
-      const optimizedBuffer = await this.optimizeOutput(finalCanvas);
+      // Direct canvas to buffer conversion
+      const optimizedBuffer = canvas.toBuffer('image/png');
       
       console.log("Enhanced image processing completed");
       return optimizedBuffer.toString('base64');
@@ -56,19 +55,13 @@ export class EnhancedImageProcessor {
   }
   
   /**
-   * Enhance image quality using Sharp
+   * Simple image processing for speed
    */
   private async enhanceImageQuality(imageBuffer: Buffer): Promise<Buffer> {
     try {
+      // Minimal processing for performance
       return await sharp(imageBuffer)
-        .sharpen(0.5, 1, 2) // Subtle sharpening (sigma, flat, jagged)
-        .normalize() // Normalize contrast and brightness
-        .modulate({ 
-          brightness: 1.05, // Slight brightness boost
-          saturation: 1.1,  // Slight saturation boost
-          hue: 0 
-        })
-        .png({ quality: 100, compressionLevel: 0 }) // Maximum quality PNG
+        .png({ quality: 90, compressionLevel: 6 }) // Good quality but faster
         .toBuffer();
     } catch (error) {
       console.warn("Image enhancement failed, using original:", error);
@@ -93,108 +86,67 @@ export class EnhancedImageProcessor {
   }
   
   /**
-   * Draw clean entry line with arrows only - no text
+   * Draw optimized entry line - fast and clean
    */
-  private async drawHighQualityEntryLine(ctx: CanvasRenderingContext2D, width: number, height: number, entryData: EntryLineData) {
-    const lineColor = this.getHighQualityLineColor(entryData.signal);
-    const lineWidth = Math.max(4, Math.floor(width * 0.003)); // Slightly thicker for visibility
+  private async drawOptimizedEntryLine(ctx: CanvasRenderingContext2D, width: number, height: number, entryData: EntryLineData) {
+    const lineColor = this.getOptimizedLineColor(entryData.signal);
+    const lineWidth = Math.max(3, Math.floor(width * 0.002)); // Optimized thickness
     
-    // Calculate professional entry line position
+    // Calculate simple entry line position
     const lineY = height * 0.5;
     const lineStartX = width * 0.08;
     const lineEndX = width * 0.92;
     
-    // Draw subtle glow effect for better visibility
-    this.drawGlowEffect(ctx, lineStartX, lineEndX, lineY, lineColor, lineWidth * 1.5);
-    
-    // Draw main entry line with anti-aliasing
+    // Draw simple entry line - no glow effects for speed
     ctx.strokeStyle = lineColor;
     ctx.lineWidth = lineWidth;
     ctx.setLineDash([]);
-    ctx.shadowBlur = 2;
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.3)';
-    ctx.shadowOffsetX = 1;
-    ctx.shadowOffsetY = 1;
     
     ctx.beginPath();
     ctx.moveTo(lineStartX, lineY);
     ctx.lineTo(lineEndX, lineY);
     ctx.stroke();
     
-    // Reset shadow for arrows
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
-    
-    // Draw clean arrows
-    this.drawHighQualityArrows(ctx, lineStartX, lineEndX, lineY, entryData.signal, lineWidth, lineColor);
+    // Draw simple arrows
+    this.drawSimpleArrows(ctx, lineStartX, lineEndX, lineY, entryData.signal, lineWidth, lineColor);
   }
   
-  /**
-   * Draw subtle glow effect for better visibility
-   */
-  private drawGlowEffect(ctx: CanvasRenderingContext2D, startX: number, endX: number, y: number, color: string, glowSize: number) {
-    ctx.save();
-    
-    // Create gradient for glow
-    const gradient = ctx.createLinearGradient(startX, y - glowSize, startX, y + glowSize);
-    const glowColor = color.replace('rgb', 'rgba').replace(')', ', 0.1)');
-    
-    gradient.addColorStop(0, 'transparent');
-    gradient.addColorStop(0.3, glowColor);
-    gradient.addColorStop(0.7, glowColor);
-    gradient.addColorStop(1, 'transparent');
-    
-    ctx.fillStyle = gradient;
-    ctx.fillRect(startX - 10, y - glowSize, endX - startX + 20, glowSize * 2);
-    
-    ctx.restore();
-  }
   
   /**
-   * Draw clean arrows indicating direction
+   * Draw simple arrows - optimized for speed
    */
-  private drawHighQualityArrows(ctx: CanvasRenderingContext2D, startX: number, endX: number, y: number, signal: string, lineWidth: number, color: string) {
-    const arrowSize = lineWidth * 2.5;
+  private drawSimpleArrows(ctx: CanvasRenderingContext2D, startX: number, endX: number, y: number, signal: string, lineWidth: number, color: string) {
+    const arrowSize = lineWidth * 2;
     
     ctx.fillStyle = color;
     ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1, lineWidth / 3);
+    ctx.lineWidth = 1;
     
-    // Draw arrows at strategic positions for clear indication
-    const arrowPositions = [
-      startX + 30,
-      (startX + endX) / 2,
-      endX - 30
-    ];
-    
-    arrowPositions.forEach(x => {
-      this.drawSmoothArrow(ctx, x, y, signal, arrowSize);
-    });
+    // Draw single arrow in center for clarity
+    const arrowX = (startX + endX) / 2;
+    this.drawBasicArrow(ctx, arrowX, y, signal, arrowSize);
   }
   
   /**
-   * Draw smooth arrow with bezier curves
+   * Draw basic arrow - simple triangle
    */
-  private drawSmoothArrow(ctx: CanvasRenderingContext2D, x: number, y: number, signal: string, size: number) {
+  private drawBasicArrow(ctx: CanvasRenderingContext2D, x: number, y: number, signal: string, size: number) {
     ctx.save();
     
     const direction = signal === 'BUY' ? -1 : 1;
-    const arrowHeight = size * 1.2;
-    const arrowWidth = size * 0.8;
+    const arrowHeight = size;
+    const arrowWidth = size * 0.7;
     
     ctx.translate(x, y);
     
     ctx.beginPath();
-    // Arrow body with smooth curves
+    // Simple triangle arrow
     ctx.moveTo(0, -arrowHeight / 2 * direction);
-    ctx.quadraticCurveTo(-arrowWidth / 2, 0, -arrowWidth / 4, arrowHeight / 2 * direction);
-    ctx.lineTo(arrowWidth / 4, arrowHeight / 2 * direction);
-    ctx.quadraticCurveTo(arrowWidth / 2, 0, 0, -arrowHeight / 2 * direction);
+    ctx.lineTo(-arrowWidth / 2, arrowHeight / 2 * direction);
+    ctx.lineTo(arrowWidth / 2, arrowHeight / 2 * direction);
     ctx.closePath();
     
     ctx.fill();
-    ctx.stroke();
     
     ctx.restore();
   }
@@ -202,62 +154,14 @@ export class EnhancedImageProcessor {
   
   
   
-  /**
-   * Scale down canvas while maintaining quality
-   */
-  private scaleDownCanvas(sourceCanvas: Canvas, targetWidth: number, targetHeight: number): Canvas {
-    const targetCanvas = createCanvas(targetWidth, targetHeight);
-    const targetCtx = targetCanvas.getContext('2d');
-    
-    // High-quality scaling
-    targetCtx.imageSmoothingEnabled = true;
-    targetCtx.imageSmoothingQuality = 'high';
-    
-    targetCtx.drawImage(sourceCanvas as any, 0, 0, targetWidth, targetHeight);
-    
-    return targetCanvas;
-  }
   
   /**
-   * Optimize final output using Sharp
+   * Get optimized color for fast rendering
    */
-  private async optimizeOutput(canvas: Canvas): Promise<Buffer> {
-    try {
-      const canvasBuffer = canvas.toBuffer('image/png');
-      
-      return await sharp(canvasBuffer)
-        .png({ 
-          quality: 95,
-          compressionLevel: 6,
-          palette: true,
-          colors: 256
-        })
-        .toBuffer();
-        
-    } catch (error) {
-      console.warn("Output optimization failed:", error);
-      return canvas.toBuffer('image/png');
-    }
-  }
-  
-  /**
-   * Get high-quality color with proper contrast
-   */
-  private getHighQualityLineColor(signal: string): string {
+  private getOptimizedLineColor(signal: string): string {
     return signal === 'BUY' 
       ? 'rgb(34, 197, 94)'  // Professional green
       : 'rgb(239, 68, 68)';  // Professional red
   }
   
-  /**
-   * Get lighter version of color for secondary text
-   */
-  private getLighterColor(color: string): string {
-    const match = color.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
-    if (match) {
-      const [, r, g, b] = match.map(Number);
-      return `rgba(${r}, ${g}, ${b}, 0.8)`;
-    }
-    return color;
-  }
 }
