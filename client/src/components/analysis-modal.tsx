@@ -230,8 +230,8 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
             </div>
 
-            {/* Risk Management Section */}
-            {analysis.riskManagement && (
+            {/* Risk Management Section - Hidden */}
+            {/* {analysis.riskManagement && (
               <div className="bg-gradient-to-br from-red-900/20 to-red-800/20 border border-red-700/30 rounded-lg p-4 space-y-3">
                 <div className="flex items-center gap-2 mb-3">
                   <Shield className="w-5 h-5 text-red-400" />
@@ -259,7 +259,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                   )}
                 </div>
               </div>
-            )}
+            )} */}
 
             {/* Technical Analysis Section */}
             {analysis.technicalAnalysis && (
