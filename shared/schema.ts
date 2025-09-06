@@ -49,6 +49,8 @@ export const users = pgTable("users", {
   cycleStartDate: timestamp("cycle_start_date").defaultNow(), // When current cycle started
   planStartDate: timestamp("plan_start_date").defaultNow(), // When user started current plan
   planExpiresAt: timestamp("plan_expires_at"), // When current plan expires
+  chatMessagesToday: integer("chat_messages_today").default(0), // Daily chat messages count
+  lastChatDate: timestamp("last_chat_date"), // Last date user sent chat message
   createdAt: timestamp("created_at").defaultNow(),
 });
 

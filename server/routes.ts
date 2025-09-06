@@ -424,6 +424,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Message and userId are required" });
       }
 
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      // Check if user has free plan (no planId or plan-free)
+      if (!user.planId || user.planId === 'plan-free') {
+        return res.json({ 
+          reply: "Desculpe, não posso te ajudar, faça upgrade na sua conta e depois venha tirar suas dúvidas comigo!"
+        });
+      }
+
+      // Check daily message limit for paid users (10 messages per day)
+      const today = new Date();
+      const lastChatDate = user.lastChatDate ? new Date(user.lastChatDate) : null;
+      const isToday = lastChatDate && 
+        lastChatDate.getDate() === today.getDate() && 
+        lastChatDate.getMonth() === today.getMonth() && 
+        lastChatDate.getFullYear() === today.getFullYear();
+
+      let chatMessagesToday = isToday ? (user.chatMessagesToday || 0) : 0;
+
+      if (chatMessagesToday >= 10) {
+        return res.json({ 
+          reply: "Você atingiu o limite de 10 mensagens diárias. Volte amanhã para continuar nossa conversa!"
+        });
+      }
+
+      // Increment message count
+      await storage.updateUser(userId, {
+        chatMessagesToday: chatMessagesToday + 1,
+        lastChatDate: today
+      });
+
       // Create a specialized trading assistant prompt
       const systemPrompt = `Você é um assistente especializado em trading e análise técnica. Seus objetivos são:
 
