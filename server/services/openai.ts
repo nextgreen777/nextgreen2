@@ -28,98 +28,48 @@ export class OpenAIAnalysisService {
     const prompts = {
       pt: {
         tradingPrompt: `
-Você é um analista técnico experiente em trading. Analise este gráfico CUIDADOSAMENTE e forneça APENAS informações sobre o PONTO DE ENTRADA.
+Análise técnica rápida e precisa de gráfico de trading.
 
-IMPORTANTE - TIPOS DE GRÁFICOS SUPORTADOS:
-✅ Gráficos desktop (layout horizontal tradicional)
-✅ Gráficos mobile (layout vertical, interface de celular)
-✅ Gráficos de diferentes plataformas (MT4, MT5, brokers variados)
-✅ Candlesticks, barras, linhas
-✅ Diferentes resoluções e dimensões
+TIPOS ACEITOS: Gráficos desktop/mobile, MT4/MT5, candlesticks/barras/linhas.
 
-INSTRUÇÕES DE ANÁLISE AVANÇADA:
-1. OBSERVE ATENTAMENTE a direção dos preços nos candlesticks
-2. IDENTIFIQUE se o preço está subindo (BUY) ou descendo (SELL)
-3. ANALISE múltiplos timeframes e confluências técnicas
-4. CONSIDERE padrões harmônicos, ondas de Elliott se visíveis
-5. AVALIE momentum, volume e indicadores técnicos
-6. IDENTIFIQUE zonas de suporte/resistência dinâmicas
-7. ANALISE a psicologia de mercado e sentimento
-8. CONSIDERE aspectos de gestão de risco profissional
+ANÁLISE:
+1. Identifique direção dos preços (último candlestick)
+2. Determine sinal: BUY (subindo) ou SELL (descendo)
+3. Encontre zona de entrada e níveis chave
+4. Avalie padrão e confiança
 
-FOQUE APENAS EM:
-1. Sinal de entrada (BUY/SELL) baseado na DIREÇÃO REAL dos preços
-2. Zona de entrada específica
-3. Padrão identificado nos candlesticks
-4. Razão da entrada baseada na análise técnica
-5. Timeframe identificado
-6. Níveis de suporte e resistência visíveis
-
-RESPONDA EM FORMATO JSON EXPANDIDO E DETALHADO:
+JSON OTIMIZADO:
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
-  "entryZone": "Faixa de preço específica para entrada (ex: 1.3320-1.3340)",
-  "currentPrice": "Preço atual identificado no gráfico",
-  "timeframe": "Timeframe identificado",
-  "pattern": "Padrão específico identificado com detalhes",
-  "reasoning": "Análise técnica MUITO DETALHADA de 3-4 parágrafos justificando o sinal com múltiplos indicadores e confluências",
-  "entryDetails": "Detalhes completos da entrada - timing, confirmações necessárias, execução precisa",
+  "entryZone": "1.3320-1.3340",
+  "currentPrice": "1.3330",
+  "timeframe": "1min",
+  "pattern": "Hammer/Doji/Engulfing pattern",
+  "reasoning": "Análise técnica concisa: padrão + direção + confluência",
+  "entryDetails": "Condições específicas de entrada",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
-    "support": "Nível de suporte com justificativa técnica",
-    "resistance": "Nível de resistência com justificativa técnica",
-    "pivotPoint": "Ponto crítico de reversão se aplicável"
-  },
-  "riskManagement": {
-    "stopLoss": "Nível exato de stop loss com distância em pips",
-    "takeProfit": "Primeiro e segundo alvos com justificativas",
-    "riskReward": "Proporção detalhada (ex: 1:2.8)",
-    "positionSize": "Sugestão de tamanho baseado em 2% de risco"
-  },
-  "technicalAnalysis": {
-    "movingAverages": "Análise completa das MAs e suas interações",
-    "momentum": "RSI, MACD, Estocástico - condições e divergências",
-    "volume": "Análise de volume e confirmação",
-    "volatilidade": "Condições de volatilidade do mercado",
-    "priceAction": "Análise detalhada da ação do preço"
-  },
-  "professionalInsights": {
-    "marketStructure": "Análise da estrutura de mercado atual",
-    "sessionAnalysis": "Considerações sobre sessão de trading",
-    "tips": ["Dica profissional 1", "Dica profissional 2", "Dica profissional 3"],
-    "risks": "Principais riscos e como mitiga-los",
-    "alternativeScenario": "Cenário alternativo se setup falhar"
-  },
-  "executionPlan": {
-    "entryConditions": "Condições específicas para entrada",
-    "monitoringPoints": "Pontos chave para monitorar",
-    "exitStrategy": "Estratégia completa de saída",
-    "timeHorizon": "Horizonte temporal da operação"
+    "support": "1.3300",
+    "resistance": "1.3360"
   }
 }
 
-REGRAS CRÍTICAS:
-- SEMPRE especifique BUY (compra) ou SELL (venda) baseado na DIREÇÃO REAL dos preços
-- SE o preço está descendo/caindo = SELL
-- SE o preço está subindo/subindo = BUY
-- ANALISE cuidadosamente a sequência de candlesticks
-- SEJA PRECISO na leitura da tendência atual
-- NUNCA retorne HOLD
-
-Analise com PRECISÃO a direção dos preços mostrada no gráfico.
+REGRAS:
+- BUY se preços sobem, SELL se preços descem
+- NUNCA HOLD
+- Seja preciso e conciso
 `,
-        tradeReviewPrompt: `Você é um mentor de trading experiente analisando o trade de um aluno. Analise este gráfico junto com a descrição do trade para dar feedback educativo detalhado.
+        tradeReviewPrompt: `Análise educativa rápida de trade.
 
-FOQUE EM ANÁLISE EDUCATIVA:
-1. O que o trader fez CERTO (pontos positivos)
-2. O que o trader fez ERRADO (áreas de melhoria)  
-3. Sugestões específicas para melhorar
-4. Análise do timing e execução
-5. Gestão de risco aplicada
-6. Padrões identificados corretamente/incorretamente
+AVALIE:
+1. Acertos do trader
+2. Erros principais
+3. Melhorias sugeridas
+4. Timing/execução
+5. Gestão de risco
 
-RESPONDA EM FORMATO JSON:
+JSON CONCISO:
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
@@ -679,7 +629,7 @@ INSTRUCCIONES ESPECÍFICAS PARA GRÁFICOS MÓVILES:
 
       const response = await trackOpenAICall('chart_analysis', 'gpt-4o', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // Using GPT-4 Vision for better image analysis
+          model: "gpt-4o", // Fast vision model
           messages: [
             {
               role: "system",
@@ -702,7 +652,7 @@ INSTRUCCIONES ESPECÍFICAS PARA GRÁFICOS MÓVILES:
             }
           ],
           response_format: { type: "json_object" },
-          max_completion_tokens: 1500,
+          max_completion_tokens: 800, // Reduced for speed
         });
         
         return {

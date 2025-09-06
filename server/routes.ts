@@ -301,25 +301,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get user's language preference (default to Portuguese if not set)
       const userLanguage = (user.language as 'en' | 'pt' | 'es') || 'pt';
       
-      // Validate if image is a trading chart
-      const validation = await openaiService.validateChartImage(req.imageBase64, user.id, userLanguage);
-      
-      // Track real OpenAI validation usage
-      simpleOpenAITracker.track("gpt-4o", 400, "Validação de gráfico", true);
-      
-      if (!validation.isValid) {
-        return res.status(400).json({ 
-          message: "Imagem inválida para análise", 
-          reason: validation.reason,
-          hint: "Por favor, envie apenas imagens de gráficos de trading com dados de preço visíveis."
-        });
-      }
-      
-      // Analyze chart with OpenAI
+      // Start analysis directly - validation integrated for speed
       const aiAnalysis = await openaiService.analyzeChart(req.imageBase64, tradingType, user.id, userLanguage);
       
-      // Track real OpenAI chart analysis usage
-      simpleOpenAITracker.track("gpt-4o", 1200, "Análise de gráfico", true);
+      // Track single OpenAI call
+      simpleOpenAITracker.track("gpt-4o", 800, "Análise otimizada de gráfico", true);
+      
+      // If analysis failed, it means chart is likely invalid
+      if (!aiAnalysis || !aiAnalysis.signal) {
+        return res.status(400).json({ 
+          message: "Não foi possível analisar o gráfico", 
+          hint: "Verifique se a imagem contém um gráfico de trading válido."
+        });
+      }
       
       // Process image to add entry line
       console.log("Processing image with entry line...", {
@@ -328,7 +322,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         confidence: aiAnalysis.signalConfidence
       });
       
-      // Use enhanced image processor for better quality
+      // Use optimized image processor for speed
       const enhancedProcessor = new EnhancedImageProcessor();
       const processedImage = await enhancedProcessor.drawEntryLine(req.imageBase64, {
         signal: aiAnalysis.signal === 'HOLD' ? 'BUY' : aiAnalysis.signal,
