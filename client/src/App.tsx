@@ -17,6 +17,8 @@ import Journal from "@/pages/journal";
 import Plans from "@/pages/plans";
 import Settings from "@/pages/settings";
 import AdminPanel from "@/pages/admin";
+import AdminDashboard from "@/pages/admin-dashboard";
+import AdminUsers from "@/pages/admin-users";
 import AdminLogin from "@/pages/admin-login";
 import FinancialManager from "@/pages/financial-manager";
 import NotFound from "@/pages/not-found";
@@ -35,7 +37,8 @@ function Router() {
       <Route path="/settings" component={Settings} />
       <Route path="/gestao" component={FinancialManager} />
       <Route path="/admin/login" component={AdminLogin} />
-      <Route path="/admin" component={AdminPanel} />
+      <Route path="/admin/users" component={AdminUsers} />
+      <Route path="/admin" component={AdminDashboard} />
       <Route component={NotFound} />
     </Switch>
   );
