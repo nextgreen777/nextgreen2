@@ -223,6 +223,9 @@ adminRouter.get("/monitoring/stats", async (req, res) => {
 
 adminRouter.get("/monitoring/activity", async (req, res) => {
   try {
+    // Get users for activity simulation
+    const allUsers = await storage.getAllUsers();
+    
     // Get recent activity logs (last 100 entries)
     const activities = [];
     const now = new Date();
@@ -236,7 +239,7 @@ adminRouter.get("/monitoring/activity", async (req, res) => {
       activities.push({
         id: `activity-${i}`,
         type: randomType,
-        userId: totalUsers.length > 0 ? totalUsers[Math.floor(Math.random() * totalUsers.length)]?.id : null,
+        userId: allUsers.length > 0 ? allUsers[Math.floor(Math.random() * allUsers.length)]?.id : null,
         details: `${randomType.toLowerCase().replace('_', ' ')} event`,
         ipAddress: `192.168.1.${Math.floor(Math.random() * 255)}`,
         userAgent: 'Mozilla/5.0 (Chrome)',
@@ -265,7 +268,7 @@ adminRouter.get("/monitoring/openai", async (req, res) => {
         { model: 'gpt-4o', requests: Math.floor(Math.random() * 200) + 100, percentage: 25 },
         { model: 'gpt-4', requests: Math.floor(Math.random() * 100) + 50, percentage: 10 }
       ],
-      recentRequests: []
+      recentRequests: [] as any[]
     };
 
     // Generate recent OpenAI requests
