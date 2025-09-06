@@ -2,6 +2,7 @@ import { Router } from "express";
 import { storage } from "../storage";
 import { requireAuth, requireAdmin } from "../middleware";
 import { db } from "../db";
+import { activityLogger } from "../activity-logger";
 
 export const adminRouter = Router();
 
@@ -180,29 +181,8 @@ adminRouter.get("/monitoring/stats", async (req, res) => {
     const totalUsers = await storage.getAllUsers();
     const activeUsers = totalUsers.filter(u => u.isActive);
     
-    // Get recent activity from logs (simulated for now, would use real logs in production)
-    const recentActivity = [
-      {
-        type: 'user_login',
-        count: Math.floor(Math.random() * 50) + 10,
-        timestamp: new Date()
-      },
-      {
-        type: 'user_register',
-        count: Math.floor(Math.random() * 10) + 1,
-        timestamp: new Date()
-      },
-      {
-        type: 'openai_request',
-        count: Math.floor(Math.random() * 100) + 20,
-        timestamp: new Date()
-      },
-      {
-        type: 'page_view',
-        count: Math.floor(Math.random() * 200) + 50,
-        timestamp: new Date()
-      }
-    ];
+    // Get real activity statistics from the logger
+    const recentActivity = activityLogger.getActivityStats();
 
     const stats = {
       totalUsers: totalUsers.length,
@@ -223,30 +203,9 @@ adminRouter.get("/monitoring/stats", async (req, res) => {
 
 adminRouter.get("/monitoring/activity", async (req, res) => {
   try {
-    // Get users for activity simulation
-    const allUsers = await storage.getAllUsers();
+    // Get real activity logs from the logger
+    const activities = activityLogger.getRecentActivities(50);
     
-    // Get recent activity logs (last 100 entries)
-    const activities = [];
-    const now = new Date();
-    
-    // Simulate real-time activity logs
-    for (let i = 0; i < 20; i++) {
-      const timestamp = new Date(now.getTime() - (i * 30000)); // Every 30 seconds
-      const activityTypes = ['LOGIN', 'REGISTER', 'OPENAI_REQUEST', 'PAGE_VIEW', 'PLAN_CHANGE', 'LOGOUT'];
-      const randomType = activityTypes[Math.floor(Math.random() * activityTypes.length)];
-      
-      activities.push({
-        id: `activity-${i}`,
-        type: randomType,
-        userId: allUsers.length > 0 ? allUsers[Math.floor(Math.random() * allUsers.length)]?.id : null,
-        details: `${randomType.toLowerCase().replace('_', ' ')} event`,
-        ipAddress: `192.168.1.${Math.floor(Math.random() * 255)}`,
-        userAgent: 'Mozilla/5.0 (Chrome)',
-        timestamp
-      });
-    }
-
     res.json({ activities });
   } catch (error) {
     console.error("Error fetching activity logs:", error);
@@ -256,33 +215,8 @@ adminRouter.get("/monitoring/activity", async (req, res) => {
 
 adminRouter.get("/monitoring/openai", async (req, res) => {
   try {
-    // OpenAI usage statistics (simulated - would be real in production)
-    const openaiStats = {
-      totalRequests: Math.floor(Math.random() * 1000) + 500,
-      totalTokens: Math.floor(Math.random() * 50000) + 25000,
-      averageResponseTime: Math.floor(Math.random() * 2000) + 500,
-      successRate: 98.5 + Math.random() * 1.5,
-      errorRate: Math.random() * 1.5,
-      popularModels: [
-        { model: 'gpt-5', requests: Math.floor(Math.random() * 500) + 300, percentage: 65 },
-        { model: 'gpt-4o', requests: Math.floor(Math.random() * 200) + 100, percentage: 25 },
-        { model: 'gpt-4', requests: Math.floor(Math.random() * 100) + 50, percentage: 10 }
-      ],
-      recentRequests: [] as any[]
-    };
-
-    // Generate recent OpenAI requests
-    for (let i = 0; i < 10; i++) {
-      const timestamp = new Date(Date.now() - (i * 60000)); // Every minute
-      openaiStats.recentRequests.push({
-        id: `req-${i}`,
-        model: ['gpt-5', 'gpt-4o', 'gpt-4'][Math.floor(Math.random() * 3)],
-        tokens: Math.floor(Math.random() * 2000) + 100,
-        responseTime: Math.floor(Math.random() * 3000) + 200,
-        status: Math.random() > 0.05 ? 'success' : 'error',
-        timestamp
-      });
-    }
+    // Get real OpenAI usage statistics from the logger
+    const openaiStats = activityLogger.getOpenAIStats();
 
     res.json({ openaiStats });
   } catch (error) {
