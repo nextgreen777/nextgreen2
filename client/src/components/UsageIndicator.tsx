@@ -26,7 +26,8 @@ export function UsageIndicator() {
     enabled: true,
   });
 
-  const usage = usageData as UsageStatus | undefined;
+  // Extract usage from the API response structure
+  const usage = (usageData as { usage: UsageStatus } | undefined)?.usage;
 
   if (isLoading) {
     return (
