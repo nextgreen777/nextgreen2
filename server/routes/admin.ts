@@ -363,3 +363,62 @@ adminRouter.get("/monitoring/system", async (req, res) => {
     res.status(500).json({ error: "Failed to fetch system info" });
   }
 });
+
+// Export users data (CSV format)
+adminRouter.get('/export/users', async (req, res) => {
+  try {
+    const users = await storage.getAllUsers();
+    
+    // Create CSV header
+    const csvHeader = 'email,name,phone,plan_id,requests_used,plan_expires_at,created_at\n';
+    
+    // Create CSV rows
+    const csvRows = users.map(user => {
+      const phone = user.phone || '';
+      const planExpiresAt = user.planExpiresAt ? user.planExpiresAt.toISOString() : '';
+      const createdAt = user.createdAt.toISOString();
+      
+      return `"${user.email}","${user.name}","${phone}","${user.planId || ''}",${user.requestsUsed || 0},"${planExpiresAt}","${createdAt}"`;
+    }).join('\n');
+    
+    const csvContent = csvHeader + csvRows;
+    
+    // Set headers for file download
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="users_export.csv"');
+    res.send(csvContent);
+    
+  } catch (error) {
+    console.error("Error exporting users:", error);
+    res.status(500).json({ message: "Failed to export users data" });
+  }
+});
+
+// Export pending purchases data (CSV format)
+adminRouter.get('/export/purchases', async (req, res) => {
+  try {
+    const purchases = await storage.getAllPendingPurchases();
+    
+    // Create CSV header
+    const csvHeader = 'customer_email,customer_name,customer_phone,plan_type,total_price,payment_method,created_at,is_processed\n';
+    
+    // Create CSV rows
+    const csvRows = purchases.map(purchase => {
+      const phone = purchase.customerPhone || '';
+      const createdAt = purchase.createdAt.toISOString();
+      
+      return `"${purchase.customerEmail}","${purchase.customerName}","${phone}","${purchase.planType}","${purchase.totalPrice}","${purchase.paymentMethod}","${createdAt}",${purchase.isProcessed}`;
+    }).join('\n');
+    
+    const csvContent = csvHeader + csvRows;
+    
+    // Set headers for file download
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', 'attachment; filename="purchases_export.csv"');
+    res.send(csvContent);
+    
+  } catch (error) {
+    console.error("Error exporting purchases:", error);
+    res.status(500).json({ message: "Failed to export purchases data" });
+  }
+});
