@@ -110,16 +110,10 @@ export default function SwingTrading() {
   const handleAnalyze = () => {
     if (selectedFile) {
       // Check if user can analyze before processing
-      const userCanAnalyze = canAnalyze();
-      console.log("handleAnalyze: canAnalyze =", userCanAnalyze);
-      console.log("handleAnalyze: showUpgradeModal current state =", showUpgradeModal);
-      
-      if (!userCanAnalyze) {
-        console.log("handleAnalyze: Setting showUpgradeModal to true");
+      if (!canAnalyze()) {
         setShowUpgradeModal(true);
         return;
       }
-      console.log("handleAnalyze: Proceeding with analysis");
       analysisMutation.mutate(selectedFile);
     }
   };
@@ -348,33 +342,8 @@ export default function SwingTrading() {
       {/* Upgrade Modal */}
       <UpgradeModal 
         isOpen={showUpgradeModal} 
-        onClose={() => {
-          console.log("UpgradeModal: Closing modal");
-          setShowUpgradeModal(false);
-        }} 
+        onClose={() => setShowUpgradeModal(false)} 
       />
-
-      {/* Temporary test button - remove after testing */}
-      <button 
-        onClick={() => {
-          console.log("Test button: Opening upgrade modal");
-          setShowUpgradeModal(true);
-        }}
-        style={{
-          position: 'fixed',
-          bottom: '20px',
-          right: '20px',
-          backgroundColor: 'red',
-          color: 'white',
-          padding: '10px',
-          borderRadius: '5px',
-          border: 'none',
-          cursor: 'pointer',
-          zIndex: 9999
-        }}
-      >
-        Test Modal
-      </button>
     </div>
   );
 }
