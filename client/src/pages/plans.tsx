@@ -19,6 +19,27 @@ export default function Plans() {
   const { user, refreshUser } = useAuth();
   const { t } = useLanguage();
 
+  // Helper function to get correct cycle days based on plan data
+  const getCycleDays = (plan: any): number => {
+    // First try to use the actual cycleDays from the plan
+    if (plan?.cycleDays && plan.cycleDays > 0) {
+      return plan.cycleDays;
+    }
+    
+    // Fallback: calculate based on cycleType
+    const cycleType = plan?.cycleType || "mensal";
+    switch (cycleType) {
+      case "mensal":
+        return 30;
+      case "semestral":
+        return 180;
+      case "anual":
+        return 365;
+      default:
+        return 30;
+    }
+  };
+
   // Remove automatic refresh - data will be updated when needed
 
   if (!user) {
@@ -46,7 +67,7 @@ export default function Plans() {
     }
     
     const startDate = new Date(user.planStartDate);
-    const nextDate = addDays(startDate, (currentPlan as any)?.cycleDays || 30);
+    const nextDate = addDays(startDate, getCycleDays(currentPlan));
     
     return format(nextDate, "dd 'de' MMMM, yyyy", { locale: ptBR });
   };
@@ -65,7 +86,7 @@ export default function Plans() {
     
     // For active plans without expiration date, calculate from plan creation date + cycle
     if (currentPlan && (currentPlan as any)?.createdAt) {
-      const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const cycleDays = getCycleDays(currentPlan);
       const planCreatedDate = new Date((currentPlan as any).createdAt);
       const endDate = addDays(planCreatedDate, cycleDays);
       const now = new Date();
@@ -86,7 +107,7 @@ export default function Plans() {
     
     // For active plans without expiration date, calculate from user creation date + cycle
     if (user?.createdAt && currentPlan) {
-      const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const cycleDays = getCycleDays(currentPlan);
       const createdDate = new Date(user.createdAt);
       const endDate = addDays(createdDate, cycleDays);
       const now = new Date();
@@ -107,7 +128,7 @@ export default function Plans() {
     
     // Fallback: calculate from start date if available
     if (user?.planStartDate) {
-      const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const cycleDays = getCycleDays(currentPlan);
       const startDate = new Date(user.planStartDate);
       const endDate = addDays(startDate, cycleDays);
       const now = new Date();
@@ -126,17 +147,10 @@ export default function Plans() {
       }
     }
     
-    // Last fallback: show cycle info
-    const cycleType = (currentPlan as any)?.cycleType || "mensal";
-    const cycleDays = (currentPlan as any)?.cycleDays || 30;
+    // Last fallback: show cycle info based on actual plan data
+    const cycleDays = getCycleDays(currentPlan);
     
-    if (cycleType === "mensal") {
-      return "Ciclo de 30 dias";
-    } else if (cycleType === "semestral") {
-      return "Ciclo de 180 dias";
-    } else if (cycleType === "anual") {
-      return "Ciclo de 365 dias";
-    }
+    // Use real cycle days from plan, not hardcoded values
     return `Ciclo de ${cycleDays} dias`;
   };
 
