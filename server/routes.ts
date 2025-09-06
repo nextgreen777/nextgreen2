@@ -12,6 +12,7 @@ import { requirePlanFeature, checkAnalysisLimit, checkRequestLimit } from "./mid
 import { openaiService } from "./services/openai";
 import { imageProcessor } from "./services/imageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
+import { activityLogger } from "./activity-logger";
 
 // Helper function to calculate risk/reward ratio
 function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?: string): string {
@@ -38,6 +39,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.use("/api/admin", adminRouter);
   app.use("/api/facebook", facebookRouter);
   app.use("/api/usage", usageRouter);
+  
+  // Add activity tracking middleware for important routes
+  app.use((req, res, next) => {
+    // Track page views for API endpoints
+    if (req.method === 'GET' && req.path.startsWith('/api/') && 
+        !req.path.includes('/monitoring') && !req.path.includes('/admin')) {
+      const userId = (req as any).user?.id || null;
+      if (userId) {
+        const pageName = req.path.replace('/api/', '').replace('/', '');
+        activityLogger.logActivity(
+          'PAGE_VIEW',
+          userId,
+          `Acessou endpoint: ${pageName}`,
+          req.ip || 'Unknown',
+          req.get('User-Agent') || 'Unknown',
+          { endpoint: req.path }
+        );
+      }
+    }
+    next();
+  });
+  
   // Legacy routes - keeping for backward compatibility but adding auth
 
   // User routes (protected)
@@ -47,6 +70,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!user) {
         return res.status(404).json({ message: "User not found" });
       }
+      
+      // Log real activity
+      activityLogger.logActivity(
+        'PAGE_VIEW',
+        req.params.id,
+        'Visualizou perfil do usuário',
+        req.ip || 'Unknown',
+        req.get('User-Agent') || 'Unknown'
+      );
       
       const { passwordHash: _, ...userResponse } = user;
       res.json(userResponse);
@@ -319,6 +351,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const entryData = insertTradeJournalSchema.parse(req.body);
       console.log("Parsed entry data:", JSON.stringify(entryData, null, 2));
       const entry = await storage.createTradeJournal(entryData);
+      
+      // Log real journal entry activity
+      activityLogger.logActivity(
+        'JOURNAL_ENTRY',
+        req.user?.id || null,
+        `Nova entrada no diário: ${entryData.asset || 'N/A'}`,
+        req.ip || 'Unknown',
+        req.get('User-Agent') || 'Unknown',
+        { asset: entryData.asset, type: entryData.type }
+      );
+      
       res.status(201).json(entry);
     } catch (error) {
       console.error("Journal creation error:", error);

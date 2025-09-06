@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { registerUser, loginUser, logoutUser } from "../auth";
 import { requireAuth } from "../middleware";
+import { activityLogger } from "../activity-logger";
 
 export const authRouter = Router();
 
@@ -14,6 +15,16 @@ authRouter.post("/register", async (req, res) => {
     }
 
     const user = await registerUser({ email, name, phone, password, role });
+    
+    // Log real registration activity
+    activityLogger.logActivity(
+      'REGISTER',
+      user.id,
+      `Novo usuário registrado: ${user.name}`,
+      req.ip || 'Unknown',
+      req.get('User-Agent') || 'Unknown',
+      { email: user.email }
+    );
     
     res.status(201).json({ 
       message: "User registered successfully",
@@ -51,6 +62,16 @@ authRouter.post("/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
+    // Log real login activity
+    activityLogger.logActivity(
+      'LOGIN',
+      result.user.id,
+      `Login realizado com sucesso`,
+      req.ip || 'Unknown',
+      req.get('User-Agent') || 'Unknown',
+      { email: result.user.email }
+    );
+
     res.json({
       message: "Login successful",
       token: result.token,
@@ -76,6 +97,15 @@ authRouter.post("/logout", requireAuth, async (req, res) => {
       const token = authHeader.substring(7);
       await logoutUser(token);
     }
+
+    // Log real logout activity
+    activityLogger.logActivity(
+      'LOGOUT',
+      req.user?.id || null,
+      'Logout realizado',
+      req.ip || 'Unknown',
+      req.get('User-Agent') || 'Unknown'
+    );
 
     res.json({ message: "Logout successful" });
   } catch (error) {

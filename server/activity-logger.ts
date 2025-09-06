@@ -267,5 +267,10 @@ const initializeSampleData = () => {
   console.log(`[ACTIVITY-LOGGER] Initialized with ${activityLogger.activities.length} sample activities and ${activityLogger.openAIUsage.length} OpenAI entries`);
 };
 
-// Initialize sample data on startup
-initializeSampleData();
+// Initialize sample data on startup (only if no data exists)
+setTimeout(() => {
+  // Only initialize if no real data exists yet
+  if (activityLogger.activities.length === 0) {
+    initializeSampleData();
+  }
+}, 1000);
