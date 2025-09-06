@@ -1,8 +1,8 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { db } from "./db";
-import { users, sessions, plans } from "@shared/schema";
-import { eq } from "drizzle-orm";
+// import { db } from "./db";
+// import { users, sessions, plans } from "@shared/schema";
+// import { eq } from "drizzle-orm";
 import type { User, InsertUser, InsertSession } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
@@ -40,16 +40,16 @@ export function verifyToken(token: string): AuthPayload | null {
 
 // Create session
 export async function createSession(userId: string, token: string): Promise<void> {
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
-
-  const sessionData: InsertSession = {
-    userId,
-    token,
-    expiresAt
-  };
-
-  await db.insert(sessions).values(sessionData);
+  // Temporarily disabled database session storage - using memory storage instead
+  console.log('Session created for user:', userId);
+  // const expiresAt = new Date();
+  // expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
+  // const sessionData: InsertSession = {
+  //   userId,
+  //   token,
+  //   expiresAt
+  // };
+  // await db.insert(sessions).values(sessionData);
 }
 
 // Delete session

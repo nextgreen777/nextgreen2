@@ -227,6 +227,9 @@ export class MemStorage implements IStorage {
       tradingStyle: insertUser.tradingStyle || "swing",
       isActive: insertUser.isActive ?? true,
       phone: insertUser.phone || null,
+      requestsUsed: insertUser.requestsUsed || null,
+      cycleStartDate: insertUser.cycleStartDate || null,
+      planStartDate: insertUser.planStartDate || null,
       createdAt: new Date(),
     };
     this.users.set(id, user);
@@ -376,6 +379,7 @@ export class MemStorage implements IStorage {
       ...insertEntry,
       id,
       result: typeof insertEntry.result === 'number' ? insertEntry.result.toString() : insertEntry.result || null,
+      risk: typeof insertEntry.risk === 'number' ? insertEntry.risk.toString() : insertEntry.risk,
       notes: insertEntry.notes || null,
       outcome: insertEntry.outcome || null,
       createdAt: new Date(),
@@ -391,7 +395,8 @@ export class MemStorage implements IStorage {
     const updatedEntry = { 
       ...entry, 
       ...updates,
-      result: typeof updates.result === 'number' ? updates.result.toString() : updates.result
+      result: typeof updates.result === 'number' ? updates.result.toString() : (updates.result ?? entry.result),
+      risk: typeof updates.risk === 'number' ? updates.risk.toString() : (updates.risk ?? entry.risk)
     };
     this.tradeJournals.set(id, updatedEntry);
     return updatedEntry;
