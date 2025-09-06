@@ -104,7 +104,7 @@ export function ChartHelpModal() {
           </div>
 
           {/* Dicas importantes */}
-          <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+          <div className="dark:bg-blue-900/20 p-4 rounded-lg bg-[#4d0f5e]">
             <h3 className="font-bold text-xl mb-3 flex items-center text-white">
               💡 Dicas Importantes
             </h3>
