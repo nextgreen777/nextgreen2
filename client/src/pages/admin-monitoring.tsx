@@ -149,6 +149,7 @@ export default function AdminMonitoring() {
   };
 
   const formatMemory = (bytes: number) => {
+    if (!bytes || isNaN(bytes)) return '0MB';
     return `${(bytes / 1024 / 1024).toFixed(1)}MB`;
   };
 
@@ -264,7 +265,7 @@ export default function AdminMonitoring() {
                     <HardDrive className="h-4 w-4 text-orange-500" />
                   </CardHeader>
                   <CardContent>
-                    <div className="text-2xl font-bold text-white">{formatMemory(systemInfo.memory.used)}</div>
+                    <div className="text-2xl font-bold text-white">{formatMemory(systemInfo.memory.rss)}</div>
                     <div className="text-xs text-gray-400 mt-1">
                       de {formatMemory(systemInfo.memory.total)} total
                     </div>
