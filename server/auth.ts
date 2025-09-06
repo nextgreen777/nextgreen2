@@ -1,9 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { db } from "./db";
-import { users, sessions, plans } from "@shared/schema";
-import { eq } from "drizzle-orm";
-import type { User, InsertUser, InsertSession } from "@shared/schema";
+import { storage } from "./storage";
+import type { User, InsertUser } from "@shared/schema";
 
 const JWT_SECRET = process.env.JWT_SECRET || "your-secret-key";
 const SALT_ROUNDS = 12;
@@ -38,43 +36,26 @@ export function verifyToken(token: string): AuthPayload | null {
   }
 }
 
-// Create session
+// Create session (simplified for in-memory storage)
 export async function createSession(userId: string, token: string): Promise<void> {
-  const expiresAt = new Date();
-  expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
-
-  const sessionData: InsertSession = {
-    userId,
-    token,
-    expiresAt
-  };
-
-  await db.insert(sessions).values(sessionData);
+  // In-memory storage doesn't need explicit session tracking
+  // Token verification handles authentication
 }
 
-// Delete session
+// Delete session (simplified for in-memory storage)
 export async function deleteSession(token: string): Promise<void> {
-  await db.delete(sessions).where(eq(sessions.token, token));
+  // In-memory storage doesn't need explicit session deletion
+  // Token expiration is handled by JWT
 }
 
 // Get user by session token
 export async function getUserByToken(token: string): Promise<User | null> {
-  const [session] = await db
-    .select()
-    .from(sessions)
-    .where(eq(sessions.token, token))
-    .limit(1);
-
-  if (!session || session.expiresAt < new Date()) {
+  const payload = verifyToken(token);
+  if (!payload) {
     return null;
   }
 
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.id, session.userId))
-    .limit(1);
-
+  const user = await storage.getUser(payload.userId);
   return user || null;
 }
 
@@ -89,11 +70,7 @@ export async function registerUser(userData: {
   const passwordHash = await hashPassword(userData.password);
   
   // Get free plan by default
-  const [freePlan] = await db
-    .select()
-    .from(plans)
-    .where(eq(plans.name, "Free"))
-    .limit(1);
+  const freePlan = await storage.getPlan("plan-free");
 
   const newUser: InsertUser = {
     email: userData.email,
@@ -107,17 +84,13 @@ export async function registerUser(userData: {
     currency: "BRL" // Real brasileiro como moeda padrão
   };
 
-  const [user] = await db.insert(users).values(newUser).returning();
+  const user = await storage.createUser(newUser);
   return user;
 }
 
 // Login user
 export async function loginUser(email: string, password: string): Promise<{ user: User; token: string } | null> {
-  const [user] = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email))
-    .limit(1);
+  const user = await storage.getUserByEmail(email);
 
   if (!user || !user.isActive) {
     return null;
