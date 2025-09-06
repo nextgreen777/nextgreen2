@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -135,7 +135,12 @@ export default function AdminUsers() {
         });
       }
 
+      // Limpar estado do formulário e campo de pesquisa
       setIsUserDialogOpen(false);
+      setSelectedUser(null);
+      setEditForm({ name: "", email: "", phone: "", planId: "", password: "" });
+      
+      // NÃO alterar o searchTerm aqui - manter o filtro existente
       fetchData();
     } catch (error: any) {
       toast({
@@ -178,6 +183,9 @@ export default function AdminUsers() {
       password: "", // Senha vazia para edição - será opcional
     });
     setIsUserDialogOpen(true);
+    
+    // Garantir que o campo de pesquisa não seja alterado ao editar usuário
+    // O searchTerm deve permanecer como estava
   };
 
   const openCreateDialog = () => {
@@ -504,6 +512,9 @@ export default function AdminUsers() {
               <DialogTitle>
                 {selectedUser ? "Editar Usuário" : "Novo Usuário"}
               </DialogTitle>
+              <DialogDescription className="text-gray-400">
+                {selectedUser ? "Atualize as informações do usuário" : "Preencha os dados para criar um novo usuário"}
+              </DialogDescription>
             </DialogHeader>
             <div className="space-y-4">
               <div>
