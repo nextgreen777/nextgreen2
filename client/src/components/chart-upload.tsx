@@ -112,9 +112,15 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
           {onAnalyze && (
             <Button
               onClick={() => {
+                console.log("🔥 BUTTON CLICKED! canAnalyze:", canAnalyze);
+                console.log("🔥 onLimitExceeded exists:", !!onLimitExceeded);
+                console.log("🔥 onAnalyze exists:", !!onAnalyze);
+                
                 if (!canAnalyze && onLimitExceeded) {
+                  console.log("🔥 CALLING onLimitExceeded!");
                   onLimitExceeded();
                 } else {
+                  console.log("🔥 CALLING onAnalyze!");
                   onAnalyze();
                 }
               }}
