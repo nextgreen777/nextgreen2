@@ -376,7 +376,7 @@ adminRouter.get('/export/users', async (req, res) => {
     const csvRows = users.map(user => {
       const phone = user.phone || '';
       const planExpiresAt = user.planExpiresAt ? user.planExpiresAt.toISOString() : '';
-      const createdAt = user.createdAt.toISOString();
+      const createdAt = user.createdAt ? user.createdAt.toISOString() : '';
       
       return `"${user.email}","${user.name}","${phone}","${user.planId || ''}",${user.requestsUsed || 0},"${planExpiresAt}","${createdAt}"`;
     }).join('\n');
@@ -397,13 +397,14 @@ adminRouter.get('/export/users', async (req, res) => {
 // Export pending purchases data (CSV format)
 adminRouter.get('/export/purchases', async (req, res) => {
   try {
-    const purchases = await storage.getAllPendingPurchases();
+    // Get all pending purchases from database
+    const purchases = await (storage as any).getAllPendingPurchases() || [];
     
     // Create CSV header
     const csvHeader = 'customer_email,customer_name,customer_phone,plan_type,total_price,payment_method,created_at,is_processed\n';
     
     // Create CSV rows
-    const csvRows = purchases.map(purchase => {
+    const csvRows = purchases.map((purchase: any) => {
       const phone = purchase.customerPhone || '';
       const createdAt = purchase.createdAt.toISOString();
       
