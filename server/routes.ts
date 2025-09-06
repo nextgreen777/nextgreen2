@@ -475,8 +475,11 @@ Se o usuário perguntar sobre algo não relacionado a trading, redirecione educa
       const response = await openaiService.generateChatResponse(message, systemPrompt);
       
       // Increment request count only after successful response
+      const updatedRequestsUsed = (user.requestsUsed || 0) + 1;
+      console.log(`[CHAT] Incrementing requests for user ${userId}: ${user.requestsUsed || 0} -> ${updatedRequestsUsed}`);
+      
       await storage.updateUser(userId, {
-        requestsUsed: (user.requestsUsed || 0) + 1
+        requestsUsed: updatedRequestsUsed
       });
       
       res.json({ 

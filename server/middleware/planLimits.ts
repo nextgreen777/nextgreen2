@@ -100,6 +100,8 @@ export const checkRequestLimit = async (req: Request, res: Response, next: NextF
     }
 
     // Check request limit
+    console.log(`[REQUEST_LIMIT] User ${userId} - Plan: ${plan.name}, Used: ${user.requestsUsed || 0}, Limit: ${plan.requestLimit}`);
+    
     if ((user.requestsUsed || 0) >= plan.requestLimit) {
       return res.status(403).json({
         error: "Request limit reached",
