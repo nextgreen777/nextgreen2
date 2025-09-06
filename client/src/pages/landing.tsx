@@ -918,15 +918,7 @@ export default function Landing() {
                   </a></li>
                 </ul>
 
-                {/* Language Selector */}
-                <div className="mt-6">
-                  <label className="block text-sm font-medium text-gray-400 mb-2">Idioma</label>
-                  <select className="w-full bg-secondary/50 border border-border rounded-lg px-3 py-2 text-white text-sm focus:outline-none focus:border-primary transition-colors">
-                    <option value="pt">🇧🇷 Português</option>
-                    <option value="en">🇺🇸 English</option>
-                    <option value="es">🇪🇸 Español</option>
-                  </select>
-                </div>
+                
               </div>
             </div>
             
