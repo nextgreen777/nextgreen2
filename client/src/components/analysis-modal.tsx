@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TrendingUp, TrendingDown, Minus, Target, BarChart3, ZoomIn, X, Shield, Brain, Clock, AlertTriangle, Lightbulb, TrendingUp as Analytics, DollarSign, Activity } from "lucide-react";
@@ -125,6 +125,9 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
             <BarChart3 className="w-5 h-5 sm:w-6 sm:h-6 text-blue-400" />
             Análise de Trading - {analysis.timeframe}
           </DialogTitle>
+          <DialogDescription className="text-gray-400">
+            Análise detalhada do gráfico enviado com recomendações de trading
+          </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 sm:space-y-8">
@@ -391,7 +394,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
       
       {/* Image Zoom Modal */}
       <Dialog open={showImageModal} onOpenChange={setShowImageModal}>
-        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-gray-700">
+        <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-gray-700" aria-describedby={undefined}>
           <div className="relative w-full h-full">
             <Button
               onClick={() => setShowImageModal(false)}
