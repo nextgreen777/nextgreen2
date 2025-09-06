@@ -176,7 +176,7 @@ export class MemStorage implements IStorage {
       email: "user@example.com",
       name: "NextGreen User",
       phone: "+5511999999999",
-      passwordHash: "password123",
+      passwordHash: "$2b$12$QYbe0eUTVfjcbBq6bh/ekeYOa.Z0ruhF/U1zBwo2JzmDlp18QQcqG", // password123 hashed
       role: "USER",
       planId: null, // Reset to no plan (free tier)
       language: "pt",
