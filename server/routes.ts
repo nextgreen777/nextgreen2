@@ -35,13 +35,22 @@ function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?
 }
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Add metrics tracking middleware FIRST
-  app.use(trackRequestMetrics);
-  
-  // Mount auth, admin, facebook and usage routes
+  // Mount auth routes FIRST (no tracking needed for auth)
   app.use("/api/auth", authRouter);
-  app.use("/api/admin", adminRouter);
   app.use("/api/facebook", facebookRouter);
+  
+  // Add metrics tracking middleware AFTER auth routes but BEFORE protected routes
+  app.use("/api", (req, res, next) => {
+    // Skip tracking for auth and facebook routes
+    if (req.path.startsWith('/auth') || req.path.startsWith('/facebook')) {
+      return next();
+    }
+    // Apply tracking for all other API routes
+    trackRequestMetrics(req, res, next);
+  });
+  
+  // Mount protected routes with tracking
+  app.use("/api/admin", adminRouter);
   app.use("/api/usage", usageRouter);
   
   // Add activity tracking middleware for important routes
@@ -159,7 +168,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chart analysis routes (protected)
-  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
+  app.get("/api/analyses/:userId", requireAuth, requireUserOwnership("userId"), (req, res, next) => {
+    // Track user activity for this authenticated route
+    if (req.user?.id) {
+      metricsTracker.trackUserActivity(req.user.id);
+    }
+    next();
+  }, async (req, res) => {
     try {
       const analyses = await storage.getChartAnalyses(req.params.userId);
       res.json(analyses);
@@ -168,8 +183,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // User statistics route (protected)
-  app.get("/api/statistics/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
+  // User statistics route (protected) - Track user activity
+  app.get("/api/statistics/:userId", requireAuth, requireUserOwnership("userId"), (req, res, next) => {
+    // Track user activity for this authenticated route
+    if (req.user?.id) {
+      metricsTracker.trackUserActivity(req.user.id);
+    }
+    next();
+  }, async (req, res) => {
     try {
       // Basic statistics from existing data
       const analyses = await storage.getChartAnalyses(req.params.userId);

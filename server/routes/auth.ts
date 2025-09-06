@@ -72,6 +72,10 @@ authRouter.post("/login", async (req, res) => {
       { email: result.user.email }
     );
 
+    // Track user activity immediately after login
+    const { metricsTracker } = await import("../metrics-tracker");
+    metricsTracker.trackUserActivity(result.user.id);
+
     res.json({
       message: "Login successful",
       token: result.token,
