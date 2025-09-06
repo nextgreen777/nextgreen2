@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, Minus, Target, BarChart3, ZoomIn, X } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Target, BarChart3, ZoomIn, X, Shield, Brain, Clock, AlertTriangle, Lightbulb, TrendingUp as Analytics, DollarSign, Activity } from "lucide-react";
 import { useLanguage } from "@/hooks/use-language";
 import { useTradingTracking } from "@/hooks/useMetaPixel";
 import { metaPixel } from "@/services/metaPixel";
@@ -20,6 +20,33 @@ interface AnalysisResult {
   keyLevels: {
     support: string;
     resistance: string;
+    pivotPoint?: string;
+  };
+  riskManagement?: {
+    stopLoss: string;
+    takeProfit: string;
+    riskReward: string;
+    positionSize?: string;
+  };
+  technicalAnalysis?: {
+    movingAverages?: string;
+    momentum?: string;
+    volume?: string;
+    volatilidade?: string;
+    priceAction?: string;
+  };
+  professionalInsights?: {
+    marketStructure?: string;
+    sessionAnalysis?: string;
+    tips?: string[];
+    risks?: string;
+    alternativeScenario?: string;
+  };
+  executionPlan?: {
+    entryConditions?: string;
+    monitoringPoints?: string;
+    exitStrategy?: string;
+    timeHorizon?: string;
   };
 }
 
@@ -203,10 +230,176 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
             </div>
 
-            {/* Reasoning */}
+            {/* Risk Management Section */}
+            {analysis.riskManagement && (
+              <div className="bg-gradient-to-br from-red-900/20 to-red-800/20 border border-red-700/30 rounded-lg p-4 space-y-3">
+                <div className="flex items-center gap-2 mb-3">
+                  <Shield className="w-5 h-5 text-red-400" />
+                  <h4 className="font-semibold text-white">Gestão de Risco</h4>
+                </div>
+                
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                  <div className="bg-gray-800/50 p-3 rounded">
+                    <span className="text-gray-400">Stop Loss:</span>
+                    <div className="font-mono text-red-400 font-bold">{analysis.riskManagement.stopLoss}</div>
+                  </div>
+                  <div className="bg-gray-800/50 p-3 rounded">
+                    <span className="text-gray-400">Take Profit:</span>
+                    <div className="font-mono text-green-400 font-bold">{analysis.riskManagement.takeProfit}</div>
+                  </div>
+                  <div className="bg-gray-800/50 p-3 rounded">
+                    <span className="text-gray-400">Risk/Reward:</span>
+                    <div className="font-mono text-blue-400 font-bold">{analysis.riskManagement.riskReward}</div>
+                  </div>
+                  {analysis.riskManagement.positionSize && (
+                    <div className="bg-gray-800/50 p-3 rounded">
+                      <span className="text-gray-400">Posição:</span>
+                      <div className="font-mono text-yellow-400 font-bold">{analysis.riskManagement.positionSize}</div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Technical Analysis Section */}
+            {analysis.technicalAnalysis && (
+              <div className="bg-gradient-to-br from-blue-900/20 to-blue-800/20 border border-blue-700/30 rounded-lg p-4 space-y-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Activity className="w-5 h-5 text-blue-400" />
+                  <h4 className="font-semibold text-white">Análise Técnica Avançada</h4>
+                </div>
+                
+                <div className="space-y-3">
+                  {analysis.technicalAnalysis.movingAverages && (
+                    <div className="border-l-4 border-blue-500 pl-3">
+                      <h5 className="text-blue-300 font-medium text-sm">Médias Móveis</h5>
+                      <p className="text-gray-300 text-sm">{analysis.technicalAnalysis.movingAverages}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.technicalAnalysis.momentum && (
+                    <div className="border-l-4 border-purple-500 pl-3">
+                      <h5 className="text-purple-300 font-medium text-sm">Momentum</h5>
+                      <p className="text-gray-300 text-sm">{analysis.technicalAnalysis.momentum}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.technicalAnalysis.volume && (
+                    <div className="border-l-4 border-green-500 pl-3">
+                      <h5 className="text-green-300 font-medium text-sm">Volume</h5>
+                      <p className="text-gray-300 text-sm">{analysis.technicalAnalysis.volume}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.technicalAnalysis.priceAction && (
+                    <div className="border-l-4 border-orange-500 pl-3">
+                      <h5 className="text-orange-300 font-medium text-sm">Price Action</h5>
+                      <p className="text-gray-300 text-sm">{analysis.technicalAnalysis.priceAction}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Professional Insights Section */}
+            {analysis.professionalInsights && (
+              <div className="bg-gradient-to-br from-purple-900/20 to-purple-800/20 border border-purple-700/30 rounded-lg p-4 space-y-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Brain className="w-5 h-5 text-purple-400" />
+                  <h4 className="font-semibold text-white">Insights Profissionais</h4>
+                </div>
+                
+                <div className="space-y-4">
+                  {analysis.professionalInsights.marketStructure && (
+                    <div>
+                      <h5 className="text-purple-300 font-medium text-sm mb-2">Estrutura de Mercado</h5>
+                      <p className="text-gray-300 text-sm leading-relaxed">{analysis.professionalInsights.marketStructure}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.professionalInsights.tips && analysis.professionalInsights.tips.length > 0 && (
+                    <div>
+                      <h5 className="text-purple-300 font-medium text-sm mb-2 flex items-center gap-2">
+                        <Lightbulb className="w-4 h-4" />
+                        Dicas Profissionais
+                      </h5>
+                      <ul className="space-y-2">
+                        {analysis.professionalInsights.tips.map((tip, index) => (
+                          <li key={index} className="flex items-start gap-2 text-sm">
+                            <span className="text-purple-400 mt-1">•</span>
+                            <span className="text-gray-300">{tip}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  
+                  {analysis.professionalInsights.risks && (
+                    <div>
+                      <h5 className="text-red-300 font-medium text-sm mb-2 flex items-center gap-2">
+                        <AlertTriangle className="w-4 h-4" />
+                        Principais Riscos
+                      </h5>
+                      <p className="text-gray-300 text-sm leading-relaxed">{analysis.professionalInsights.risks}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.professionalInsights.alternativeScenario && (
+                    <div>
+                      <h5 className="text-yellow-300 font-medium text-sm mb-2">Cenário Alternativo</h5>
+                      <p className="text-gray-300 text-sm leading-relaxed">{analysis.professionalInsights.alternativeScenario}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Execution Plan Section */}
+            {analysis.executionPlan && (
+              <div className="bg-gradient-to-br from-green-900/20 to-green-800/20 border border-green-700/30 rounded-lg p-4 space-y-4">
+                <div className="flex items-center gap-2 mb-3">
+                  <Clock className="w-5 h-5 text-green-400" />
+                  <h4 className="font-semibold text-white">Plano de Execução</h4>
+                </div>
+                
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {analysis.executionPlan.entryConditions && (
+                    <div className="space-y-2">
+                      <h5 className="text-green-300 font-medium text-sm">Condições de Entrada</h5>
+                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.entryConditions}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.executionPlan.exitStrategy && (
+                    <div className="space-y-2">
+                      <h5 className="text-green-300 font-medium text-sm">Estratégia de Saída</h5>
+                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.exitStrategy}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.executionPlan.monitoringPoints && (
+                    <div className="space-y-2">
+                      <h5 className="text-green-300 font-medium text-sm">Pontos de Monitoramento</h5>
+                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.monitoringPoints}</p>
+                    </div>
+                  )}
+                  
+                  {analysis.executionPlan.timeHorizon && (
+                    <div className="space-y-2">
+                      <h5 className="text-green-300 font-medium text-sm">Horizonte Temporal</h5>
+                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.timeHorizon}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Reasoning - Enhanced */}
             <div className="bg-gray-800 rounded-lg p-4">
               <h4 className="font-semibold text-white mb-2">Análise Detalhada</h4>
-              <p className="text-gray-300 text-sm leading-relaxed">{analysis.reasoning}</p>
+              <div className="prose prose-sm max-w-none">
+                <p className="text-gray-300 text-sm leading-relaxed whitespace-pre-line">{analysis.reasoning}</p>
+              </div>
             </div>
 
             {/* Action Button */}
