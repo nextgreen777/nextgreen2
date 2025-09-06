@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { HelpCircle } from "lucide-react";
-import chartExampleImage from '@assets/chart-example.png';
+import chartExampleImage from '@assets/generated_images/Clean_trading_chart_example_7ff3fb4d.png';
 
 export function ChartHelpModal() {
   const [isOpen, setIsOpen] = useState(false);
@@ -112,7 +112,7 @@ export function ChartHelpModal() {
               <li>• Use imagens de boa qualidade e resolução</li>
               <li>• Evite gráficos muito "zoomed" ou muito amplos</li>
               <li>• Prefira plataformas populares (MT4, MT5, TradingView)</li>
-              <li>• Certifique-se que não há sobreposições ou pop-ups na tela</li>
+              <li>• Remova elementos desnecessários: Capture apenas a área do gráfico, sem barras de navegação, menus ou taskbars</li>
               <li>• A análise funciona melhor com pelo menos 20-30 velas visíveis</li>
             </ul>
           </div>
