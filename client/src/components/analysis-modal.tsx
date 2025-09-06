@@ -354,45 +354,6 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
             )}
 
-            {/* Execution Plan Section */}
-            {analysis.executionPlan && (
-              <div className="bg-gradient-to-br from-green-900/20 to-green-800/20 border border-green-700/30 rounded-lg p-3 sm:p-4 space-y-3 sm:space-y-4">
-                <div className="flex items-center gap-2 mb-3">
-                  <Clock className="w-5 h-5 text-green-400" />
-                  <h4 className="font-semibold text-sm sm:text-base text-white">Plano de Execução</h4>
-                </div>
-                
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4">
-                  {analysis.executionPlan.entryConditions && (
-                    <div className="space-y-2">
-                      <h5 className="text-green-300 font-medium text-sm">Condições de Entrada</h5>
-                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.entryConditions}</p>
-                    </div>
-                  )}
-                  
-                  {analysis.executionPlan.exitStrategy && (
-                    <div className="space-y-2">
-                      <h5 className="text-green-300 font-medium text-sm">Estratégia de Saída</h5>
-                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.exitStrategy}</p>
-                    </div>
-                  )}
-                  
-                  {analysis.executionPlan.monitoringPoints && (
-                    <div className="space-y-2">
-                      <h5 className="text-green-300 font-medium text-sm">Pontos de Monitoramento</h5>
-                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.monitoringPoints}</p>
-                    </div>
-                  )}
-                  
-                  {analysis.executionPlan.timeHorizon && (
-                    <div className="space-y-2">
-                      <h5 className="text-green-300 font-medium text-sm">Horizonte Temporal</h5>
-                      <p className="text-gray-300 text-sm leading-relaxed bg-gray-800/30 p-3 rounded">{analysis.executionPlan.timeHorizon}</p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
 
             {/* Reasoning - Enhanced */}
             <div className="bg-gray-800 rounded-lg p-3 sm:p-4">
