@@ -150,8 +150,8 @@ export default function AdminUsers() {
       setSelectedUser(null);
       setEditForm({ name: "", email: "", phone: "", planId: "", password: "" });
       
-      // NÃO alterar o searchTerm aqui - manter o filtro existente
-      fetchData();
+      // Force reload data by refetching from server
+      await fetchData();
     } catch (error: any) {
       toast({
         title: "Erro",

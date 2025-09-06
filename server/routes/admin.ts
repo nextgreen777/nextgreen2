@@ -37,9 +37,6 @@ adminRouter.patch("/users/:userId", async (req, res) => {
     const { userId } = req.params;
     const updates = req.body;
     
-    console.log("🔧 PATCH /users/:userId - Dados recebidos:");
-    console.log("📝 UserID:", userId);
-    console.log("📝 Updates:", JSON.stringify(updates, null, 2));
 
     // If password is being updated, hash it
     if (updates.password && updates.password.trim() !== "") {
@@ -69,12 +66,9 @@ adminRouter.patch("/users/:userId", async (req, res) => {
       }
     }
 
-    console.log("💾 Chamando storage.updateUser com:", JSON.stringify(updates, null, 2));
     const updatedUser = await storage.updateUser(userId, updates);
-    console.log("✅ Usuário atualizado:", updatedUser ? "Sucesso" : "Falhou");
 
     if (!updatedUser) {
-      console.error("❌ Usuário não encontrado:", userId);
       return res.status(404).json({ error: "User not found" });
     }
 
