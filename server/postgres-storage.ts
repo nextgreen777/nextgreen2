@@ -154,12 +154,24 @@ export class PostgresStorage implements IStorage {
 
     // Insert default plans (if they don't exist)
     await sql`
-      INSERT INTO plans (id, name, price, features, analysis_limit, request_limit, has_ai_access)
+      INSERT INTO plans (id, name, price, features, analysis_limit, request_limit, has_ai_access, has_journal_access, has_educational_access, has_chat_access)
       VALUES 
-        ('plan-free', 'Gratuito', 0.00, '["5 análises de gráfico por mês"]', 5, 5, true),
-        ('plan-monthly', 'Mensal', 97.80, '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte básico"]', NULL, 3000, true),
-        ('plan-semester', 'Semestral', 539.00, '["20.000 requisições por período", "Análise IA de gráficos", "Chat integrado com GPT", "Suporte prioritário"]', NULL, 20000, true)
+        ('plan-free', 'Gratuito', 0.00, '["5 análises de gráfico por mês"]', 5, 5, true, false, false, false),
+        ('plan-monthly', 'Mensal', 97.80, '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Suporte básico"]', NULL, 3000, true, true, true, true),
+        ('plan-semester', 'Semestral', 539.00, '["20.000 requisições por período", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Conteúdo educativo", "Suporte prioritário"]', NULL, 20000, true, true, true, true)
       ON CONFLICT (id) DO NOTHING
+    `;
+
+    // Update existing plans to add journal access for paid plans
+    await sql`
+      UPDATE plans 
+      SET has_journal_access = true, has_educational_access = true, has_chat_access = true,
+          features = CASE 
+            WHEN id = 'plan-monthly' THEN '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Suporte básico"]'::jsonb
+            WHEN id = 'plan-semester' THEN '["20.000 requisições por período", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Conteúdo educativo", "Suporte prioritário"]'::jsonb
+            ELSE features
+          END
+      WHERE id IN ('plan-monthly', 'plan-semester')
     `;
 
     // Insert admin user (if they don't exist)
