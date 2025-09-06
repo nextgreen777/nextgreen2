@@ -226,6 +226,7 @@ export class MemStorage implements IStorage {
       defaultBalance: insertUser.defaultBalance || "10000",
       tradingStyle: insertUser.tradingStyle || "swing",
       isActive: insertUser.isActive ?? true,
+      phone: insertUser.phone || null,
       createdAt: new Date(),
     };
     this.users.set(id, user);
