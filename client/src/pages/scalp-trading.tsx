@@ -109,6 +109,11 @@ export default function ScalpTrading() {
 
   const handleAnalyze = () => {
     if (selectedFile) {
+      // Check if user can analyze before processing
+      if (!canAnalyze()) {
+        setShowUpgradeModal(true);
+        return;
+      }
       analysisMutation.mutate(selectedFile);
     }
   };
