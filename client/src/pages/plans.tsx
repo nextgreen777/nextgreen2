@@ -10,6 +10,7 @@ import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { format, addDays, differenceInDays, differenceInHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { calculateDaysRemaining, formatDaysRemaining, getPlanStatus } from "@/utils/plan-utils";
 import { useEffect } from "react";
 
 export default function Plans() {
@@ -32,7 +33,16 @@ export default function Plans() {
 
   // Calculate next billing date based on plan cycle
   const getNextBillingDate = () => {
-    if (!currentPlan || !user?.planStartDate) return "";
+    if (!currentPlan) return "";
+    
+    // If no start date, show billing cycle info
+    if (!user?.planStartDate) {
+      const cycleType = (currentPlan as any)?.cycleType || "mensal";
+      if (cycleType === "mensal") return "Renovação mensal";
+      if (cycleType === "semestral") return "Renovação semestral";
+      if (cycleType === "anual") return "Renovação anual";
+      return "Conforme ciclo do plano";
+    }
     
     const startDate = new Date(user.planStartDate);
     const nextDate = addDays(startDate, (currentPlan as any)?.cycleDays || 30);
@@ -40,40 +50,49 @@ export default function Plans() {
     return format(nextDate, "dd 'de' MMMM, yyyy", { locale: ptBR });
   };
 
-  // Calculate remaining time for current plan
+  // Calculate remaining time for current plan - using same logic as admin panel
   const getRemainingTime = () => {
     // For free plan users, show "Ilimitado"
     if (!currentPlan) return "Ilimitado";
     
-    // If user has a plan but no start date, assume it's active indefinitely
-    if (!user?.planStartDate) {
-      return "Ativo";
+    // Check if user has plan expiration date (like admin panel does)
+    if (user?.planExpiresAt) {
+      const planStatus = getPlanStatus(user.planExpiresAt);
+      return formatDaysRemaining(calculateDaysRemaining(user.planExpiresAt));
     }
     
-    try {
-      const startDate = new Date(user.planStartDate);
+    // Fallback: calculate from start date if available
+    if (user?.planStartDate) {
       const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const startDate = new Date(user.planStartDate);
       const endDate = addDays(startDate, cycleDays);
       const now = new Date();
       
-      // Check if dates are valid
-      if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
-        return "Ativo";
+      if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
+        const daysRemaining = differenceInDays(endDate, now);
+        
+        if (daysRemaining < 0) return "Expirado";
+        if (daysRemaining === 0) {
+          const hoursRemaining = differenceInHours(endDate, now);
+          return hoursRemaining > 0 ? `${hoursRemaining}h restantes` : "Expira hoje";
+        }
+        if (daysRemaining === 1) return "1 dia restante";
+        return `${daysRemaining} dias restantes`;
       }
-      
-      const daysRemaining = differenceInDays(endDate, now);
-      
-      if (daysRemaining < 0) return "Expirado";
-      if (daysRemaining === 0) {
-        const hoursRemaining = differenceInHours(endDate, now);
-        return hoursRemaining > 0 ? `${hoursRemaining}h restantes` : "Expira hoje";
-      }
-      if (daysRemaining === 1) return "1 dia restante";
-      return `${daysRemaining} dias restantes`;
-    } catch (error) {
-      console.error("Error calculating remaining time:", error);
-      return "Ativo";
     }
+    
+    // Last fallback: show cycle info
+    const cycleType = (currentPlan as any)?.cycleType || "mensal";
+    const cycleDays = (currentPlan as any)?.cycleDays || 30;
+    
+    if (cycleType === "mensal") {
+      return "Ciclo de 30 dias";
+    } else if (cycleType === "semestral") {
+      return "Ciclo de 180 dias";
+    } else if (cycleType === "anual") {
+      return "Ciclo de 365 dias";
+    }
+    return `Ciclo de ${cycleDays} dias`;
   };
 
   // Get plan display name and price in BRL
