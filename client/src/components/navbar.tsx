@@ -30,7 +30,7 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
           <img 
             src={logoUrl} 
             alt="NEXTGREEN Logo" 
-            className="h-8 w-auto"
+            className="h-12 w-auto"
           />
         </div>
         
