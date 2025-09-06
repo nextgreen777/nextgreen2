@@ -43,9 +43,10 @@ adminRouter.patch("/users/:userId", async (req, res) => {
       delete updates.password; // Remove password from updates object
     }
 
-    // Handle planId updates - convert empty string to null for free plan
-    if (updates.planId === "" || updates.planId === "none") {
-      updates.planId = null;
+    // Handle planId updates - clean handling for free plan
+    if (updates.planId === "" || updates.planId === "none" || updates.planId === null) {
+      // For free plan, completely remove planId and clear plan-related fields
+      delete updates.planId; // Remove the field entirely to avoid foreign key issues
       updates.planStartDate = null;
       updates.planExpiresAt = null;
       updates.requestsUsed = 0;
