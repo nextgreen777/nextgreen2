@@ -135,9 +135,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User statistics route (protected)
   app.get("/api/statistics/:userId", requireAuth, requireUserOwnership("userId"), async (req, res) => {
     try {
-      const statistics = await storage.getUserStatistics(req.params.userId);
+      // Basic statistics from existing data
+      const analyses = await storage.getChartAnalyses(req.params.userId);
+      const journals = await storage.getTradeJournals(req.params.userId);
+      
+      const statistics = {
+        totalAnalyses: analyses.length,
+        totalTrades: journals.length,
+        winRate: journals.length > 0 ? (journals.filter(j => j.result && parseFloat(j.result.toString()) > 0).length / journals.length * 100).toFixed(1) : "0",
+        averageConfidence: analyses.length > 0 ? (analyses.reduce((sum, a) => sum + (a.confidence || 0), 0) / analyses.length).toFixed(1) : "0"
+      };
+      
       res.json(statistics);
     } catch (error) {
+      console.error("Statistics error:", error);
       res.status(500).json({ message: "Failed to get user statistics" });
     }
   });
@@ -201,6 +212,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // User limits are already checked by checkAnalysisLimit middleware
       const user = req.user;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
 
       const tradingType = req.body.type || "swing";
       
@@ -263,18 +277,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pattern: aiAnalysis.pattern,
         recommendation: aiAnalysis.signal,
         entryPrice: extractPriceFromRange(aiAnalysis.entryZone),
-        stopLoss: extractPriceFromRange(aiAnalysis.stopLoss),
-        takeProfit: extractPriceFromRange(aiAnalysis.takeProfit),
-        riskReward: aiAnalysis.riskReward ? parseFloat(String(aiAnalysis.riskReward)) : null
+        stopLoss: extractPriceFromRange(aiAnalysis.keyLevels?.support),
+        takeProfit: extractPriceFromRange(aiAnalysis.keyLevels?.resistance),
+        riskReward: null
       };
 
       const validatedData = insertChartAnalysisSchema.parse(analysisData);
       const analysis = await storage.createChartAnalysis(validatedData);
       
       // Increment request count after successful analysis
-      await storage.updateUser(user.id, {
-        requestsUsed: (user.requestsUsed || 0) + 1
-      });
+      if (user?.id) {
+        await storage.updateUser(user.id, {
+          requestsUsed: (user.requestsUsed || 0) + 1
+        });
+      }
 
       res.status(201).json({
         ...analysis,
