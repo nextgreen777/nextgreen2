@@ -113,6 +113,33 @@ export const learningProgress = pgTable("learning_progress", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// Pending purchases from Kirvano webhooks (before user registration)
+export const pendingPurchases = pgTable("pending_purchases", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  // Customer info from webhook
+  customerEmail: text("customer_email").notNull().unique(),
+  customerName: text("customer_name").notNull(),
+  customerDocument: text("customer_document"),
+  customerPhone: text("customer_phone"),
+  // Purchase info from webhook
+  saleId: text("sale_id").notNull(),
+  checkoutId: text("checkout_id").notNull(),
+  totalPrice: text("total_price").notNull(),
+  paymentMethod: text("payment_method").notNull(),
+  // Plan info
+  planType: text("plan_type").notNull(), // 'plan-monthly', 'plan-semester'
+  purchaseType: text("purchase_type").notNull(), // 'ONE_TIME', 'RECURRING'
+  chargeFrequency: text("charge_frequency"), // 'MONTHLY', 'ANNUALLY'
+  nextChargeDate: timestamp("next_charge_date"),
+  // Webhook data
+  webhookData: jsonb("webhook_data"), // Full webhook payload for reference
+  // Status
+  isProcessed: boolean("is_processed").default(false), // If user registered and plan activated
+  processedAt: timestamp("processed_at"),
+  processedUserId: varchar("processed_user_id").references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Request usage tracking table
 export const requestUsage = pgTable("request_usage", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -304,6 +331,13 @@ export const insertFileUploadSchema = createInsertSchema(fileUploads).omit({
   createdAt: true,
 });
 
+export const insertPendingPurchaseSchema = createInsertSchema(pendingPurchases).omit({
+  id: true,
+  createdAt: true,
+  processedAt: true,
+  processedUserId: true,
+});
+
 // Types
 export type Plan = typeof plans.$inferSelect;
 export type InsertPlan = z.infer<typeof insertPlanSchema>;
@@ -335,3 +369,5 @@ export type Notification = typeof notifications.$inferSelect;
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type FileUpload = typeof fileUploads.$inferSelect;
 export type InsertFileUpload = z.infer<typeof insertFileUploadSchema>;
+export type PendingPurchase = typeof pendingPurchases.$inferSelect;
+export type InsertPendingPurchase = z.infer<typeof insertPendingPurchaseSchema>;
