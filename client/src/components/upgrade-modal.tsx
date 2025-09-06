@@ -26,10 +26,10 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
         <div className="p-6">
           <div className="text-center mb-8">
             <div className="text-lg text-gray-300 mb-4">
-              Você utilizou todas as suas <span className="font-bold text-primary">5 análises gratuitas</span>!
+              Você utilizou todas as suas <span className="font-bold text-primary">2 análises gratuitas</span>!
             </div>
             <div className="text-gray-400">
-              Faça upgrade para continuar analisando seus gráficos com nossa IA avançada.
+              Faça upgrade para continuar analisando seus gráficos com nossa IA avançada e desbloquear recursos exclusivos.
             </div>
           </div>
 
@@ -194,8 +194,15 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
             </Button>
           </div>
 
-          <div className="text-center mt-6 text-sm text-gray-500">
-            💳 Pagamento 100% seguro • 🔄 Cancele a qualquer momento
+          <div className="text-center mt-6 space-y-2">
+            <div className="text-sm text-gray-500">
+              💳 Pagamento 100% seguro • 🔄 Cancele a qualquer momento
+            </div>
+            <div className="text-xs text-gray-600 border-t border-gray-700 pt-4 mt-4">
+              © 2025 NEXTGREEN - Plataforma de Trading com IA.<br/>
+              Todos os direitos reservados. Desenvolvido para traders profissionais.<br/>
+              CNPJ: 00.000.000/0001-00 | Suporte: suporte@nextgreen.com.br
+            </div>
           </div>
         </div>
       </DialogContent>
