@@ -61,7 +61,7 @@ export class MemStorage implements IStorage {
       price: "0.00",
       features: ["5 análises de gráfico por mês"],
       analysisLimit: 5,
-      requestLimit: 100, // Very limited requests
+      requestLimit: 5, // Only 5 requests total
       cycleType: "mensal",
       cycleDays: 30,
       hasJournalAccess: false,
