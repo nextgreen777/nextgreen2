@@ -156,7 +156,7 @@ export default function SwingTrading() {
       enabled: !!userId
     });
 
-    const filteredAnalyses = analyses?.filter((analysis: any) => analysis.type === tradingType) || [];
+    const filteredAnalyses = (Array.isArray(analyses) ? analyses : []).filter((analysis: any) => analysis.type === tradingType);
 
     if (isLoading) {
       return (
