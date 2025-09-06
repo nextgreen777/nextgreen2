@@ -44,6 +44,7 @@ export interface IStorage {
   createPendingPurchase(purchase: InsertPendingPurchase): Promise<PendingPurchase>;
   getPendingPurchaseByEmail(email: string): Promise<PendingPurchase | undefined>;
   markPendingPurchaseAsProcessed(id: string, userId: string): Promise<void>;
+  getAllPendingPurchases(): Promise<PendingPurchase[]>;
   
   // Analysis count for limits
   getAnalysisCount(userId: string, cycleStart: Date): Promise<number>;
@@ -535,6 +536,11 @@ export class MemStorage implements IStorage {
       purchase.processedUserId = userId;
       this.pendingPurchases.set(id, purchase);
     }
+  }
+
+  async getAllPendingPurchases(): Promise<PendingPurchase[]> {
+    return Array.from(this.pendingPurchases.values())
+      .sort((a, b) => (b.createdAt?.getTime() || 0) - (a.createdAt?.getTime() || 0));
   }
 }
 

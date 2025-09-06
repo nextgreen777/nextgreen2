@@ -386,4 +386,9 @@ export class PostgresStorage implements IStorage {
       })
       .where(eq(pendingPurchases.id, id));
   }
+
+  async getAllPendingPurchases(): Promise<PendingPurchase[]> {
+    return await this.db.select().from(pendingPurchases)
+      .orderBy(desc(pendingPurchases.createdAt));
+  }
 }

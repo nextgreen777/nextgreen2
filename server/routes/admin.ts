@@ -394,6 +394,78 @@ adminRouter.get('/export/users', async (req, res) => {
   }
 });
 
+// Get webhook data for admin webhook page
+adminRouter.get('/webhook', async (req, res) => {
+  try {
+    // Get all pending purchases from database with full data
+    const purchases = await (storage as any).getAllPendingPurchases() || [];
+    
+    // Transform data for frontend display
+    const webhookData = purchases.map((purchase: any) => ({
+      id: purchase.id,
+      customerName: purchase.customerName,
+      customerEmail: purchase.customerEmail,
+      customerPhone: purchase.customerPhone || null,
+      customerDocument: purchase.customerDocument || null,
+      saleId: purchase.saleId,
+      checkoutId: purchase.checkoutId,
+      totalPrice: purchase.totalPrice,
+      paymentMethod: purchase.paymentMethod,
+      planType: purchase.planType,
+      chargeFrequency: purchase.chargeFrequency,
+      nextChargeDate: purchase.nextChargeDate,
+      purchaseType: purchase.purchaseType,
+      isProcessed: purchase.isProcessed,
+      processedAt: purchase.processedAt,
+      processedUserId: purchase.processedUserId,
+      createdAt: purchase.createdAt,
+      webhookData: purchase.webhookData
+    }));
+    
+    res.json({ webhooks: webhookData });
+  } catch (error) {
+    console.error("Error fetching webhook data:", error);
+    res.status(500).json({ error: "Failed to fetch webhook data" });
+  }
+});
+
+// Export webhook data in CSV/XLSX format
+adminRouter.get('/webhook/export', async (req, res) => {
+  try {
+    const format = req.query.format || 'csv';
+    
+    // Get all pending purchases from database
+    const purchases = await (storage as any).getAllPendingPurchases() || [];
+    
+    if (format === 'csv') {
+      // Create CSV header
+      const csvHeader = 'customer_email,customer_name,customer_phone,customer_document,sale_id,total_price,payment_method,plan_type,charge_frequency,purchase_type,is_processed,created_at\n';
+      
+      // Create CSV rows
+      const csvRows = purchases.map((purchase: any) => {
+        const phone = purchase.customerPhone || '';
+        const document = purchase.customerDocument || '';
+        const createdAt = purchase.createdAt ? new Date(purchase.createdAt).toISOString() : '';
+        
+        return `"${purchase.customerEmail}","${purchase.customerName}","${phone}","${document}","${purchase.saleId}","${purchase.totalPrice}","${purchase.paymentMethod}","${purchase.planType}","${purchase.chargeFrequency || ''}","${purchase.purchaseType || ''}",${purchase.isProcessed},"${createdAt}"`;
+      }).join('\n');
+      
+      const csvContent = csvHeader + csvRows;
+      
+      // Set headers for file download
+      res.setHeader('Content-Type', 'text/csv');
+      res.setHeader('Content-Disposition', 'attachment; filename="webhook_data.csv"');
+      res.send(csvContent);
+    } else {
+      res.status(400).json({ error: 'Only CSV format is supported currently' });
+    }
+    
+  } catch (error) {
+    console.error("Error exporting webhook data:", error);
+    res.status(500).json({ error: "Failed to export webhook data" });
+  }
+});
+
 // Export pending purchases data (CSV format)
 adminRouter.get('/export/purchases', async (req, res) => {
   try {
