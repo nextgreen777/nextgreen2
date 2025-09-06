@@ -10,7 +10,9 @@ export function useMetaPixel(pixelId?: string) {
   useEffect(() => {
     const realPixelId = pixelId || import.meta.env.VITE_META_PIXEL_ID || '974478474805521';
     metaPixel.initialize(realPixelId);
-    console.log('Meta Pixel inicializado via hook com ID:', realPixelId);
+    if (import.meta.env.DEV) {
+      console.log('Meta Pixel inicializado via hook com ID:', realPixelId);
+    }
   }, [pixelId]);
 
   // Track page views automaticamente

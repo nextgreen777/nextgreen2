@@ -69,7 +69,9 @@ export class MetaPixelService {
     }
 
     if (!this.pixelId) {
-      console.warn('Meta Pixel ID não configurado');
+      if (import.meta.env.DEV) {
+        console.warn('Meta Pixel ID não configurado');
+      }
       return;
     }
 
@@ -107,7 +109,9 @@ export class MetaPixelService {
     window.fbq('init', this.pixelId);
     window.fbq('track', 'PageView');
 
-    console.log('Meta Pixel inicializado:', this.pixelId);
+    if (import.meta.env.DEV) {
+      console.log('Meta Pixel inicializado:', this.pixelId);
+    }
   }
 
   // Capturar parâmetros UTM da URL
@@ -129,7 +133,9 @@ export class MetaPixelService {
   // Enviar evento para Meta Pixel e Conversions API
   async trackEvent(event: MetaPixelEvent): Promise<void> {
     if (!this.pixelId) {
-      console.warn('Meta Pixel não inicializado');
+      if (import.meta.env.DEV) {
+        console.warn('Meta Pixel não inicializado');
+      }
       return;
     }
 
@@ -141,7 +147,9 @@ export class MetaPixelService {
       await this.trackConversionEvent(event);
 
     } catch (error) {
-      console.error('Erro ao rastrear evento:', error);
+      if (import.meta.env.DEV) {
+        console.error('Erro ao rastrear evento:', error);
+      }
     }
   }
 
@@ -165,7 +173,9 @@ export class MetaPixelService {
     );
 
     window.fbq('track', eventName, cleanData);
-    console.log('Meta Pixel Event:', eventName, cleanData);
+    if (import.meta.env.DEV) {
+      console.log('Meta Pixel Event:', eventName, cleanData);
+    }
   }
 
   // Tracking no backend via Conversions API
@@ -190,9 +200,13 @@ export class MetaPixelService {
         throw new Error(`Erro na Conversions API: ${response.status}`);
       }
 
-      console.log('Conversion API Event enviado');
+      if (import.meta.env.DEV) {
+        console.log('Conversion API Event enviado');
+      }
     } catch (error) {
-      console.error('Erro na Conversions API:', error);
+      if (import.meta.env.DEV) {
+        console.error('Erro na Conversions API:', error);
+      }
     }
   }
 
