@@ -147,7 +147,30 @@ export class MemStorage implements IStorage {
     this.plans.set(semesterPlan.id, semesterPlan);
     this.plans.set(annualPlan.id, annualPlan);
 
-    // Reset all users to free plan - start fresh
+    // Create admin user
+    const adminUser: User = {
+      id: "admin-user-id-123",
+      email: "admin@teste.com",
+      name: "Administrator",
+      phone: "+5511999999999",
+      passwordHash: "$2a$12$rOe3CJT3QlmUPCnV2J8ZSOpqeQgS3dIYJHIlDmOgDwgwq3Gq6Z8nO", // admin123 hashed
+      role: "ADMIN",
+      planId: null,
+      language: "pt",
+      timezone: "UTC-3",
+      currency: "BRL",
+      defaultRisk: "1.25",
+      defaultBalance: "10000",
+      tradingStyle: "swing",
+      isActive: true,
+      requestsUsed: 0,
+      cycleStartDate: new Date(),
+      planStartDate: new Date(),
+      createdAt: new Date(),
+    };
+    this.users.set(adminUser.id, adminUser);
+
+    // Create regular user - start fresh
     const currentUser: User = {
       id: "fd7a181a-6a3a-4315-8e7b-8b0ab2d8e079",
       email: "user@example.com",
