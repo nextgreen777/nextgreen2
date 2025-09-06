@@ -29,8 +29,8 @@ interface SidebarItem {
 
 const getTradingTools = (t: (key: string) => string): SidebarItem[] => [
   { id: "dashboard", title: t("nav.dashboard"), icon: LayoutDashboard, path: "/dashboard" },
-  { id: "swing", title: t("nav.swingTrading"), icon: TrendingUp, path: "/swing-trading" },
   { id: "scalp", title: t("nav.scalpTrading"), icon: Activity, path: "/scalp-trading" },
+  { id: "swing", title: t("nav.swingTrading"), icon: TrendingUp, path: "/swing-trading" },
   { id: "financial", title: t("nav.financialManager"), icon: Calculator, path: "/gestao" },
 ];
 
