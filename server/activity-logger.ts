@@ -22,8 +22,8 @@ interface OpenAIUsage {
 }
 
 class ActivityLogger {
-  private activities: ActivityLog[] = [];
-  private openAIUsage: OpenAIUsage[] = [];
+  public activities: ActivityLog[] = [];
+  public openAIUsage: OpenAIUsage[] = [];
   private maxActivities = 1000; // Keep last 1000 activities
   private maxOpenAIEntries = 500; // Keep last 500 OpenAI requests
 
