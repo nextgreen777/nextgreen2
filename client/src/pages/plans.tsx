@@ -55,10 +55,44 @@ export default function Plans() {
     // For free plan users, show "Ilimitado"
     if (!currentPlan) return "Ilimitado";
     
+    // Debug logs to see what data we have
+    console.log("=== DEBUG TEMPO RESTANTE ===");
+    console.log("User planExpiresAt:", user?.planExpiresAt);
+    console.log("User planStartDate:", user?.planStartDate);
+    console.log("User createdAt:", user?.createdAt);
+    console.log("Current plan:", currentPlan);
+    
     // Check if user has plan expiration date (like admin panel does)
     if (user?.planExpiresAt) {
       const planStatus = getPlanStatus(user.planExpiresAt);
+      console.log("Using planExpiresAt - Status:", planStatus);
       return formatDaysRemaining(calculateDaysRemaining(user.planExpiresAt));
+    }
+    
+    // For active plans without expiration date, calculate from creation date + cycle
+    if (user?.createdAt && currentPlan) {
+      const cycleDays = (currentPlan as any)?.cycleDays || 30;
+      const createdDate = new Date(user.createdAt);
+      const endDate = addDays(createdDate, cycleDays);
+      const now = new Date();
+      
+      console.log("Using createdAt calculation:");
+      console.log("Created date:", createdDate);
+      console.log("End date:", endDate);
+      console.log("Cycle days:", cycleDays);
+      
+      if (!isNaN(createdDate.getTime()) && !isNaN(endDate.getTime())) {
+        const daysRemaining = differenceInDays(endDate, now);
+        console.log("Days remaining:", daysRemaining);
+        
+        if (daysRemaining < 0) return "Expirado";
+        if (daysRemaining === 0) {
+          const hoursRemaining = differenceInHours(endDate, now);
+          return hoursRemaining > 0 ? `${hoursRemaining}h restantes` : "Expira hoje";
+        }
+        if (daysRemaining === 1) return "1 dia restante";
+        return `${daysRemaining} dias restantes`;
+      }
     }
     
     // Fallback: calculate from start date if available
@@ -68,8 +102,13 @@ export default function Plans() {
       const endDate = addDays(startDate, cycleDays);
       const now = new Date();
       
+      console.log("Using planStartDate calculation:");
+      console.log("Start date:", startDate);
+      console.log("End date:", endDate);
+      
       if (!isNaN(startDate.getTime()) && !isNaN(endDate.getTime())) {
         const daysRemaining = differenceInDays(endDate, now);
+        console.log("Days remaining from start:", daysRemaining);
         
         if (daysRemaining < 0) return "Expirado";
         if (daysRemaining === 0) {
@@ -82,6 +121,7 @@ export default function Plans() {
     }
     
     // Last fallback: show cycle info
+    console.log("Using fallback - cycle info");
     const cycleType = (currentPlan as any)?.cycleType || "mensal";
     const cycleDays = (currentPlan as any)?.cycleDays || 30;
     
