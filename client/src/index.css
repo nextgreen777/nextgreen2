@@ -145,6 +145,11 @@
   @apply border-primary bg-primary bg-opacity-10;
 }
 
+.upload-zone.paste-active {
+  @apply border-green-500 bg-green-500 bg-opacity-10 scale-105;
+  transition: all 0.3s ease;
+}
+
 /* Custom scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

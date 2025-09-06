@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Upload, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +19,7 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
   const [dragActive, setDragActive] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [pasteActive, setPasteActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleDrag = (e: React.DragEvent) => {
@@ -72,6 +73,35 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
     }
   };
 
+  const handlePaste = async (e: ClipboardEvent) => {
+    e.preventDefault();
+    setPasteActive(true);
+    
+    const items = e.clipboardData?.items;
+    if (!items) {
+      setPasteActive(false);
+      return;
+    }
+
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (item.type.indexOf('image') !== -1) {
+        const blob = item.getAsFile();
+        if (blob) {
+          // Convert blob to File with a proper name
+          const file = new File([blob], `screenshot-${Date.now()}.png`, {
+            type: blob.type,
+            lastModified: Date.now()
+          });
+          handleFileSelect(file);
+        }
+        break;
+      }
+    }
+    
+    setTimeout(() => setPasteActive(false), 300);
+  };
+
   const clearFile = () => {
     setSelectedFile(null);
     setPreview(null);
@@ -79,6 +109,21 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
       fileInputRef.current.value = "";
     }
   };
+
+  // Add paste event listener
+  useEffect(() => {
+    const handleGlobalPaste = (e: ClipboardEvent) => {
+      // Only handle paste if we're not in preview mode and the target is not an input
+      if (!preview && (!e.target || !(e.target as HTMLElement).matches('input, textarea'))) {
+        handlePaste(e);
+      }
+    };
+
+    document.addEventListener('paste', handleGlobalPaste);
+    return () => {
+      document.removeEventListener('paste', handleGlobalPaste);
+    };
+  }, [preview]);
 
   if (preview) {
     return (
@@ -140,7 +185,7 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
       </div>
       
       <div
-        className={`upload-zone ${dragActive ? "drag-over" : ""}`}
+        className={`upload-zone ${dragActive ? "drag-over" : ""} ${pasteActive ? "paste-active" : ""}`}
         onDragEnter={handleDrag}
         onDragLeave={handleDrag}
         onDragOver={handleDrag}
@@ -151,6 +196,9 @@ export function ChartUpload({ onFileSelect, onAnalyze, isAnalyzing = false, canA
         <h3 className="text-lg font-semibold mb-2">{t("chartUpload.title")}</h3>
       <p className="text-gray-400 mb-4">
         {t("chartUpload.dragDrop")}
+      </p>
+      <p className="text-sm text-blue-400 mb-4">
+        {t("chartUpload.pasteTip")}
       </p>
       <input
         ref={fileInputRef}

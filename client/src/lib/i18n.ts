@@ -2130,6 +2130,11 @@ export const translations: Translations = {
     en: "Analyze Chart",
     pt: "Analisar Gráfico",
     es: "Analizar Gráfico"
+  },
+  "chartUpload.pasteTip": {
+    en: "💡 Tip: You can also paste (Ctrl+V) a copied image!",
+    pt: "💡 Dica: Você também pode colar (Ctrl+V) uma imagem copiada!",
+    es: "💡 Consejo: ¡También puedes pegar (Ctrl+V) una imagen copiada!"
   }
 };
 
