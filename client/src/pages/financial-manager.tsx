@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -128,18 +128,39 @@ export default function FinancialManager() {
     }
   };
 
-  // Dados para o gráfico de projeção
-  const generateProjectionData = (): ProjectionData[] => {
+  // Dados para o gráfico de projeção - recalculados quando período ou configurações mudam
+  const projectionData = useMemo((): ProjectionData[] => {
     const data: ProjectionData[] = [];
     let currentBalance = settings.balance;
     const dailyProfit = calculations.dailyProfitProjection();
     
-    // Gerar mais pontos para uma curva mais suave
-    const periods = selectedPeriod === "7 Dias" ? 7 : selectedPeriod === "1 Mês" ? 30 : 365;
-    const dataPoints = selectedPeriod === "7 Dias" ? 7 : selectedPeriod === "1 Mês" ? 30 : 52; // 52 semanas para o ano
+    // Mapear períodos corretamente
+    let dataPoints: number;
+    let incrementType: string;
+    
+    switch (selectedPeriod) {
+      case "7 Dias":
+        dataPoints = 7;
+        incrementType = "daily";
+        break;
+      case "1 Mês":
+        dataPoints = 30;
+        incrementType = "daily";
+        break;
+      case "1 Ano":
+        dataPoints = 52; // 52 semanas
+        incrementType = "weekly";
+        break;
+      case "Todos":
+      default:
+        dataPoints = 52; // Default para 1 ano
+        incrementType = "weekly";
+        break;
+    }
     
     for (let i = 0; i <= dataPoints; i++) {
       let label = "";
+      
       if (selectedPeriod === "7 Dias") {
         label = i === 0 ? "Hoje" : `${i}d`;
       } else if (selectedPeriod === "1 Mês") {
@@ -150,13 +171,11 @@ export default function FinancialManager() {
       
       data.push({
         month: label,
-        balance: currentBalance
+        balance: Math.round(currentBalance * 100) / 100 // Arredondar para 2 casas decimais
       });
       
-      // Incremento baseado no período
-      if (selectedPeriod === "7 Dias") {
-        currentBalance += dailyProfit;
-      } else if (selectedPeriod === "1 Mês") {
+      // Incremento baseado no tipo
+      if (incrementType === "daily") {
         currentBalance += dailyProfit;
       } else {
         currentBalance += dailyProfit * 7; // 7 dias por semana
@@ -164,9 +183,7 @@ export default function FinancialManager() {
     }
     
     return data;
-  };
-
-  const projectionData = generateProjectionData();
+  }, [selectedPeriod, settings.balance, settings.riskProfile, autoConfig]);
 
   const handleBalanceChange = (value: string) => {
     const numValue = parseFloat(value) || 0;
@@ -450,7 +467,7 @@ export default function FinancialManager() {
                 </CardTitle>
                 {/* Botões de Período */}
                 <div className="flex gap-2 mt-4">
-                  {["7 Dias", "Todos", "1 Ano", "Mês Específico"].map((period) => (
+                  {["7 Dias", "1 Mês", "1 Ano", "Todos"].map((period) => (
                     <Button
                       key={period}
                       size="sm"
