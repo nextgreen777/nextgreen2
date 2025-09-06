@@ -175,26 +175,28 @@ export default function AdminDashboard() {
   const userGrowth = users.length > 0 ? ((users.length / Math.max(1, users.length)) * 100) : 0;
 
   return (
-    <div className="bg-gray-900 text-white min-h-screen flex">
-      <AdminSidebar />
-      
-      <div className="flex-1">
-        {/* Header */}
-        <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0">
-            <div className="flex items-center space-x-2 sm:space-x-3 ml-12 lg:ml-16">
-              <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-primary" />
-              <div>
-                <h1 className="text-lg sm:text-xl lg:text-2xl font-bold">Visão Geral</h1>
-                <p className="text-xs sm:text-sm text-gray-400">Dashboard administrativo</p>
+    <div className="bg-gray-900 text-white min-h-screen w-full overflow-x-hidden">
+      {/* Mobile: Stack layout, Desktop: Sidebar layout */}
+      <div className="lg:flex lg:h-screen">
+        <AdminSidebar />
+        
+        <div className="flex-1 w-full min-w-0 lg:overflow-y-auto">
+          {/* Header */}
+          <div className="surface-1 px-3 sm:px-4 lg:px-6 py-3 sm:py-4 border-b border-gray-700">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-0 w-full">
+              <div className="flex items-center space-x-2 sm:space-x-3 lg:ml-16 min-w-0">
+                <BarChart3 className="w-6 h-6 sm:w-8 sm:h-8 text-primary flex-shrink-0" />
+                <div className="min-w-0">
+                  <h1 className="text-lg sm:text-xl lg:text-2xl font-bold truncate">Visão Geral</h1>
+                  <p className="text-xs sm:text-sm text-gray-400 truncate">Dashboard administrativo</p>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-        
-        {/* Main Content */}
-        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
-          <div className="max-w-7xl mx-auto space-y-4 sm:space-y-6">
+          
+          {/* Main Content */}
+          <div className="p-3 sm:p-4 lg:p-6 lg:pl-20 w-full">
+            <div className="w-full max-w-none lg:max-w-7xl lg:mx-auto space-y-4 sm:space-y-6">
             
             {/* Stats Cards */}
             {stats && (
@@ -258,15 +260,15 @@ export default function AdminDashboard() {
             )}
 
             {/* Revenue and Activity Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <CreditCard className="w-5 h-5 mr-2 text-primary" />
-                    Rendimento por Plano
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 w-full">
+              <Card className="bg-card border-border w-full">
+                <CardHeader className="px-3 sm:px-6">
+                  <CardTitle className="text-lg sm:text-xl text-white flex items-center">
+                    <CreditCard className="w-5 h-5 mr-2 text-primary flex-shrink-0" />
+                    <span className="truncate">Rendimento por Plano</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="px-3 sm:px-6">
                   <div className="space-y-4">
                     {plans
                       .filter(plan => plan.userCount && plan.userCount > 0)
@@ -296,15 +298,15 @@ export default function AdminDashboard() {
                 </CardContent>
               </Card>
 
-              <Card className="bg-card border-border">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white flex items-center">
-                    <BarChart3 className="w-5 h-5 mr-2 text-primary" />
-                    Registros dos Últimos 7 Dias
+              <Card className="bg-card border-border w-full">
+                <CardHeader className="px-3 sm:px-6">
+                  <CardTitle className="text-lg sm:text-xl text-white flex items-center">
+                    <BarChart3 className="w-5 h-5 mr-2 text-primary flex-shrink-0" />
+                    <span className="truncate">Registros dos Últimos 7 Dias</span>
                   </CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={300}>
+                <CardContent className="px-3 sm:px-6">
+                  <ResponsiveContainer width="100%" height={250}>
                     <BarChart data={recentActivityData}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                       <XAxis dataKey="day" stroke="#9CA3AF" />
@@ -329,13 +331,13 @@ export default function AdminDashboard() {
             </div>
 
             {/* Plan Distribution & Quick Actions */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <Card className="bg-card border-border lg:col-span-1">
-                <CardHeader>
-                  <CardTitle className="text-xl text-white">Distribuição de Planos</CardTitle>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 w-full">
+              <Card className="bg-card border-border lg:col-span-1 w-full">
+                <CardHeader className="px-3 sm:px-6">
+                  <CardTitle className="text-lg sm:text-xl text-white truncate">Distribuição de Planos</CardTitle>
                 </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={250}>
+                <CardContent className="px-3 sm:px-6">
+                  <ResponsiveContainer width="100%" height={200}>
                     <PieChart>
                       <Pie
                         data={planDistribution}
@@ -366,43 +368,43 @@ export default function AdminDashboard() {
             </div>
 
             {/* Recent Users */}
-            <Card className="bg-card border-border">
-              <CardHeader>
-                <CardTitle className="text-xl text-white flex items-center justify-between">
-                  <span className="flex items-center">
-                    <Users className="w-5 h-5 mr-2 text-primary" />
-                    Usuários Recentes
+            <Card className="bg-card border-border w-full">
+              <CardHeader className="px-3 sm:px-6">
+                <CardTitle className="text-lg sm:text-xl text-white flex items-center justify-between">
+                  <span className="flex items-center min-w-0">
+                    <Users className="w-5 h-5 mr-2 text-primary flex-shrink-0" />
+                    <span className="truncate">Usuários Recentes</span>
                   </span>
                   <button
                     onClick={() => setLocation("/admin/users")}
-                    className="text-sm text-primary hover:text-primary/80 transition-colors"
+                    className="text-sm text-primary hover:text-primary/80 transition-colors flex-shrink-0 ml-2"
                   >
                     Ver todos →
                   </button>
                 </CardTitle>
               </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
+              <CardContent className="px-3 sm:px-6">
+                <div className="space-y-4 w-full">
                   {users.slice(0, 5).map((user) => {
                     const planName = plans.find(p => p.id === user.planId)?.name || "Gratuito";
                     return (
-                      <div key={user.id} className="flex items-center justify-between py-2 border-b border-gray-700 last:border-0">
-                        <div className="flex items-center space-x-3">
-                          <div className="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center">
-                            <span className="text-white font-medium">
+                      <div key={user.id} className="flex items-center justify-between py-2 border-b border-gray-700 last:border-0 w-full">
+                        <div className="flex items-center space-x-3 min-w-0 flex-1">
+                          <div className="w-10 h-10 bg-gray-600 rounded-full flex items-center justify-center flex-shrink-0">
+                            <span className="text-white font-medium text-sm">
                               {user.name.charAt(0).toUpperCase()}
                             </span>
                           </div>
-                          <div>
-                            <p className="font-medium text-white">{user.name}</p>
-                            <p className="text-sm text-gray-400">{user.email}</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-medium text-white text-sm truncate">{user.name}</p>
+                            <p className="text-xs text-gray-400 truncate">{user.email}</p>
                           </div>
                         </div>
-                        <div className="flex items-center space-x-2">
-                          <Badge variant={user.role === "ADMIN" ? "default" : "secondary"}>
+                        <div className="flex items-center space-x-1 sm:space-x-2 flex-shrink-0 ml-2">
+                          <Badge variant={user.role === "ADMIN" ? "default" : "secondary"} className="text-xs">
                             {user.role}
                           </Badge>
-                          <Badge variant="outline" className="text-xs">
+                          <Badge variant="outline" className="text-xs hidden sm:inline-flex">
                             {planName}
                           </Badge>
                         </div>
@@ -413,6 +415,7 @@ export default function AdminDashboard() {
               </CardContent>
             </Card>
 
+            </div>
           </div>
         </div>
       </div>
