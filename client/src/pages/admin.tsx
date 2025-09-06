@@ -50,47 +50,6 @@ export default function AdminPanel() {
   const { user, logout, loading: authLoading } = useAuth();
   const [, setLocation] = useLocation();
 
-  // Proteção de rota - apenas admins
-  useEffect(() => {
-    // Aguarda o carregamento do estado de autenticação
-    if (authLoading) return;
-    
-    if (!user) {
-      setLocation("/admin/login");
-      return;
-    }
-    if (user.role !== "ADMIN") {
-      toast({
-        title: "Acesso Negado",
-        description: "Apenas administradores podem acessar esta página.",
-        variant: "destructive",
-      });
-      setLocation("/dashboard");
-      return;
-    }
-  }, [user, loading, setLocation, toast]);
-
-  // Loading state - aguarda autenticação
-  if (authLoading) {
-    return (
-      <div className="bg-gray-900 text-white min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
-          <p className="text-gray-400">Verificando permissões...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Se não estiver logado, será redirecionado para /admin/login pelo useEffect
-  if (!user) {
-    return null;
-  }
-
-  if (user.role !== "ADMIN") {
-    return null;
-  }
-
   const savedAuth = localStorage.getItem("screenTrade:auth");
   const token = savedAuth ? JSON.parse(savedAuth).token : null;
 
@@ -199,9 +158,52 @@ export default function AdminPanel() {
     }
   };
 
+  // Todos os useEffects devem vir antes de qualquer early return
   useEffect(() => {
-    fetchData();
-  }, []);
+    // Aguarda o carregamento do estado de autenticação
+    if (authLoading) return;
+    
+    if (!user) {
+      setLocation("/admin/login");
+      return;
+    }
+    if (user.role !== "ADMIN") {
+      toast({
+        title: "Acesso Negado",
+        description: "Apenas administradores podem acessar esta página.",
+        variant: "destructive",
+      });
+      setLocation("/dashboard");
+      return;
+    }
+  }, [user, authLoading, setLocation, toast]);
+
+  useEffect(() => {
+    if (user && user.role === "ADMIN") {
+      fetchData();
+    }
+  }, [user]);
+
+  // Loading state - aguarda autenticação
+  if (authLoading) {
+    return (
+      <div className="bg-gray-900 text-white min-h-screen flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin w-8 h-8 border-4 border-primary border-t-transparent rounded-full mx-auto mb-4"></div>
+          <p className="text-gray-400">Verificando permissões...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Se não estiver logado, será redirecionado para /admin/login pelo useEffect
+  if (!user) {
+    return null;
+  }
+
+  if (user.role !== "ADMIN") {
+    return null;
+  }
 
   if (loading) {
     return (
