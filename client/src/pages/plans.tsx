@@ -7,6 +7,9 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { format, addDays } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 export default function Plans() {
   const [, setLocation] = useLocation();
@@ -17,6 +20,44 @@ export default function Plans() {
     setLocation("/");
     return null;
   }
+
+  // Fetch user's current plan data
+  const { data: currentPlan, isLoading: planLoading } = useQuery({
+    queryKey: ["/api/plans", user.planId],
+    enabled: !!user.planId,
+  });
+
+  // Calculate next billing date based on plan cycle
+  const getNextBillingDate = () => {
+    if (!currentPlan || !user.planStartDate) return "";
+    
+    const startDate = new Date(user.planStartDate);
+    const nextDate = addDays(startDate, currentPlan.cycleDays || 30);
+    
+    return format(nextDate, "dd 'de' MMMM, yyyy", { locale: ptBR });
+  };
+
+  // Get plan display name and price in BRL
+  const getPlanInfo = () => {
+    if (!currentPlan) {
+      return {
+        name: t("plans.freePlan"),
+        price: "R$ 0",
+        cycle: "/mês",
+        isActive: false
+      };
+    }
+    
+    return {
+      name: currentPlan.name,
+      price: `R$ ${parseFloat(currentPlan.price).toFixed(2)}`,
+      cycle: currentPlan.cycleType === "mensal" ? "/mês" : 
+             currentPlan.cycleType === "semestral" ? "/semestre" : "/ano",
+      isActive: true
+    };
+  };
+
+  const planInfo = getPlanInfo();
 
 
   return (
@@ -53,39 +94,80 @@ export default function Plans() {
                 <div className="flex items-center justify-between mb-6">
                   <div>
                     <h3 className="text-xl font-semibold">{t("plans.currentPlan")}</h3>
-                    <p className="text-gray-400">{t("plans.currentlyOnPro")}</p>
+                    <p className="text-gray-400">
+                      {planInfo.isActive 
+                        ? `Você está atualmente no plano ${planInfo.name}`
+                        : "Você está no plano gratuito"
+                      }
+                    </p>
                   </div>
-                  <div className="bg-primary/20 text-primary px-3 py-1 rounded-lg font-medium">
-                    {t("plans.proPlan")}
+                  <div className={`px-3 py-1 rounded-lg font-medium ${
+                    planInfo.isActive 
+                      ? "bg-primary/20 text-primary" 
+                      : "bg-gray-600/20 text-gray-400"
+                  }`}>
+                    {planInfo.name}
                   </div>
                 </div>
                 
                 <div className="grid md:grid-cols-3 gap-6 mb-6">
                   <div>
                     <div className="text-gray-400 text-sm">{t("plans.nextBilling")}</div>
-                    <div className="font-semibold" data-testid="text-billing-date">{t("plans.nextBillingDate")}</div>
+                    <div className="font-semibold" data-testid="text-billing-date">
+                      {planInfo.isActive ? getNextBillingDate() : "N/A"}
+                    </div>
                   </div>
                   <div>
                     <div className="text-gray-400 text-sm">{t("plans.amount")}</div>
-                    <div className="font-semibold" data-testid="text-billing-amount">$19.99/month</div>
+                    <div className="font-semibold" data-testid="text-billing-amount">
+                      {planInfo.price}{planInfo.cycle}
+                    </div>
                   </div>
                   <div>
                     <div className="text-gray-400 text-sm">{t("plans.status")}</div>
-                    <div className="font-semibold text-green-500" data-testid="text-subscription-status">{t("plans.active")}</div>
+                    <div className={`font-semibold ${
+                      planInfo.isActive ? "text-green-500" : "text-gray-400"
+                    }`} data-testid="text-subscription-status">
+                      {planInfo.isActive ? t("plans.active") : "Gratuito"}
+                    </div>
                   </div>
                 </div>
                 
-                <div className="flex space-x-4">
-                  <Button data-testid="button-upgrade-annual">
-                    {t("plans.upgradeAnnual")}
-                  </Button>
-                  <Button 
-                    variant="outline"
-                    data-testid="button-cancel-subscription"
-                  >
-                    {t("plans.cancelSubscription")}
-                  </Button>
-                </div>
+                {planInfo.isActive && (
+                  <div className="flex space-x-4">
+                    <Button data-testid="button-upgrade-annual">
+                      {t("plans.upgradeAnnual")}
+                    </Button>
+                    <Button 
+                      variant="outline"
+                      data-testid="button-cancel-subscription"
+                    >
+                      {t("plans.cancelSubscription")}
+                    </Button>
+                  </div>
+                )}
+                
+                {/* Plan usage info */}
+                {currentPlan && (
+                  <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="text-sm text-gray-400">Requisições utilizadas</span>
+                      <span className="text-sm font-medium">
+                        {user.requestsUsed || 0} / {currentPlan.requestLimit?.toLocaleString() || "Ilimitado"}
+                      </span>
+                    </div>
+                    <div className="w-full bg-gray-700 rounded-full h-2">
+                      <div 
+                        className="bg-primary h-2 rounded-full" 
+                        style={{ 
+                          width: currentPlan.requestLimit 
+                            ? `${Math.min(((user.requestsUsed || 0) / currentPlan.requestLimit) * 100, 100)}%`
+                            : "0%" 
+                        }}
+                      ></div>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
             
