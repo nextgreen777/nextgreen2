@@ -459,11 +459,19 @@ export class MemStorage implements IStorage {
 }
 
 // Use PostgreSQL if DATABASE_URL is available, otherwise fallback to MemStorage
-export const storage = process.env.DATABASE_URL 
-  ? new PostgresStorage(process.env.DATABASE_URL)
+const databaseUrl = process.env.DATABASE_URL;
+console.log('[STORAGE] DATABASE_URL available:', !!databaseUrl);
+
+export const storage = databaseUrl 
+  ? new PostgresStorage(databaseUrl)
   : new MemStorage();
 
+console.log('[STORAGE] Using storage type:', storage instanceof PostgresStorage ? 'PostgreSQL' : 'MemStorage');
+
 // Initialize PostgreSQL database if using it
-if (process.env.DATABASE_URL && storage instanceof PostgresStorage) {
-  (storage as PostgresStorage).initialize().catch(console.error);
+if (databaseUrl && storage instanceof PostgresStorage) {
+  console.log('[STORAGE] Initializing PostgreSQL database...');
+  (storage as PostgresStorage).initialize()
+    .then(() => console.log('[STORAGE] PostgreSQL initialized successfully'))
+    .catch(error => console.error('[STORAGE] PostgreSQL initialization failed:', error));
 }

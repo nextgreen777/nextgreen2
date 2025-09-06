@@ -31,8 +31,14 @@ export class PostgresStorage implements IStorage {
       // Create tables using raw SQL as Drizzle Kit isn't working
       const sql = neon(process.env.DATABASE_URL!);
       
-      // Create enums first
-      await sql`CREATE TYPE IF NOT EXISTS user_role AS ENUM ('USER', 'ADMIN');`
+      // Create enums first (skip if already exists)
+      try {
+        await sql`CREATE TYPE user_role AS ENUM ('USER', 'ADMIN')`;
+      } catch (error: any) {
+        if (error.code !== '42710') { // Skip "already exists" error
+          throw error;
+        }
+      }
 
       // Create plans table
       await sql`
