@@ -130,12 +130,9 @@ export default function Settings() {
 
     setIsLoading(true);
     try {
-      await apiRequest(`/api/user/${user?.id}/password`, {
-        method: "PATCH",
-        body: JSON.stringify({
-          currentPassword: passwordData.currentPassword,
-          newPassword: passwordData.newPassword
-        })
+      await apiRequest("PATCH", `/api/user/${user?.id}/password`, {
+        currentPassword: passwordData.currentPassword,
+        newPassword: passwordData.newPassword
       });
       
       setPasswordData({ currentPassword: "", newPassword: "", confirmPassword: "" });

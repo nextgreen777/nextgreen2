@@ -58,6 +58,10 @@ export class MemStorage implements IStorage {
       price: "0.00",
       features: ["5 chart analyses per month", "Basic trading signals"],
       analysisLimit: 5,
+      requestLimit: 3000,
+      cycleType: "mensal",
+      cycleDays: 30,
+      isActive: true,
       createdAt: new Date(),
     };
     const proPlan: Plan = {
@@ -66,35 +70,43 @@ export class MemStorage implements IStorage {
       price: "19.99",
       features: ["Unlimited chart analyses", "Advanced AI signals", "Risk management tools"],
       analysisLimit: null,
+      requestLimit: 15000,
+      cycleType: "semestral",
+      cycleDays: 180,
+      isActive: true,
       createdAt: new Date(),
     };
     this.plans.set(freePlan.id, freePlan);
     this.plans.set(proPlan.id, proPlan);
 
-    // Create sample user
-    const sampleUser: User = {
-      id: "sample-user-1",
-      email: "trader@example.com",
-      name: "Sample Trader",
+    // Create current authenticated user based on real data
+    const currentUser: User = {
+      id: "fd7a181a-6a3a-4315-8e7b-8b0ab2d8e079",
+      email: "user@example.com",
+      name: "NextGreen User",
+      phone: "+5511999999999",
       passwordHash: "password123",
       role: "USER",
       planId: freePlan.id,
-      language: "en",
-      timezone: "UTC-5",
-      currency: "USD",
+      language: "pt",
+      timezone: "UTC-3",
+      currency: "BRL",
       defaultRisk: "1.25",
       defaultBalance: "10000",
       tradingStyle: "swing",
       isActive: true,
+      requestsUsed: 0,
+      cycleStartDate: new Date(),
+      planStartDate: new Date(),
       createdAt: new Date(),
     };
-    this.users.set(sampleUser.id, sampleUser);
+    this.users.set(currentUser.id, currentUser);
 
     // Sample trade journal entries
     const sampleTrades: TradeJournal[] = [
       {
         id: "trade-1",
-        userId: sampleUser.id,
+        userId: currentUser.id,
         date: new Date("2024-03-15"),
         asset: "BTC/USD",
         type: "swing",
@@ -107,7 +119,7 @@ export class MemStorage implements IStorage {
       },
       {
         id: "trade-2",
-        userId: sampleUser.id,
+        userId: currentUser.id,
         date: new Date("2024-03-14"),
         asset: "ETH/USD",
         type: "scalp",
