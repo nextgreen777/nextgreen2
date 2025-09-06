@@ -3,6 +3,7 @@ import { LanguageSwitcher } from "./language-switcher";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
+import logoUrl from "@assets/ChatGPT Image 5 de set. de 2025, 21_51_58_1757119927164.png";
 
 interface NavbarProps {
   onLogin: () => void;
@@ -26,10 +27,11 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
     <nav className="border-b border-gray-800 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto flex items-center justify-between h-16">
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
-            NG
-          </div>
-          <span className="text-xl font-bold">NEXTGREEN</span>
+          <img 
+            src={logoUrl} 
+            alt="NEXTGREEN Logo" 
+            className="h-8 w-auto"
+          />
         </div>
         
         <div className="hidden md:flex items-center space-x-8">

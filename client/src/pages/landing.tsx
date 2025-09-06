@@ -26,6 +26,7 @@ import { AuthModal } from "@/components/auth-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
+import logoUrl from "@assets/ChatGPT Image 5 de set. de 2025, 21_51_58_1757119927164.png";
 
 export default function Landing() {
   const [, setLocation] = useLocation();
@@ -603,10 +604,11 @@ export default function Landing() {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center space-x-2 mb-4">
-                <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
-                  NG
-                </div>
-                <span className="text-xl font-bold">NEXTGREEN</span>
+                <img 
+                  src={logoUrl} 
+                  alt="NEXTGREEN Logo" 
+                  className="h-8 w-auto"
+                />
               </div>
               <p className="text-gray-400">{t("footer.tagline")}</p>
             </div>
@@ -649,9 +651,11 @@ export default function Landing() {
           <div className="border-t border-gray-800 mt-12 pt-8">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 bg-primary rounded flex items-center justify-center text-xs font-bold">
-                  NG
-                </div>
+                <img 
+                  src={logoUrl} 
+                  alt="NEXTGREEN Logo" 
+                  className="h-6 w-auto"
+                />
                 <p className="text-gray-400">
                   © 2025 <span className="text-white font-medium">NEXTGREEN</span>. Todos os direitos reservados.
                 </p>

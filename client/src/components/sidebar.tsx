@@ -18,6 +18,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { LanguageSwitcher } from "./language-switcher";
 import { Button } from "@/components/ui/button";
+import logoUrl from "@assets/ChatGPT Image 5 de set. de 2025, 21_51_58_1757119927164.png";
 
 interface SidebarItem {
   id: string;
@@ -127,14 +128,11 @@ export function Sidebar() {
       <div className={`flex items-center mb-8 transition-all duration-200 ${
         isExpanded ? 'space-x-3 px-1' : 'justify-center'
       }`}>
-        <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold flex-shrink-0">
-          ST
-        </div>
-        {isExpanded && (
-          <span className="text-xl font-bold transition-all duration-300 whitespace-nowrap opacity-100">
-            ScreenTrade
-          </span>
-        )}
+        <img 
+          src={logoUrl} 
+          alt="NEXTGREEN Logo" 
+          className={`transition-all duration-200 ${isExpanded ? 'h-8 w-auto' : 'h-8 w-auto'}`}
+        />
       </div>
       
       {/* Navigation */}
@@ -182,10 +180,11 @@ export function Sidebar() {
   const MobileSidebarContent = () => (
     <>
       <div className="flex items-center space-x-2 mb-8">
-        <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center text-sm font-bold">
-          NG
-        </div>
-        <span className="text-xl font-bold">NEXTGREEN</span>
+        <img 
+          src={logoUrl} 
+          alt="NEXTGREEN Logo" 
+          className="h-8 w-auto"
+        />
       </div>
       
       <nav className="space-y-6">
