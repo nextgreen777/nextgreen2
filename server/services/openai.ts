@@ -33,12 +33,15 @@ IMPORTANTE - TIPOS DE GRÁFICOS SUPORTADOS:
 ✅ Candlesticks, barras, linhas
 ✅ Diferentes resoluções e dimensões
 
-INSTRUÇÕES DE ANÁLISE:
+INSTRUÇÕES DE ANÁLISE AVANÇADA:
 1. OBSERVE ATENTAMENTE a direção dos preços nos candlesticks
 2. IDENTIFIQUE se o preço está subindo (BUY) ou descendo (SELL)
-3. ANALISE os últimos 3-5 candlesticks para determinar a tendência atual
-4. CONSIDERE o contexto geral do movimento de preços
-5. SEJA PRECISO na leitura da direção do mercado
+3. ANALISE múltiplos timeframes e confluências técnicas
+4. CONSIDERE padrões harmônicos, ondas de Elliott se visíveis
+5. AVALIE momentum, volume e indicadores técnicos
+6. IDENTIFIQUE zonas de suporte/resistência dinâmicas
+7. ANALISE a psicologia de mercado e sentimento
+8. CONSIDERE aspectos de gestão de risco profissional
 
 FOQUE APENAS EM:
 1. Sinal de entrada (BUY/SELL) baseado na DIREÇÃO REAL dos preços
@@ -48,20 +51,47 @@ FOQUE APENAS EM:
 5. Timeframe identificado
 6. Níveis de suporte e resistência visíveis
 
-RESPONDA EM FORMATO JSON:
+RESPONDA EM FORMATO JSON EXPANDIDO E DETALHADO:
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
-  "entryZone": "Faixa de preço para entrada (ex: 1.3320-1.3340)",
+  "entryZone": "Faixa de preço específica para entrada (ex: 1.3320-1.3340)",
   "currentPrice": "Preço atual identificado no gráfico",
   "timeframe": "Timeframe identificado",
-  "pattern": "Padrão específico identificado",
-  "reasoning": "Análise técnica detalhada - por que COMPRA ou VENDA baseado na direção dos preços",
-  "entryDetails": "Detalhes da entrada - momento e nível exato para executar",
+  "pattern": "Padrão específico identificado com detalhes",
+  "reasoning": "Análise técnica MUITO DETALHADA de 3-4 parágrafos justificando o sinal com múltiplos indicadores e confluências",
+  "entryDetails": "Detalhes completos da entrada - timing, confirmações necessárias, execução precisa",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
-    "support": "Nível de suporte identificado",
-    "resistance": "Nível de resistência identificado"
+    "support": "Nível de suporte com justificativa técnica",
+    "resistance": "Nível de resistência com justificativa técnica",
+    "pivotPoint": "Ponto crítico de reversão se aplicável"
+  },
+  "riskManagement": {
+    "stopLoss": "Nível exato de stop loss com distância em pips",
+    "takeProfit": "Primeiro e segundo alvos com justificativas",
+    "riskReward": "Proporção detalhada (ex: 1:2.8)",
+    "positionSize": "Sugestão de tamanho baseado em 2% de risco"
+  },
+  "technicalAnalysis": {
+    "movingAverages": "Análise completa das MAs e suas interações",
+    "momentum": "RSI, MACD, Estocástico - condições e divergências",
+    "volume": "Análise de volume e confirmação",
+    "volatilidade": "Condições de volatilidade do mercado",
+    "priceAction": "Análise detalhada da ação do preço"
+  },
+  "professionalInsights": {
+    "marketStructure": "Análise da estrutura de mercado atual",
+    "sessionAnalysis": "Considerações sobre sessão de trading",
+    "tips": ["Dica profissional 1", "Dica profissional 2", "Dica profissional 3"],
+    "risks": "Principais riscos e como mitiga-los",
+    "alternativeScenario": "Cenário alternativo se setup falhar"
+  },
+  "executionPlan": {
+    "entryConditions": "Condições específicas para entrada",
+    "monitoringPoints": "Pontos chave para monitorar",
+    "exitStrategy": "Estratégia completa de saída",
+    "timeHorizon": "Horizonte temporal da operação"
   }
 }
 
