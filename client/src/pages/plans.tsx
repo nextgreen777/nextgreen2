@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { UsageIndicator } from "@/components/UsageIndicator";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -240,45 +241,9 @@ export default function Plans() {
                   </div>
                 </div>
                 
-                {/* Plan usage info - Always show for all users */}
-                <div className="mt-6 p-4 bg-gray-800/50 rounded-lg">
-                  <div className="flex justify-between items-center mb-2">
-                    <span className="text-sm text-gray-400">Requisições utilizadas</span>
-                    <span className="text-sm font-medium">
-                      {user?.requestsUsed || 0} / {currentPlan ? (currentPlan as any)?.requestLimit : 5}
-                    </span>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-2">
-                    <div 
-                      className="bg-primary h-2 rounded-full" 
-                      style={{ 
-                        width: currentPlan 
-                          ? `${Math.min(((user?.requestsUsed || 0) / (currentPlan as any).requestLimit) * 100, 100)}%`
-                          : `${Math.min(((user?.requestsUsed || 0) / 5) * 100, 100)}%`
-                      }}
-                    ></div>
-                  </div>
-                  
-                  {/* Remaining requests indicator */}
-                  <div className="mt-2 text-xs text-gray-500">
-                    {currentPlan 
-                      ? `${(currentPlan as any).requestLimit - (user?.requestsUsed || 0)} requisições restantes`
-                      : `${5 - (user?.requestsUsed || 0)} requisições restantes do plano gratuito`
-                    }
-                  </div>
-                  
-                  {/* Warning when close to limit */}
-                  {!currentPlan && (user?.requestsUsed || 0) >= 4 && (
-                    <div className="mt-2 p-2 bg-yellow-600/20 border border-yellow-500/30 rounded text-xs text-yellow-400">
-                      ⚠️ Você está próximo do limite! Faça upgrade para continuar analisando.
-                    </div>
-                  )}
-                  
-                  {!currentPlan && (user?.requestsUsed || 0) >= 5 && (
-                    <div className="mt-2 p-2 bg-red-600/20 border border-red-500/30 rounded text-xs text-red-400">
-                      🚫 Limite atingido! Faça upgrade para continuar analisando.
-                    </div>
-                  )}
+                {/* Usage Indicator Component */}
+                <div className="mt-6">
+                  <UsageIndicator />
                 </div>
               </CardContent>
             </Card>
