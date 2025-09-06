@@ -126,10 +126,6 @@ async function savePendingPurchase(payload: KirvanoWebhookPayload): Promise<void
 // Webhook do Kirvano - Nova lógica: apenas salva compras pendentes
 webhookRouter.post('/kirvano', async (req, res) => {
   try {
-    console.log(`🚨🚨🚨 [WEBHOOK DEBUG] KIRVANO WEBHOOK RECEBIDO!!! IP: ${req.ip}`);
-    console.log(`🚨🚨🚨 [WEBHOOK DEBUG] Headers:`, req.headers);
-    console.log(`🚨🚨🚨 [WEBHOOK DEBUG] Body RAW:`, JSON.stringify(req.body, null, 2));
-    
     const payload: KirvanoWebhookPayload = req.body;
     console.log(`[KIRVANO WEBHOOK] Received ${payload.event}:`, JSON.stringify(payload, null, 2));
     
