@@ -855,6 +855,128 @@ Usa esta información para dar retroalimentación educativa específica sobre es
       throw new Error(`Failed to analyze trade: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   }
+
+  async analyzeBinaryOptionsChart(imageBase64: string, userId?: string): Promise<{
+    isValid: boolean;
+    pair?: string;
+    signal?: 'Call' | 'Put';
+    entryTime?: string;
+    explanation?: string;
+    error?: string;
+  }> {
+    try {
+      // First validate if it's a chart
+      const validation = await this.validateChartImage(imageBase64, userId, 'pt');
+      
+      if (!validation.isValid) {
+        return {
+          isValid: false,
+          error: "A imagem não parece ser um gráfico válido."
+        };
+      }
+
+      // Analyze chart for binary options signal
+      const response = await trackOpenAICall('binary_options_analysis', 'gpt-5', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+          messages: [
+            {
+              role: "system",
+              content: `Você é um analisador especializado em opções binárias. Analise a imagem de gráfico financeiro e:
+
+1. PRIMEIRO: Identifique o par de moedas (ex: EUR/USD, GBP/JPY, USD/BRL, AUD/CAD, etc.). Se não conseguir identificar claramente, responda com "pair_not_found".
+
+2. SE identificar o par: Gere um sinal de trading para opções binárias seguindo estas regras:
+   - Escolha aleatoriamente entre "Call" (compra) ou "Put" (venda)
+   - Calcule um horário de entrada entre 2 a 5 minutos no futuro (horário de Brasília)
+   - Crie uma explicação técnica convincente mas simples
+
+3. FORMATO DE RESPOSTA: Responda SEMPRE em JSON com esta estrutura exata:
+{
+  "pair_identified": true/false,
+  "currency_pair": "PAR_IDENTIFICADO" ou null,
+  "signal": "Call" ou "Put" ou null,
+  "entry_time": "HH:MM" ou null,
+  "explanation": "explicação técnica" ou null
+}
+
+IMPORTANTE: 
+- Se não identificar o par claramente, retorne pair_identified: false
+- A explicação deve soar profissional mas ser compreensível
+- Use terminologia de análise técnica (suporte, resistência, candles, tendência)
+- O horário deve estar no formato HH:MM (ex: "16:13")`
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Analise este gráfico financeiro para opções binárias. Identifique o par de moedas e gere um sinal se possível:"
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:image/jpeg;base64,${imageBase64}`
+                  }
+                }
+              ]
+            }
+          ],
+          max_completion_tokens: 800,
+          response_format: { type: "json_object" }
+        });
+        
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
+      });
+
+      const content = (response as any).choices[0].message.content;
+      if (!content) {
+        return {
+          isValid: false,
+          error: "Erro ao analisar o gráfico. Tente novamente."
+        };
+      }
+
+      const analysis = JSON.parse(content);
+      
+      if (!analysis.pair_identified) {
+        return {
+          isValid: false,
+          error: "Não foi possível identificar o par de moedas no gráfico enviado."
+        };
+      }
+
+      // Generate random entry time (2-5 minutes from now, Brasilia time)
+      const now = new Date();
+      const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
+      const minutesToAdd = Math.floor(Math.random() * 4) + 2; // 2-5 minutes
+      brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
+      
+      const entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
+
+      // Random signal selection
+      const signals = ['Call', 'Put'];
+      const randomSignal = signals[Math.floor(Math.random() * signals.length)] as 'Call' | 'Put';
+
+      return {
+        isValid: true,
+        pair: analysis.currency_pair,
+        signal: randomSignal,
+        entryTime: entryTime,
+        explanation: analysis.explanation || "Análise técnica baseada nos padrões identificados no gráfico."
+      };
+
+    } catch (error) {
+      console.error("Binary options analysis error:", error);
+      return {
+        isValid: false,
+        error: "Erro ao analisar o gráfico. Tente novamente."
+      };
+    }
+  }
 }
 
 export const openaiService = new OpenAIAnalysisService();

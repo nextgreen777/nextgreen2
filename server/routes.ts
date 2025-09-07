@@ -282,6 +282,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Binary Options Chart Analysis endpoint
+  app.post("/api/binary-options/analyze", requireAuth, trackUserRequest, uploadMiddleware.single("image"), convertToBase64, async (req: any, res) => {
+    try {
+      if (!req.imageBase64) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "Nenhuma imagem foi enviada." 
+        });
+      }
+
+      const userId = req.user?.id;
+      const analysis = await openaiService.analyzeBinaryOptionsChart(req.imageBase64, userId);
+
+      if (!analysis.isValid) {
+        return res.json({
+          success: false,
+          message: analysis.error
+        });
+      }
+
+      // Format response according to specifications
+      const formattedResponse = {
+        success: true,
+        pair: analysis.pair,
+        signal: analysis.signal === 'Call' ? 'Compra' : 'Venda',
+        entryTime: analysis.entryTime,
+        explanation: analysis.explanation
+      };
+
+      res.json(formattedResponse);
+    } catch (error) {
+      console.error("Binary options analysis error:", error);
+      res.status(500).json({ 
+        success: false, 
+        error: "Erro interno do servidor. Tente novamente." 
+      });
+    }
+  });
+
   app.post("/api/analyses", requireAuth, checkRequestLimit, checkAnalysisLimit, uploadMiddleware.single('chart'), convertToBase64, async (req, res) => {
     try {
       if (!req.imageBase64) {
