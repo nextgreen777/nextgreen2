@@ -24,6 +24,8 @@ export default function Journal() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [tradeTypeFilter, setTradeTypeFilter] = useState<string>('all');
   const [outcomeFilter, setOutcomeFilter] = useState<string>('all');
+  const [imageModalOpen, setImageModalOpen] = useState(false);
+  const [imageModalSrc, setImageModalSrc] = useState<string>("");
   const queryClient = useQueryClient();
 
   if (!user) {
@@ -740,12 +742,27 @@ export default function Journal() {
                       <div className="border border-gray-700 rounded-lg p-4">
                         <h4 className="font-semibold mb-3 text-primary">Imagem do Trade:</h4>
                         <div className="bg-gray-800/50 p-4 rounded-lg">
-                          <img 
-                            src={selectedTrade.imageUrl} 
-                            alt="Screenshot do trade"
-                            className="w-full max-w-md mx-auto rounded-lg border border-gray-600"
-                            style={{ maxHeight: '400px', objectFit: 'contain' }}
-                          />
+                          <div className="relative group">
+                            <img 
+                              src={selectedTrade.imageUrl} 
+                              alt="Screenshot do trade"
+                              className="w-full max-w-md mx-auto rounded-lg border border-gray-600 cursor-pointer hover:opacity-80 transition-opacity"
+                              style={{ maxHeight: '400px', objectFit: 'contain' }}
+                              onClick={() => {
+                                setImageModalSrc(selectedTrade.imageUrl || "");
+                                setImageModalOpen(true);
+                              }}
+                              data-testid="trade-image-thumbnail"
+                            />
+                            <div className="absolute inset-0 flex items-center justify-center bg-black/0 group-hover:bg-black/20 transition-colors rounded-lg cursor-pointer"
+                                 onClick={() => {
+                                   setImageModalSrc(selectedTrade.imageUrl || "");
+                                   setImageModalOpen(true);
+                                 }}>
+                              <Eye className="w-8 h-8 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                            </div>
+                          </div>
+                          <p className="text-xs text-gray-400 text-center mt-2">Clique para ampliar</p>
                         </div>
                       </div>
                     )}
@@ -783,6 +800,39 @@ export default function Journal() {
                         Excluir Trade
                       </Button>
                     </div>
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
+
+            {/* Image Modal for Full View */}
+            {imageModalOpen && (
+              <Dialog open={imageModalOpen} onOpenChange={setImageModalOpen}>
+                <DialogContent className="max-w-6xl max-h-[95vh] overflow-hidden bg-gray-900 border-gray-700 p-2">
+                  <DialogHeader className="p-4 pb-2">
+                    <DialogTitle className="flex items-center gap-2 text-white">
+                      <Eye className="w-5 h-5 text-primary" />
+                      Visualização da Imagem
+                    </DialogTitle>
+                  </DialogHeader>
+                  
+                  <div className="flex items-center justify-center p-4">
+                    <img 
+                      src={imageModalSrc} 
+                      alt="Imagem do trade em tamanho completo"
+                      className="max-w-full max-h-[80vh] object-contain rounded-lg"
+                      data-testid="trade-image-fullsize"
+                    />
+                  </div>
+                  
+                  <div className="flex justify-center p-4 border-t border-gray-700">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setImageModalOpen(false)}
+                      data-testid="button-close-image-modal"
+                    >
+                      Fechar
+                    </Button>
                   </div>
                 </DialogContent>
               </Dialog>
