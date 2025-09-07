@@ -953,7 +953,7 @@ Análise: [comentário técnico breve]`
     try {
       // Analyze chart for swing options signal (includes validation)
       const response = await trackOpenAICall('swing_options_analysis', 'gpt-4o', userId)(async () => {
-        const apiResponse = await openai.chat.completions.create({
+        return await openai.chat.completions.create({
           model: "gpt-4o", // Using gpt-4o for faster image analysis
           messages: [
             {
@@ -989,10 +989,9 @@ Análise: [comentário técnico breve para swing trading]`
           ],
           max_tokens: 300
         });
-        return apiResponse;
       });
 
-      const content = response.choices[0].message.content;
+      const content = response?.choices?.[0]?.message?.content;
       if (!content) {
         return {
           isValid: false,
