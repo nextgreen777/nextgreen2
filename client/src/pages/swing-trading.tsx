@@ -214,9 +214,11 @@ export default function SwingTrading() {
                       <Calendar className="w-3 h-3 mr-1" />
                       {format(new Date(analysis.createdAt), "dd/MM/yyyy HH:mm", { locale: ptBR })}
                     </div>
-                    <div className="flex items-center">
-                      <BarChart className="w-4 h-4 mr-2 text-primary" />
-                      <span className="font-medium text-sm">{analysis.pattern || "Padrão não identificado"}</span>
+                    <div className="flex items-start">
+                      <BarChart className="w-4 h-4 mr-2 text-primary mt-0.5 flex-shrink-0" />
+                      <span className="font-medium text-sm">
+                        {analysis.analysis?.reasoning || analysis.analysis?.explanation || "Comentário não disponível"}
+                      </span>
                     </div>
                   </div>
                   
