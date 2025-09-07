@@ -690,54 +690,40 @@ export default function Journal() {
                   
                   <div className="space-y-6 mt-4">
                     {/* Trade Summary */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-3">
-                        <div>
-                          <span className="text-sm text-gray-400">Data:</span>
-                          <div className="font-semibold">
-                            {new Date(selectedTrade.date).toLocaleDateString('pt-BR')}
-                          </div>
-                        </div>
-                        <div>
-                          <span className="text-sm text-gray-400">Ativo:</span>
-                          <div className="font-semibold">{selectedTrade.asset}</div>
-                        </div>
-                        <div>
-                          <span className="text-sm text-gray-400">Tipo:</span>
-                          <div className="font-semibold capitalize">{selectedTrade.type}</div>
-                        </div>
-                        <div>
-                          <span className="text-sm text-gray-400">Setup:</span>
-                          <div className="font-semibold">{selectedTrade.setup}</div>
-                        </div>
+                    <div>
+                      <div className="flex items-center gap-2 mb-4">
+                        <span className={`px-3 py-2 rounded-lg text-sm font-semibold ${
+                          selectedTrade.outcome === 'win' 
+                            ? 'bg-green-500/20 text-green-500' 
+                            : 'bg-red-500/20 text-red-500'
+                        }`}>
+                          {selectedTrade.outcome === 'win' ? '✅ WIN' : '❌ LOSS'}
+                        </span>
                       </div>
                       
-                      <div className="space-y-3">
+                      <div className="grid md:grid-cols-2 gap-6 mb-6">
                         <div>
-                          <span className="text-sm text-gray-400">Risco:</span>
-                          <div className="font-semibold text-red-400">${selectedTrade.risk}</div>
+                          <span className="text-sm text-gray-400">Investimento:</span>
+                          <div className="font-semibold text-blue-400 text-lg">R$ {parseFloat(selectedTrade.investmentAmount).toFixed(2)}</div>
                         </div>
                         <div>
                           <span className="text-sm text-gray-400">Resultado:</span>
-                          <div className={`font-semibold ${parseFloat(selectedTrade.result || '0') >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                            {parseFloat(selectedTrade.result || '0') >= 0 ? '+' : ''}${selectedTrade.result || '0'}
+                          <div className={`font-semibold text-lg ${parseFloat(selectedTrade.result || "0") >= 0 ? 'text-green-500' : 'text-red-500'}`}>
+                            {parseFloat(selectedTrade.result || "0") >= 0 ? '+' : ''}R$ {Math.abs(parseFloat(selectedTrade.result || "0")).toFixed(2)}
                           </div>
                         </div>
-                        <div>
-                          <span className="text-sm text-gray-400">Outcome:</span>
-                          <div className={`font-semibold capitalize ${selectedTrade.outcome === 'win' ? 'text-green-500' : 'text-red-500'}`}>
-                            {selectedTrade.outcome}
+                        {selectedTrade.outcome === 'win' && selectedTrade.payout && (
+                          <div>
+                            <span className="text-sm text-gray-400">Payout da Corretora:</span>
+                            <div className="font-semibold text-yellow-400 text-lg">
+                              {(parseFloat(selectedTrade.payout) * 100).toFixed(1)}%
+                            </div>
                           </div>
-                        </div>
+                        )}
                         <div>
-                          <span className="text-sm text-gray-400">R:R:</span>
-                          <div className="font-semibold">
-                            {(() => {
-                              const risk = parseFloat(selectedTrade.risk);
-                              const result = parseFloat(selectedTrade.result || "0");
-                              const rr = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
-                              return `${rr}:1`;
-                            })()}
+                          <span className="text-sm text-gray-400">Data do Trade:</span>
+                          <div className="font-semibold text-white text-lg">
+                            {new Date(selectedTrade.date).toLocaleDateString('pt-BR')}
                           </div>
                         </div>
                       </div>
