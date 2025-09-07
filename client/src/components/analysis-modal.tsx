@@ -172,32 +172,13 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
             </div>
 
-            {/* Entry Details */}
-            <div className="bg-gray-800 rounded-lg p-3 sm:p-4 space-y-3">
+            {/* Entry Details - Simplified */}
+            <div className="bg-gray-800 rounded-lg p-3 sm:p-4">
               <div className="flex items-center gap-2 mb-3">
                 <Target className="w-5 h-5 text-blue-400" />
-                <h4 className="font-semibold text-sm sm:text-base text-white">Zona de Entrada</h4>
+                <h4 className="font-semibold text-sm sm:text-base text-white">Detalhes da Entrada</h4>
               </div>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs sm:text-sm">
-                <div>
-                  <span className="text-gray-400">Zona de Entrada:</span>
-                  <div className="font-mono text-green-400 font-bold">{analysis.entryZone}</div>
-                </div>
-                <div>
-                  <span className="text-gray-400">Preço Atual:</span>
-                  <div className="font-mono text-white font-bold">{analysis.currentPrice}</div>
-                </div>
-                <div>
-                  <span className="text-gray-400">Timeframe:</span>
-                  <div className="font-mono text-blue-400 font-bold">{analysis.timeframe}</div>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-gray-700">
-                <span className="text-gray-400 text-sm">Detalhes da Entrada:</span>
-                <p className="text-white text-sm mt-1">{analysis.entryDetails}</p>
-              </div>
+              <p className="text-white text-sm leading-relaxed">{analysis.entryDetails}</p>
             </div>
 
             {/* Pattern & Trend */}
