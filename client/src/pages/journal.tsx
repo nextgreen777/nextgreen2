@@ -72,6 +72,36 @@ export default function Journal() {
 
   const stats = calculateStats();
 
+  // Prepare chart data for cartesian graph
+  const chartData = useMemo(() => {
+    if (trades.length === 0) return [];
+
+    // Ordenar trades por data
+    const sortedTrades = [...trades].sort((a, b) => {
+      const dateA = new Date(a.date);
+      const dateB = new Date(b.date);
+      return dateA.getTime() - dateB.getTime();
+    });
+
+    let cumulativeInvestment = 0;
+    let cumulativeProfit = 0;
+
+    return sortedTrades.map((trade, index) => {
+      const investment = parseFloat(trade.investmentAmount || "0");
+      const result = parseFloat(trade.result || "0");
+      
+      cumulativeInvestment += investment;
+      cumulativeProfit += result;
+
+      return {
+        date: getLocalDateString(trade.date),
+        investimento: cumulativeInvestment,
+        lucro: cumulativeProfit,
+        tradeIndex: index + 1
+      };
+    });
+  }, [trades]);
+
   // Filter trades by selected date and filters
   const getTradesForDate = (date: Date) => {
     return trades.filter(trade => {
