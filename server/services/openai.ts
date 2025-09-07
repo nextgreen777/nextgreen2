@@ -641,7 +641,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
         timeframe: "1min",
         pattern: `Opções Binárias - ${binaryAnalysis.signal}`,
         reasoning: reasoning,
-        entryDetails: `SINAL PARA OPÇÕES BINÁRIAS\n\n${reasoning}`,
+        entryDetails: explanation || "Análise técnica baseada nos padrões identificados no gráfico.",
         marketTrend: binaryAnalysis.signal === 'Call' ? 'BULLISH' : 'BEARISH',
         keyLevels: {
           support: binaryAnalysis.pair || "N/A",
