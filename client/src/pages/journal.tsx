@@ -176,7 +176,7 @@ export default function Journal() {
         </div>
         
         {/* Main Content */}
-        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20">
+        <div className="p-3 sm:p-4 lg:p-6 lg:pl-20 min-w-0 flex-1 overflow-x-hidden">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -252,7 +252,7 @@ export default function Journal() {
                 ) : (
                   <>
                     {/* Desktop Table */}
-                    <div className="hidden lg:block overflow-x-auto">
+                    <div className="hidden lg:block overflow-x-auto w-full">
                       <table className="w-full">
                         <thead>
                           <tr className="border-b border-gray-700">
@@ -339,7 +339,7 @@ export default function Journal() {
                     </div>
 
                     {/* Mobile Cards */}
-                    <div className="lg:hidden space-y-4">
+                    <div className="lg:hidden space-y-4 w-full overflow-x-hidden">
                       {trades.map((trade, index) => {
                         const investment = parseFloat(trade.investmentAmount);
                         const result = parseFloat(trade.result || "0");
@@ -348,7 +348,7 @@ export default function Journal() {
                         return (
                           <div 
                             key={trade.id}
-                            className="bg-gray-800/40 border border-gray-700 rounded-lg p-4 cursor-pointer hover:bg-gray-800/60 transition-colors"
+                            className="bg-gray-800/40 border border-gray-700 rounded-lg p-3 sm:p-4 cursor-pointer hover:bg-gray-800/60 transition-colors w-full min-w-0"
                             onClick={() => setSelectedTrade(trade)}
                             data-testid={`mobile-trade-card-${index}`}
                           >
@@ -371,7 +371,7 @@ export default function Journal() {
                             </div>
                             
                             {/* Details Grid */}
-                            <div className="grid grid-cols-2 gap-3 mb-3">
+                            <div className="grid grid-cols-1 xs:grid-cols-2 gap-3 mb-3 min-w-0">
                               <div>
                                 <span className="text-xs text-gray-400">Investimento:</span>
                                 <div className="text-sm font-semibold text-blue-400">R$ {investment.toFixed(2)}</div>
@@ -389,7 +389,7 @@ export default function Journal() {
                                 </div>
                               </div>
                               {trade.notes && (
-                                <div className="col-span-2">
+                                <div className="col-span-1 xs:col-span-2 min-w-0">
                                   <span className="text-xs text-gray-400">Comentários:</span>
                                   <div className="text-sm text-gray-300 truncate">{trade.notes}</div>
                                 </div>
@@ -397,7 +397,7 @@ export default function Journal() {
                             </div>
                             
                             {/* Actions */}
-                            <div className="flex justify-end gap-2 pt-2 border-t border-gray-700">
+                            <div className="flex flex-col xs:flex-row justify-end gap-2 pt-2 border-t border-gray-700">
                               <Button
                                 variant="outline"
                                 size="sm"
@@ -405,7 +405,7 @@ export default function Journal() {
                                   e.stopPropagation();
                                   setSelectedTrade(trade);
                                 }}
-                                className="text-xs"
+                                className="text-xs w-full xs:w-auto"
                                 data-testid={`mobile-button-view-${index}`}
                               >
                                 <Eye className="w-3 h-3 mr-1" />
@@ -418,7 +418,7 @@ export default function Journal() {
                                   e.stopPropagation();
                                   deleteTradeJournal.mutate(trade.id);
                                 }}
-                                className="text-xs text-red-400 border-red-400 hover:bg-red-400/10"
+                                className="text-xs text-red-400 border-red-400 hover:bg-red-400/10 w-full xs:w-auto"
                                 data-testid={`mobile-button-delete-${index}`}
                               >
                                 <X className="w-3 h-3 mr-1" />
@@ -435,7 +435,7 @@ export default function Journal() {
             </Card>
 
             {/* Calendar */}
-            <Card className="border border-gray-600 bg-black/40 p-6 mt-8">
+            <Card className="border border-gray-600 bg-black/40 p-4 sm:p-6 mt-8 overflow-hidden">
               <CardContent className="p-0">
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6 gap-4">
                   <h3 className="text-xl font-semibold flex items-center gap-2 text-white">
@@ -444,34 +444,36 @@ export default function Journal() {
                   </h3>
                   
                   {/* Filters */}
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="flex flex-col xs:flex-row gap-2 xs:items-center">
-                      <span className="text-xs sm:text-sm text-gray-300 min-w-[40px]">Tipo:</span>
-                      <select
-                        value={tradeTypeFilter}
-                        onChange={(e) => setTradeTypeFilter(e.target.value)}
-                        className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        data-testid="select-trade-type-filter"
-                      >
-                        <option value="all">Todos</option>
-                        <option value="scalp">Scalp</option>
-                        <option value="swing">Swing</option>
-                        <option value="position">Position</option>
-                      </select>
-                    </div>
-                    
-                    <div className="flex flex-col xs:flex-row gap-2 xs:items-center">
-                      <span className="text-xs sm:text-sm text-gray-300 min-w-[60px]">Resultado:</span>
-                      <select
-                        value={outcomeFilter}
-                        onChange={(e) => setOutcomeFilter(e.target.value)}
-                        className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        data-testid="select-outcome-filter"
-                      >
-                        <option value="all">Todos</option>
-                        <option value="win">Ganhos</option>
-                        <option value="loss">Perdas</option>
-                      </select>
+                  <div className="flex flex-col gap-3 w-full overflow-x-hidden">
+                    <div className="flex flex-col sm:flex-row gap-3 w-full">
+                      <div className="flex flex-col gap-2 min-w-0">
+                        <span className="text-xs sm:text-sm text-gray-300">Tipo:</span>
+                        <select
+                          value={tradeTypeFilter}
+                          onChange={(e) => setTradeTypeFilter(e.target.value)}
+                          className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                          data-testid="select-trade-type-filter"
+                        >
+                          <option value="all">Todos</option>
+                          <option value="scalp">Scalp</option>
+                          <option value="swing">Swing</option>
+                          <option value="position">Position</option>
+                        </select>
+                      </div>
+                      
+                      <div className="flex flex-col gap-2 min-w-0">
+                        <span className="text-xs sm:text-sm text-gray-300">Resultado:</span>
+                        <select
+                          value={outcomeFilter}
+                          onChange={(e) => setOutcomeFilter(e.target.value)}
+                          className="px-2 sm:px-3 py-1 text-xs sm:text-sm bg-gray-800 border border-gray-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500 min-w-0"
+                          data-testid="select-outcome-filter"
+                        >
+                          <option value="all">Todos</option>
+                          <option value="win">Ganhos</option>
+                          <option value="loss">Perdas</option>
+                        </select>
+                      </div>
                     </div>
                     
                     <Button
@@ -481,7 +483,7 @@ export default function Journal() {
                         setTradeTypeFilter('all');
                         setOutcomeFilter('all');
                       }}
-                      className="text-xs border-gray-600 text-gray-300 hover:bg-gray-700 self-start xs:self-auto"
+                      className="text-xs border-gray-600 text-gray-300 hover:bg-gray-700 w-full sm:w-auto"
                       data-testid="button-clear-filters"
                     >
                       Limpar
@@ -490,7 +492,7 @@ export default function Journal() {
                 </div>
 
                 {/* Calendar Navigation */}
-                <div className="flex items-center justify-center gap-4 mb-6 bg-gray-800/50 p-4 rounded-lg">
+                <div className="flex items-center justify-center gap-2 sm:gap-4 mb-6 bg-gray-800/50 p-3 sm:p-4 rounded-lg overflow-x-hidden">
                   <Button 
                     variant="outline" 
                     size="sm"
@@ -500,7 +502,7 @@ export default function Journal() {
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </Button>
-                  <span className="text-lg font-bold min-w-[220px] text-center text-white capitalize">
+                  <span className="text-base sm:text-lg font-bold min-w-[180px] sm:min-w-[220px] text-center text-white capitalize">
                     {currentDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })}
                   </span>
                   <Button 
@@ -514,19 +516,19 @@ export default function Journal() {
                   </Button>
                 </div>
                 
-                <div className="bg-gray-900/60 p-4 rounded-xl border border-gray-700">
-                  <div className="grid grid-cols-7 gap-1">
+                <div className="bg-gray-900/60 p-2 sm:p-4 rounded-xl border border-gray-700 overflow-x-hidden">
+                  <div className="grid grid-cols-7 gap-1 min-w-0">
                     {/* Week headers */}
                     {['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'].map((day, index) => (
-                      <div key={day} className="text-center py-3 text-xs font-bold text-gray-300 uppercase tracking-wider bg-gray-800 rounded-lg mb-1">
-                        <div className="hidden sm:block">{day}</div>
-                        <div className="sm:hidden">{day.slice(0, 3)}</div>
+                      <div key={day} className="text-center py-2 sm:py-3 text-xs font-bold text-gray-300 uppercase tracking-wider bg-gray-800 rounded-lg mb-1 min-w-0">
+                        <div className="hidden sm:block text-xs">{day}</div>
+                        <div className="sm:hidden text-xs">{day.slice(0, 3)}</div>
                       </div>
                     ))}
                     
                     {/* Empty cells for days before month starts */}
                     {Array.from({ length: getFirstDayOfMonth(currentDate) }, (_, i) => (
-                      <div key={`empty-${i}`} className="h-14 sm:h-16"></div>
+                      <div key={`empty-${i}`} className="h-12 sm:h-14 lg:h-16 min-w-0"></div>
                     ))}
                     
                     {/* Calendar days */}
@@ -543,7 +545,7 @@ export default function Journal() {
                         <button
                           key={i}
                           onClick={() => setSelectedDate(date)}
-                          className={`h-14 sm:h-16 rounded-lg border transition-all duration-300 relative group hover:scale-105 ${
+                          className={`h-12 sm:h-14 lg:h-16 rounded-lg border transition-all duration-300 relative group hover:scale-105 min-w-0 ${
                             isSelected
                               ? 'bg-blue-600 text-white border-blue-500 shadow-lg shadow-blue-500/25'
                               : isToday
