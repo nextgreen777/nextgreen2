@@ -126,28 +126,44 @@ export default function Journal() {
     });
   }, [trades, chartDateFilter]);
 
-  // Prepare chart data for cartesian graph
+  // Prepare chart data for cartesian graph - grouped by day
   const chartData = useMemo(() => {
     if (getFilteredTradesForChart.length === 0) return [];
 
-    // Ordenar trades por data
-    const sortedTrades = [...getFilteredTradesForChart].sort((a, b) => {
-      const dateA = typeof a.date === 'string' ? new Date(a.date) : a.date;
-      const dateB = typeof b.date === 'string' ? new Date(b.date) : b.date;
-      return dateA.getTime() - dateB.getTime();
+    // Group trades by day
+    const tradesByDay = new Map();
+    
+    getFilteredTradesForChart.forEach(trade => {
+      const tradeDate = typeof trade.date === 'string' ? new Date(trade.date) : trade.date;
+      const dayKey = getLocalDateString(tradeDate); // YYYY-MM-DD format
+      
+      if (!tradesByDay.has(dayKey)) {
+        tradesByDay.set(dayKey, {
+          date: tradeDate,
+          totalInvestment: 0,
+          totalProfit: 0,
+          tradeCount: 0
+        });
+      }
+      
+      const dayData = tradesByDay.get(dayKey);
+      dayData.totalInvestment += parseFloat(trade.investmentAmount || "0");
+      dayData.totalProfit += parseFloat(trade.result || "0");
+      dayData.tradeCount += 1;
     });
 
+    // Convert to array and sort by date
+    const sortedDays = Array.from(tradesByDay.values()).sort((a, b) => {
+      return a.date.getTime() - b.date.getTime();
+    });
+
+    // Calculate cumulative values
     let cumulativeInvestment = 0;
     let cumulativeProfit = 0;
 
-    return sortedTrades.map((trade, index) => {
-      const investment = parseFloat(trade.investmentAmount || "0");
-      const result = parseFloat(trade.result || "0");
-      
-      cumulativeInvestment += investment;
-      cumulativeProfit += result;
-
-      const tradeDate = typeof trade.date === 'string' ? new Date(trade.date) : trade.date;
+    return sortedDays.map((dayData, index) => {
+      cumulativeInvestment += dayData.totalInvestment;
+      cumulativeProfit += dayData.totalProfit;
       
       // Format date intelligently based on selected filter
       let formattedDate = '';
@@ -155,33 +171,33 @@ export default function Journal() {
       switch (chartDateFilter) {
         case '7dias':
           // For 7 days: just show day of week + day
-          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+          formattedDate = dayData.date.toLocaleDateString('pt-BR', { 
             weekday: 'short',
             day: 'numeric'
           });
           break;
         case '30dias':
           // For 30 days: show day + month abbreviated
-          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+          formattedDate = dayData.date.toLocaleDateString('pt-BR', { 
             day: 'numeric',
             month: 'short'
           });
           break;
         case '90dias':
           // For 90 days: show day + month very short
-          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+          formattedDate = dayData.date.toLocaleDateString('pt-BR', { 
             day: '2-digit',
             month: 'short'
           });
           break;
         case 'mes_atual':
           // For current month: just show day
-          formattedDate = tradeDate.getDate().toString();
+          formattedDate = dayData.date.getDate().toString();
           break;
         case 'todos':
         default:
           // For all: show month + year
-          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+          formattedDate = dayData.date.toLocaleDateString('pt-BR', { 
             month: 'short',
             year: '2-digit'
           });
@@ -190,10 +206,11 @@ export default function Journal() {
       
       return {
         date: formattedDate,
-        fullDate: getLocalDateString(tradeDate), // Keep full date for tooltip
+        fullDate: getLocalDateString(dayData.date), // Keep full date for tooltip
         investimento: cumulativeInvestment,
         lucro: cumulativeProfit,
-        tradeIndex: index + 1
+        dayIndex: index + 1,
+        tradesCount: dayData.tradeCount // For tooltip info
       };
     });
   }, [getFilteredTradesForChart, chartDateFilter]);
@@ -504,17 +521,20 @@ export default function Journal() {
                               name === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
                             ]}
                             labelFormatter={(label) => {
-                              // Find the data point to get the full date
+                              // Find the data point to get the full date and trades count
                               const dataPoint = chartData.find(d => d.date === label);
                               if (dataPoint && dataPoint.fullDate) {
                                 const [year, month, day] = dataPoint.fullDate.split('-');
                                 const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
-                                return date.toLocaleDateString('pt-BR', {
+                                const formattedDate = date.toLocaleDateString('pt-BR', {
                                   weekday: 'long',
                                   day: 'numeric',
                                   month: 'long',
                                   year: 'numeric'
                                 });
+                                const tradesInfo = dataPoint.tradesCount ? 
+                                  ` • ${dataPoint.tradesCount} trade${dataPoint.tradesCount > 1 ? 's' : ''}` : '';
+                                return formattedDate + tradesInfo;
                               }
                               return label;
                             }}
