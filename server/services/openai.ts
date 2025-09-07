@@ -794,17 +794,7 @@ Usa esta información para dar retroalimentación educativa específica sobre es
     error?: string;
   }> {
     try {
-      // First validate if it's a chart
-      const validation = await this.validateChartImage(imageBase64, userId, 'pt');
-      
-      if (!validation.isValid) {
-        return {
-          isValid: false,
-          error: "A imagem não parece ser um gráfico válido."
-        };
-      }
-
-      // Analyze chart for binary options signal
+      // Analyze chart for binary options signal (includes validation)
       const response = await trackOpenAICall('binary_options_analysis', 'gpt-4o', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
           model: "gpt-4o", // Using gpt-4o for faster image analysis
@@ -843,11 +833,7 @@ Análise: [comentário curto]`
       });
 
       const content = (response as any).choices[0].message.content;
-      console.log("=== BINARY OPTIONS DEBUG START ===");
-      console.log("Response object:", JSON.stringify(response, null, 2));
-      console.log("Content:", content);
-      console.log("Content type:", typeof content);
-      console.log("Content length:", content?.length);
+      // Debug logs removed for speed
       
       if (!content) {
         console.log("ERROR: No content in response");
@@ -879,7 +865,7 @@ Análise: [comentário curto]`
       let entryTime = "";
       let explanation = "";
 
-      console.log("Parsing lines:", lines);
+      // Parsing logs removed for speed
 
       // Extract pair and analysis from GPT response
       const pairMatch = content.match(/Par:\s*([^\n]+)/i);
@@ -908,11 +894,11 @@ Análise: [comentário curto]`
       brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
       entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
 
-      console.log("Final values:", { pair, signal, entryTime, explanation });
+      // Final values log removed for speed
 
       // Validate required fields
       if (!pair) {
-        console.log("Missing pair:", { pair: !!pair });
+        // Missing pair log removed
         return {
           isValid: false,
           error: "Não foi possível identificar o par de moedas no gráfico."
@@ -931,11 +917,7 @@ Análise: [comentário curto]`
       };
 
     } catch (error) {
-      console.log("=== BINARY OPTIONS ERROR CAUGHT ===");
       console.error("Binary options analysis error:", error);
-      console.error("Error stack:", error.stack);
-      console.error("Error message:", error.message);
-      console.log("=== END ERROR DEBUG ===");
       return {
         isValid: false,
         error: "Erro ao analisar o gráfico. Tente novamente."
