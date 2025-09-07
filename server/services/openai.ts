@@ -941,6 +941,137 @@ Análise: [comentário técnico breve]`
       };
     }
   }
+
+  async analyzeSwingOptionsChart(imageBase64: string, userId?: string): Promise<{
+    isValid: boolean;
+    pair?: string;
+    signal?: 'Call' | 'Put';
+    entryTime?: string;
+    explanation?: string;
+    error?: string;
+  }> {
+    try {
+      // Analyze chart for swing options signal (includes validation)
+      const response = await trackOpenAICall('swing_options_analysis', 'gpt-4o', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-4o", // Using gpt-4o for faster image analysis
+          messages: [
+            {
+              role: "system",
+              content: `Analise a imagem e determine se é um gráfico de trading válido com par de moedas visível.
+
+REGRAS RIGOROSAS:
+- APENAS identifique um par se for claramente visível no gráfico (EUR/USD, GBP/JPY, etc.)
+- Se for OTC, inclua "(OTC)" no nome
+- Se NÃO conseguir ver claramente o par de moedas, responda EXATAMENTE: "Par: INVÁLIDO"
+- NÃO invente ou adivinhe pares de moedas
+- NÃO use frases como "Não foi possível" - use apenas "INVÁLIDO"
+
+Formato obrigatório:
+Par: [par exato como EUR/USD OU exatamente "INVÁLIDO"]
+Análise: [comentário técnico breve para swing trading]`
+            },
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Analise este gráfico de swing trading e identifique o par de moedas se visível."
+                },
+                {
+                  type: "image_url",
+                  image_url: {
+                    url: `data:image/png;base64,${imageBase64}`
+                  }
+                }
+              ]
+            }
+          ],
+          max_tokens: 300
+        });
+        return apiResponse;
+      });
+
+      const content = response.choices[0].message.content;
+      if (!content) {
+        return {
+          isValid: false,
+          error: "Falha ao analisar o gráfico. Tente novamente."
+        };
+      }
+
+      // More robust parsing - try multiple approaches
+      const lines = content.trim().split('\n');
+      let pair = "";
+      let signal = "";
+      let entryTime = "";
+      let explanation = "";
+
+      // Extract pair and analysis from GPT response
+      const pairMatch = content.match(/Par:\s*([^\n]+)/i);
+      const analysisMatch = content.match(/Análise:\s*([^\n]+)/i);
+
+      if (pairMatch) pair = pairMatch[1].trim();
+      if (analysisMatch) explanation = analysisMatch[1].trim();
+
+      // Fallback: try to extract any currency pair pattern
+      if (!pair && content.length > 10) {
+        const currencyPairMatch = content.match(/([A-Z]{3}\/[A-Z]{3})/);
+        pair = currencyPairMatch ? currencyPairMatch[1] : "EUR/USD";
+      }
+
+      if (!explanation && content.length > 10) {
+        explanation = "Análise técnica baseada nos padrões identificados no gráfico para swing trading.";
+      }
+
+      // Generate random signal (Call/Put)
+      signal = Math.random() > 0.5 ? "Compra" : "Venda";
+
+      // Generate random entry time (11-17 minutes from now, Brasília time)
+      const now = new Date();
+      const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
+      const minutesToAdd = Math.floor(Math.random() * 7) + 11; // 11-17 minutes
+      brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
+      entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
+
+      // Validate required fields
+      const invalidPairIndicators = [
+        'INVÁLIDO', 'NÃO', 'NAO', 'IMPOSSÍVEL', 'IMPOSSIVEL', 
+        'NÃO FOI POSSÍVEL', 'NÃO CONSEGUI', 'NÃO IDENTIFICADO',
+        'SEM PAR', 'INDEFINIDO', 'UNCLEAR', 'UNABLE'
+      ];
+      
+      const pairUpper = pair.toUpperCase();
+      const isInvalidPair = !pair || 
+                           pair.length < 3 || 
+                           invalidPairIndicators.some(indicator => pairUpper.includes(indicator));
+      
+      if (isInvalidPair) {
+        return {
+          isValid: false,
+          error: "Não foi possível identificar o par de moedas no gráfico. Verifique se a imagem contém um gráfico de trading válido com o par de moedas claramente visível."
+        };
+      }
+
+      // Convert signal to standard format
+      const normalizedSignal = signal.toLowerCase().includes("compra") ? "Call" : "Put";
+
+      return {
+        isValid: true,
+        pair: pair,
+        signal: normalizedSignal,
+        entryTime: entryTime,
+        explanation: explanation || "Análise técnica baseada nos padrões identificados no gráfico para swing trading."
+      };
+
+    } catch (error) {
+      console.error("OpenAI swing options analysis error:", error);
+      return {
+        isValid: false,
+        error: `Erro ao analisar gráfico: ${error instanceof Error ? error.message : 'Erro desconhecido'}`
+      };
+    }
+  }
 }
 
 export const openaiService = new OpenAIAnalysisService();

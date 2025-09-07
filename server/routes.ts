@@ -282,6 +282,65 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Swing Trading Chart Analysis endpoint
+  app.post("/api/swing-trading/analyze", requireAuth, checkAnalysisLimit, trackUserRequest("swing_options_analysis"), uploadMiddleware.single("image"), convertToBase64, async (req: any, res) => {
+    try {
+      if (!req.imageBase64) {
+        return res.status(400).json({ 
+          success: false, 
+          error: "Nenhuma imagem foi enviada." 
+        });
+      }
+
+      const user = req.user;
+      if (!user) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+
+      // Import real tracker
+      const { simpleOpenAITracker } = await import("./simple-openai-tracker");
+      
+      // Get user's language preference (default to Portuguese if not set)
+      const userLanguage = (user.language as 'en' | 'pt' | 'es') || 'pt';
+
+      const analysis = await openaiService.analyzeSwingOptionsChart(req.imageBase64, user.id);
+
+      if (!analysis.isValid) {
+        return res.status(400).json({
+          success: false,
+          message: analysis.error
+        });
+      }
+
+      // Save analysis to database
+      const analysisRecord = await storage.createAnalysis({
+        userId: user.id,
+        input: { imageBase64: req.imageBase64 },
+        result: analysis,
+        type: 'swing_options'
+      });
+
+      // Track successful analysis
+      simpleOpenAITracker.track("gpt-4o", 1250, "Análise de swing trading", true);
+
+      res.json({
+        success: true,
+        pair: analysis.pair,
+        signal: analysis.signal,
+        entryTime: analysis.entryTime,
+        explanation: analysis.explanation,
+        analysisId: analysisRecord.id
+      });
+
+    } catch (error) {
+      console.error("Swing trading analysis error:", error);
+      res.status(500).json({
+        success: false,
+        message: "Erro interno do servidor. Tente novamente."
+      });
+    }
+  });
+
   // Binary Options Chart Analysis endpoint
   app.post("/api/binary-options/analyze", requireAuth, checkAnalysisLimit, trackUserRequest("binary_options_analysis"), uploadMiddleware.single("image"), convertToBase64, async (req: any, res) => {
     try {

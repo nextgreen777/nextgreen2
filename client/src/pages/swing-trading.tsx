@@ -42,7 +42,7 @@ export default function SwingTrading() {
       const savedAuth = localStorage.getItem("screenTrade:auth");
       const token = savedAuth ? JSON.parse(savedAuth).token : null;
       
-      const response = await fetch("/api/binary-options/analyze", {
+      const response = await fetch("/api/swing-trading/analyze", {
         method: "POST",
         headers: {
           ...(token && { "Authorization": `Bearer ${token}` }),
