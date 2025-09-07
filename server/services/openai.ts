@@ -833,8 +833,19 @@ Análise: [comentário técnico breve]`
           max_completion_tokens: 200
         });
         
-        return apiResponse;
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
       });
+
+      if (!response) {
+        console.log("ERROR: trackOpenAICall returned undefined");
+        return {
+          isValid: false,
+          error: "Erro na conexão com o OpenAI. Tente novamente."
+        };
+      }
 
       const content = response.choices[0]?.message?.content;
       
