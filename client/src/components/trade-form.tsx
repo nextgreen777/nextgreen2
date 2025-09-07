@@ -13,19 +13,21 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { TRADING_TYPES, TRADE_OUTCOMES } from "@/lib/constants";
 import { ImageUploader } from "@/components/ImageUploader";
+import { getLocalDateString } from "@/lib/dateUtils";
 
 interface TradeFormProps {
   onClose: () => void;
   onSubmit: () => void;
+  selectedDate?: Date; // Optional prop for pre-selecting date
 }
 
-export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
+export function TradeForm({ onClose, onSubmit, selectedDate }: TradeFormProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
   
   const [formData, setFormData] = useState({
-    date: new Date().toISOString().split('T')[0],
+    date: selectedDate ? getLocalDateString(selectedDate) : getLocalDateString(),
     asset: "",
     investmentAmount: "",
     payout: "",

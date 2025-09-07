@@ -13,6 +13,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import type { TradeJournal } from "@shared/schema";
+import { getLocalDateString, isSameLocalDate } from "@/lib/dateUtils";
 
 export default function Journal() {
   const [, setLocation] = useLocation();
@@ -73,9 +74,8 @@ export default function Journal() {
 
   // Filter trades by selected date and filters
   const getTradesForDate = (date: Date) => {
-    const dateString = date.toISOString().split('T')[0];
     return trades.filter(trade => {
-      const matchesDate = new Date(trade.date).toISOString().split('T')[0] === dateString;
+      const matchesDate = isSameLocalDate(trade.date, date);
       const matchesOutcome = outcomeFilter === 'all' || trade.outcome === outcomeFilter;
       return matchesDate && matchesOutcome;
     });
@@ -223,6 +223,7 @@ export default function Journal() {
                   setShowForm(false);
                   queryClient.invalidateQueries({ queryKey: ["/api/journal", user.id] });
                 }}
+                selectedDate={selectedDate}
               />
             )}
             
@@ -269,7 +270,7 @@ export default function Journal() {
                         </thead>
                         <tbody className="text-gray-300">
                           {trades.map((trade, index) => {
-                            const investment = parseFloat(trade.investmentAmount);
+                            const investment = parseFloat(trade.investmentAmount || '0') || 0;
                             const result = parseFloat(trade.result || "0");
                             const payout = trade.payout ? (parseFloat(trade.payout) * 100).toFixed(1) : "-";
                             
@@ -343,7 +344,7 @@ export default function Journal() {
                     {/* Mobile Cards */}
                     <div className="lg:hidden space-y-4 w-full overflow-x-hidden">
                       {trades.map((trade, index) => {
-                        const investment = parseFloat(trade.investmentAmount);
+                        const investment = parseFloat(trade.investmentAmount || '0') || 0;
                         const result = parseFloat(trade.result || "0");
                         const payout = trade.payout ? (parseFloat(trade.payout) * 100).toFixed(1) : "-";
                         

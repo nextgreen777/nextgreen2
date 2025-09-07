@@ -408,7 +408,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/journal/:userId", requireAuth, requireUserOwnership("userId"), requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
       const entries = await storage.getTradeJournals(req.params.userId);
-      console.log("DEBUG: Raw entries from DB:", JSON.stringify(entries.slice(0, 2), null, 2)); // Log first 2 entries
       res.json(entries);
     } catch (error) {
       res.status(500).json({ message: "Failed to get journal entries" });
