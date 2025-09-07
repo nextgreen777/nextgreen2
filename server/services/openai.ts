@@ -832,7 +832,7 @@ Análise: [comentário técnico breve sobre o gráfico]`
               ]
             }
           ],
-          max_completion_tokens: 1200
+          max_completion_tokens: 2000
         });
         
         return {
