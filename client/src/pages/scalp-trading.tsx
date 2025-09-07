@@ -32,15 +32,7 @@ export default function ScalpTrading() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  if (loading) {
-    return null; // Show loading state while auth is being determined
-  }
-
-  if (!user) {
-    setLocation("/");
-    return null;
-  }
-
+  // Move analysisMutation before early returns
   const analysisMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
@@ -104,8 +96,8 @@ export default function ScalpTrading() {
         title: "Análise Concluída",
         description: "Sua análise foi salva no histórico!",
       });
-      queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user.id}`] });
-      queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user?.id}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user?.id}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/usage/status'] });
     },
     onError: (error: any) => {
@@ -139,6 +131,15 @@ export default function ScalpTrading() {
       });
     },
   });
+
+  if (loading) {
+    return null; // Show loading state while auth is being determined
+  }
+
+  if (!user) {
+    setLocation("/");
+    return null;
+  }
 
   const handleAnalyze = () => {
     if (selectedFile) {

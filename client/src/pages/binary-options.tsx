@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { useMutation } from "@tanstack/react-query";
-import { queryClient } from "@/lib/queryClient";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
@@ -30,16 +29,9 @@ export default function BinaryOptions() {
   const { user, loading } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  if (loading) {
-    return null; // Show loading state while auth is being determined
-  }
-
-  if (!user) {
-    setLocation("/");
-    return null;
-  }
-
+  // Move analysisMutation before early returns
   const analysisMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
@@ -73,8 +65,8 @@ export default function BinaryOptions() {
         });
         
         // Invalidate queries to refresh data
-        queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user.id}`] });
-        queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user?.id}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user?.id}`] });
         queryClient.invalidateQueries({ queryKey: ['/api/usage/status'] });
       } else {
         toast({
@@ -92,6 +84,15 @@ export default function BinaryOptions() {
       });
     },
   });
+
+  if (loading) {
+    return null; // Show loading state while auth is being determined
+  }
+
+  if (!user) {
+    setLocation("/");
+    return null;
+  }
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
