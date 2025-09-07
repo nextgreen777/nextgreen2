@@ -801,11 +801,11 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Identifique o par de moedas e faça um comentário técnico rápido.
+              content: `Identifique o par de moedas EXATO do gráfico e faça comentário técnico.
 
 Formato:
-Par: [moeda]
-Análise: [comentário curto]`
+Par: [identificar par completo como EUR/USD, GBP/JPY, AUD/CAD, etc.]
+Análise: [comentário técnico sobre suporte/resistência/tendência]`
             },
             {
               role: "user",
