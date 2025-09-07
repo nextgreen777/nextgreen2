@@ -361,6 +361,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         processedImage: `data:image/png;base64,${req.imageBase64}` // Return original image
       };
 
+      // Increment request count after successful analysis
+      if (user?.id) {
+        await storage.updateUser(user.id, {
+          requestsUsed: (user.requestsUsed || 0) + 1
+        });
+      }
+
       res.json(formattedResponse);
     } catch (error) {
       console.error("Binary options analysis error:", error);
