@@ -80,6 +80,23 @@ export default function Dashboard() {
     enabled: !!user?.id
   });
 
+  // Fetch trade journal data for real P&L calculation
+  const { data: trades = [], isLoading: isLoadingTrades } = useQuery({
+    queryKey: [`/api/journal/${user.id}`],
+    enabled: !!user?.id
+  });
+
+  // Calculate real P&L from trade journal
+  const calculateJournalPnL = () => {
+    if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
+    return trades.reduce((total: number, trade: any) => {
+      const result = parseFloat(trade.result || '0') || 0;
+      return total + result;
+    }, 0);
+  };
+
+  const totalPnL = calculateJournalPnL();
+
   const kpiCards = [
     {
       title: t("dashboard.tradesAnalyzed"),
@@ -95,9 +112,9 @@ export default function Dashboard() {
     },
     {
       title: t("dashboard.profitFactor"),
-      value: isLoadingStats ? "..." : `R$ ${((statistics as any)?.profitFactor || 0).toFixed(2)}`,
+      value: isLoadingTrades ? "..." : `R$ ${totalPnL.toFixed(2)}`,
       icon: Activity,
-      color: (statistics as any)?.profitFactor >= 0 ? "text-green-500" : "text-red-500"
+      color: totalPnL >= 0 ? "text-green-500" : "text-red-500"
     },
     {
       title: t("dashboard.lessonsCompleted"),

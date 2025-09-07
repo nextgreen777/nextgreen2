@@ -283,10 +283,7 @@ export const insertTradeJournalSchema = createInsertSchema(tradeJournal).omit({
   date: z.string().transform((dateString) => {
     // Parse YYYY-MM-DD as local date to avoid timezone issues
     const [year, month, day] = dateString.split('-').map(Number);
-    // Create date at noon local time to avoid timezone edge cases
-    const localDate = new Date(year, month - 1, day, 12, 0, 0, 0);
-    console.log(`Date transform: ${dateString} -> ${localDate.toString()}`);
-    return localDate;
+    return new Date(year, month - 1, day, 12, 0, 0, 0);
   }),
   investmentAmount: z.coerce.number(), // Valor investido
   payout: z.coerce.number().optional(), // Percentual do payout (só necessário para wins)

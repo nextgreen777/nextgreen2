@@ -416,21 +416,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/journal", requireAuth, requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
-      console.log("Journal POST request body:", JSON.stringify(req.body, null, 2));
-      console.log("RAW date received:", req.body.date, typeof req.body.date);
-      
       const entryData = insertTradeJournalSchema.parse(req.body);
-      console.log("Parsed entry data:", JSON.stringify(entryData, null, 2));
       
-      // Force local date interpretation
+      // Force local date interpretation to avoid timezone issues
       if (req.body.date && typeof req.body.date === 'string') {
         const [year, month, day] = req.body.date.split('-').map(Number);
         entryData.date = new Date(year, month - 1, day, 12, 0, 0, 0); // noon local time
-        console.log("Corrected date:", entryData.date.toString());
       }
       
       const entry = await storage.createTradeJournal(entryData);
-      console.log("Created entry date:", entry.date);
       
       // Log real journal entry activity
       activityLogger.logActivity(
@@ -445,9 +439,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json(entry);
     } catch (error) {
       console.error("Journal creation error:", error);
-      if (error instanceof Error) {
-        console.error("Error details:", error.message);
-      }
       res.status(400).json({ 
         message: "Failed to create journal entry", 
         error: error instanceof Error ? error.message : "Unknown error" 
