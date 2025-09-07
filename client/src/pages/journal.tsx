@@ -29,6 +29,7 @@ export default function Journal() {
   const [imageModalOpen, setImageModalOpen] = useState(false);
   const [imageModalSrc, setImageModalSrc] = useState<string>("");
   const [chartFilter, setChartFilter] = useState<'investimento' | 'lucro' | 'ambos'>('ambos');
+  const [chartDateFilter, setChartDateFilter] = useState<'7dias' | '30dias' | '90dias' | 'mes_atual' | 'todos'>('todos');
   const queryClient = useQueryClient();
 
   if (!user) {
@@ -73,12 +74,44 @@ export default function Journal() {
 
   const stats = calculateStats();
 
-  // Prepare chart data for cartesian graph
-  const chartData = useMemo(() => {
+  // Filter trades by date range for chart
+  const getFilteredTradesForChart = useMemo(() => {
     if (trades.length === 0) return [];
 
+    const now = new Date();
+    let filterDate = new Date();
+
+    switch (chartDateFilter) {
+      case '7dias':
+        filterDate.setDate(now.getDate() - 7);
+        break;
+      case '30dias':
+        filterDate.setDate(now.getDate() - 30);
+        break;
+      case '90dias':
+        filterDate.setDate(now.getDate() - 90);
+        break;
+      case 'mes_atual':
+        filterDate = new Date(now.getFullYear(), now.getMonth(), 1);
+        break;
+      case 'todos':
+      default:
+        filterDate = new Date(0); // Início dos tempos
+        break;
+    }
+
+    return trades.filter(trade => {
+      const tradeDate = typeof trade.date === 'string' ? new Date(trade.date) : trade.date;
+      return tradeDate >= filterDate;
+    });
+  }, [trades, chartDateFilter]);
+
+  // Prepare chart data for cartesian graph
+  const chartData = useMemo(() => {
+    if (getFilteredTradesForChart.length === 0) return [];
+
     // Ordenar trades por data
-    const sortedTrades = [...trades].sort((a, b) => {
+    const sortedTrades = [...getFilteredTradesForChart].sort((a, b) => {
       const dateA = typeof a.date === 'string' ? new Date(a.date) : a.date;
       const dateB = typeof b.date === 'string' ? new Date(b.date) : b.date;
       return dateA.getTime() - dateB.getTime();
@@ -103,7 +136,7 @@ export default function Journal() {
         tradeIndex: index + 1
       };
     });
-  }, [trades]);
+  }, [getFilteredTradesForChart]);
 
   // Filter trades by selected date and filters
   const getTradesForDate = (date: Date) => {
