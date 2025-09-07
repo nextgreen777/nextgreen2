@@ -861,7 +861,7 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
               ]
             }
           ],
-          max_completion_tokens: 400
+          max_completion_tokens: 800
         });
         
         return {
