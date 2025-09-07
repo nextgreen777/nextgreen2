@@ -129,11 +129,44 @@ export default function Journal() {
 
       const tradeDate = typeof trade.date === 'string' ? new Date(trade.date) : trade.date;
       
-      // Format date for better readability
-      const formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
-        day: '2-digit', 
-        month: 'short' 
-      });
+      // Format date intelligently based on selected filter
+      let formattedDate = '';
+      
+      switch (chartDateFilter) {
+        case '7dias':
+          // For 7 days: just show day of week + day
+          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+            weekday: 'short',
+            day: 'numeric'
+          });
+          break;
+        case '30dias':
+          // For 30 days: show day + month abbreviated
+          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+            day: 'numeric',
+            month: 'short'
+          });
+          break;
+        case '90dias':
+          // For 90 days: show day + month very short
+          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+            day: '2-digit',
+            month: 'short'
+          });
+          break;
+        case 'mes_atual':
+          // For current month: just show day
+          formattedDate = tradeDate.getDate().toString();
+          break;
+        case 'todos':
+        default:
+          // For all: show month + year
+          formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+            month: 'short',
+            year: '2-digit'
+          });
+          break;
+      }
       
       return {
         date: formattedDate,
@@ -143,7 +176,7 @@ export default function Journal() {
         tradeIndex: index + 1
       };
     });
-  }, [getFilteredTradesForChart]);
+  }, [getFilteredTradesForChart, chartDateFilter]);
 
   // Filter trades by selected date and filters
   const getTradesForDate = (date: Date) => {
@@ -402,7 +435,7 @@ export default function Journal() {
                             top: 20, 
                             right: 30, 
                             left: 20, 
-                            bottom: chartData.length > 8 ? 60 : 40 
+                            bottom: chartData.length > 12 && chartDateFilter !== '7dias' ? 60 : 40 
                           }}
                         >
                           <defs>
@@ -422,14 +455,21 @@ export default function Journal() {
                             fontSize={11}
                             axisLine={false}
                             tickLine={false}
-                            interval={chartData.length > 10 ? Math.ceil(chartData.length / 8) : 0}
+                            interval={(() => {
+                              // Smart interval based on filter and data length
+                              if (chartDateFilter === '7dias') return 0; // Show all for 7 days
+                              if (chartDateFilter === '30dias') return chartData.length > 15 ? 2 : 0;
+                              if (chartDateFilter === '90dias') return chartData.length > 20 ? 4 : 2;
+                              if (chartDateFilter === 'mes_atual') return chartData.length > 10 ? 2 : 0;
+                              return chartData.length > 10 ? Math.ceil(chartData.length / 6) : 2; // For 'todos'
+                            })()}
                             tick={{ 
-                              fontSize: 11, 
+                              fontSize: chartDateFilter === 'mes_atual' ? 12 : 11, 
                               fill: '#9CA3AF',
-                              angle: chartData.length > 8 ? -45 : 0,
-                              textAnchor: chartData.length > 8 ? 'end' : 'middle'
+                              angle: chartData.length > 12 && chartDateFilter !== '7dias' ? -45 : 0,
+                              textAnchor: chartData.length > 12 && chartDateFilter !== '7dias' ? 'end' : 'middle'
                             }}
-                            height={chartData.length > 8 ? 60 : 40}
+                            height={chartData.length > 12 && chartDateFilter !== '7dias' ? 60 : 40}
                           />
                           <YAxis 
                             stroke="#9CA3AF"
