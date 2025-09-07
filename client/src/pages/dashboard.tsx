@@ -86,6 +86,12 @@ export default function Dashboard() {
     enabled: !!user?.id
   });
 
+  // Fetch user chart analyses for real analysis count
+  const { data: chartAnalyses = [], isLoading: isLoadingAnalyses } = useQuery({
+    queryKey: [`/api/analyses/${user.id}`],
+    enabled: !!user?.id
+  });
+
   // Calculate real P&L from trade journal
   const calculateJournalPnL = () => {
     if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
@@ -99,18 +105,7 @@ export default function Dashboard() {
   const calculateJournalWinRate = () => {
     if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
     const wins = trades.filter((trade: any) => trade.outcome === 'win').length;
-    const losses = trades.filter((trade: any) => trade.outcome === 'loss').length;
-    const winRate = Math.round((wins / trades.length) * 100);
-    
-    console.log('Win Rate Calculation:', {
-      totalTrades: trades.length,
-      wins: wins,
-      losses: losses,
-      winRate: winRate,
-      trades: trades.map(t => ({ asset: t.asset, outcome: t.outcome, date: t.date }))
-    });
-    
-    return winRate;
+    return Math.round((wins / trades.length) * 100);
   };
 
   const totalPnL = calculateJournalPnL();
@@ -119,7 +114,7 @@ export default function Dashboard() {
   const kpiCards = [
     {
       title: t("dashboard.tradesAnalyzed"),
-      value: isLoadingStats ? "..." : ((statistics as any)?.totalAnalyses || 0).toString(),
+      value: isLoadingAnalyses ? "..." : (chartAnalyses?.length || 0).toString(),
       icon: LayoutDashboard,
       color: "text-primary"
     },
