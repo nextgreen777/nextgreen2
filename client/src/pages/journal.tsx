@@ -13,7 +13,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import type { TradeJournal } from "@shared/schema";
-import { getLocalDateString, isSameLocalDate } from "@/lib/dateUtils";
+import { getLocalDateString, isSameLocalDate, createLocalDate } from "@/lib/dateUtils";
 
 export default function Journal() {
   const [, setLocation] = useLocation();
@@ -282,7 +282,7 @@ export default function Journal() {
                                 data-testid={`row-trade-${index}`}
                               >
                                 <td className="py-3 text-sm" data-testid={`text-trade-date-${index}`}>
-                                  {new Date(trade.date).toLocaleDateString()}
+                                  {createLocalDate(trade.date).toLocaleDateString('pt-BR')}
                                 </td>
                                 <td className="py-3 text-sm font-semibold" data-testid={`text-trade-asset-${index}`}>
                                   {trade.asset}
@@ -369,7 +369,7 @@ export default function Journal() {
                                 </span>
                               </div>
                               <div className="text-xs text-gray-400">
-                                {new Date(trade.date).toLocaleDateString()}
+                                {createLocalDate(trade.date).toLocaleDateString('pt-BR')}
                               </div>
                             </div>
                             
@@ -732,7 +732,7 @@ export default function Journal() {
                         <div>
                           <span className="text-sm text-gray-400">Data do Trade:</span>
                           <div className="font-semibold text-white text-lg">
-                            {new Date(selectedTrade.date).toLocaleDateString('pt-BR')}
+                            {createLocalDate(selectedTrade.date).toLocaleDateString('pt-BR')}
                           </div>
                         </div>
                       </div>
