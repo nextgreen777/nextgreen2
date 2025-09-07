@@ -88,6 +88,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     localStorage.removeItem("screenTrade:auth");
     localStorage.removeItem("screenTrade:user"); // Clean old format
+    localStorage.removeItem("screenTrade:lastRoute"); // Clear saved route
   };
 
   const updateUser = async (updates: Partial<User>) => {

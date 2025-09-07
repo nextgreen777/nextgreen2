@@ -6,6 +6,8 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "./hooks/use-auth";
 import { LanguageProvider } from "./hooks/use-language";
 import { useMetaPixel } from "./hooks/useMetaPixel";
+import { useRoutePersistence } from "./hooks/use-route-persistence";
+import { useEffect } from "react";
 
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -54,6 +56,14 @@ function Router() {
 function AppContent() {
   // Inicializar Meta Pixel
   useMetaPixel();
+  
+  // Persistência de rota
+  const { restoreRoute } = useRoutePersistence();
+  
+  // Restaurar rota salva na inicialização
+  useEffect(() => {
+    restoreRoute();
+  }, []);
   
   return <Router />;
 }
