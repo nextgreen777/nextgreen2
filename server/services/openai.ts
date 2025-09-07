@@ -751,7 +751,7 @@ Usa esta información para dar retroalimentación educativa específica sobre es
               ]
             }
           ],
-          max_completion_tokens: 2000,
+          max_completion_tokens: 5000,
         });
         
         return {
@@ -830,7 +830,7 @@ Análise: [comentário técnico breve]`
               ]
             }
           ],
-          max_completion_tokens: 200
+          max_completion_tokens: 500
         });
         
         return {
