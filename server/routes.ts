@@ -336,7 +336,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Save to database
       const savedAnalysis = await storage.createChartAnalysis({
-        type: "binary_options",
+        type: "scalp",
         userId: user.id,
         imageUrl: `data:image/png;base64,${req.imageBase64}`,
         analysis: traditionalAnalysis,
