@@ -11,7 +11,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTradingTracking } from "@/hooks/useMetaPixel";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { metaPixel } from "@/services/metaPixel";
 import { format } from "date-fns";
 import { ptBR, enUS, es } from "date-fns/locale";
@@ -21,6 +21,12 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { t, language } = useLanguage();
   const { trackDashboardView } = useTradingTracking();
+
+  // State for simulating online traders count with subtle variation
+  const [tradersOnline, setTradersOnline] = useState(() => {
+    // Initialize with random number in range 2458-2757
+    return Math.floor(Math.random() * (2757 - 2458 + 1)) + 2458;
+  });
 
   // Function to get current date formatted by language
   const getCurrentDate = () => {
@@ -43,6 +49,25 @@ export default function Dashboard() {
       action: 'dashboard_view'
     });
   }, [trackDashboardView, user]);
+
+  // Simulate subtle variation in online traders count
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setTradersOnline(prev => {
+        // Create subtle variation: change by 1-3 numbers
+        const change = Math.floor(Math.random() * 7) - 3; // -3 to +3
+        let newCount = prev + change;
+        
+        // Ensure within bounds (2458-2757)
+        if (newCount < 2458) newCount = 2458 + Math.floor(Math.random() * 5);
+        if (newCount > 2757) newCount = 2757 - Math.floor(Math.random() * 5);
+        
+        return newCount;
+      });
+    }, 3000 + Math.random() * 2000); // Random interval between 3-5 seconds
+
+    return () => clearInterval(interval);
+  }, []);
 
   if (!user) {
     setLocation("/");
@@ -251,7 +276,7 @@ export default function Dashboard() {
                 <h3 className="text-xl font-semibold">{t("dashboard.tradingCommunity")}</h3>
                 <span className="text-green-500 text-sm flex items-center">
                   <div className="w-2 h-2 bg-green-500 rounded-full mr-2"></div>
-                  {t("dashboard.tradersOnline")}
+                  {tradersOnline.toLocaleString()} {t("dashboard.tradersOnline")}
                 </span>
               </div>
               
