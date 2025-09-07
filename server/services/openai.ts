@@ -953,9 +953,9 @@ Análise: [comentário simples sobre tendência]`
   }> {
     try {
       // Analyze chart for swing options signal (includes validation)
-      const response = await trackOpenAICall('chart_analysis', 'gpt-5', userId)(async () => {
+      const response = await trackOpenAICall('chart_analysis', 'gpt-4o', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+          model: "gpt-4o", // Using gpt-4o for swing trading analysis
           messages: [
             {
               role: "system",
@@ -990,10 +990,13 @@ Análise: [comentário técnico breve para swing trading]`
           ],
           max_completion_tokens: 300
         });
-        return { response: apiResponse, usage: apiResponse.usage };
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
       });
 
-      const content = response?.response?.choices?.[0]?.message?.content;
+      const content = response.choices[0]?.message?.content;
       if (!content) {
         return {
           isValid: false,
