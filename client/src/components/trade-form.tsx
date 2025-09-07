@@ -88,28 +88,28 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-2 sm:p-4 z-50">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
         transition={{ duration: 0.2 }}
-        className="max-w-2xl w-full mx-4"
+        className="max-w-4xl w-full max-h-[95vh] overflow-y-auto"
       >
         <Card className="relative">
           <button
             onClick={onClose}
-            className="absolute top-4 right-4 text-gray-400 hover:text-white z-10"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 text-gray-400 hover:text-white z-10 p-2 hover:bg-gray-700 rounded-full transition-colors"
             data-testid="button-close-form"
           >
-            <X className="w-6 h-6" />
+            <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
           
-          <CardContent className="p-8">
-            <h2 className="text-2xl font-bold mb-6">Nova Operação - Opções Binárias</h2>
+          <CardContent className="p-4 sm:p-6 lg:p-8">
+            <h2 className="text-xl sm:text-2xl font-bold mb-4 sm:mb-6 pr-8">Nova Operação - Opções Binárias</h2>
             
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid md:grid-cols-2 gap-6">
+            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
                 <div className="space-y-4">
                   <div>
                     <Label htmlFor="date">Date</Label>
@@ -210,11 +210,12 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
                 />
               </div>
               
-              <div className="flex justify-end space-x-4">
+              <div className="flex flex-col sm:flex-row sm:justify-end gap-3 sm:gap-4 pt-2">
                 <Button 
                   type="button" 
                   variant="outline" 
                   onClick={onClose}
+                  className="w-full sm:w-auto order-2 sm:order-1"
                   data-testid="button-cancel"
                 >
                   Cancelar
@@ -222,6 +223,7 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
                 <Button 
                   type="submit"
                   disabled={createTradeMutation.isPending}
+                  className="w-full sm:w-auto order-1 sm:order-2"
                   data-testid="button-save-trade"
                 >
                   {createTradeMutation.isPending ? "Salvando..." : "Salvar Operação"}
