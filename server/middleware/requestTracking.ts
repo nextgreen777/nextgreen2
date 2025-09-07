@@ -64,6 +64,8 @@ export const getUserUsage = async (userId: string) => {
 
     const plan = await storage.getPlan(user.planId);
     
+    console.log(`[DEBUG] getUserUsage for user ${userId}: planId=${user.planId}, plan found=${!!plan}`);
+    
     // Calculate days remaining
     let daysRemaining = 0;
     let planStatus = 'no-plan';
@@ -94,8 +96,8 @@ export const getUserUsage = async (userId: string) => {
 
     return {
       requestsUsed: user.requestsUsed || 0,
-      requestLimit: plan?.requestLimit || 10,
-      planName: plan?.name || "Free",
+      requestLimit: plan?.requestLimit || 2,
+      planName: plan?.name || "Gratuito",
       cycleType: plan?.cycleType || "mensal",
       cycleStartDate: user.cycleStartDate,
       planExpiresAt: user.planExpiresAt,
