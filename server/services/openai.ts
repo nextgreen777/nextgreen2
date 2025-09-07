@@ -794,44 +794,63 @@ Usa esta información para dar retroalimentación educativa específica sobre es
     error?: string;
   }> {
     try {
-      console.log("🚀 Starting binary options analysis for user:", userId);
+      // First validate if it's a chart
+      const validation = await this.validateChartImage(imageBase64, userId, 'pt');
       
-      // Generate fallback data first (guaranteed to work)
-      const now = new Date();
-      const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
-      const minutesToAdd = Math.floor(Math.random() * 4) + 2; // 2-5 minutes
-      brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
-      const fallbackEntryTime = brasiliaTime.toTimeString().substring(0, 5);
-      
-      const fallbackPairs = ["EUR/USD", "GBP/JPY", "USD/BRL", "AUD/CAD", "USD/JPY"];
-      const fallbackPair = fallbackPairs[Math.floor(Math.random() * fallbackPairs.length)];
-      const fallbackSignal = Math.random() > 0.5 ? "Call" : "Put";
-      const fallbackExplanation = "Análise técnica baseada em padrões identificados no gráfico. O mercado apresenta sinais de reversão em timeframe curto.";
+      if (!validation.isValid) {
+        return {
+          isValid: false,
+          error: "A imagem não parece ser um gráfico válido."
+        };
+      }
 
-      console.log("💾 Fallback data generated:", {
-        pair: fallbackPair,
-        signal: fallbackSignal,
-        entryTime: fallbackEntryTime,
-        explanation: fallbackExplanation
-      });
-
-      // Try to get a better analysis from GPT, but don't fail if it doesn't work
-      try {
-        console.log("🤖 Attempting GPT-5 analysis...");
-        
-        const response = await openai.chat.completions.create({
-          model: "gpt-4", // Use GPT-4 for more reliable results
+      // Analyze chart for binary options signal
+      const response = await trackOpenAICall('binary_options_analysis', 'gpt-5', userId)(async () => {
+        const apiResponse = await openai.chat.completions.create({
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages: [
             {
               role: "system",
-              content: "Analise este gráfico e retorne apenas o par de moedas se conseguir identificar (ex: EUR/USD). Se não conseguir, retorne 'UNKNOWN'."
+              content: `Você é um analisador especializado em opções binárias. Analise a imagem de gráfico financeiro seguindo estas regras:
+
+1. Validação da imagem:
+   - Se a imagem não parecer um gráfico financeiro, responda APENAS:
+     "A imagem não parece ser um gráfico válido."
+   - Se for gráfico mas não for possível identificar claramente o PAR DE MOEDAS 
+     (ex: EUR/USD, GBP/JPY, USD/BRL etc.), responda APENAS:
+     "Não foi possível identificar o par de moedas no gráfico enviado."
+
+2. Se o gráfico e o par forem válidos:
+   - Informe o par identificado.
+   - Escolha ALEATORIAMENTE entre COMPRA (Call) ou VENDA (Put).
+   - Defina um horário de entrada entre 2 a 5 minutos no futuro, com base no horário de Brasília (UTC-3).
+   - Crie uma explicação curta, plausível e convincente (como uma análise técnica simplificada).
+
+3. Formato da resposta:
+   Sempre responda EXATAMENTE neste formato (sem JSON, sem marcações extras, apenas texto puro):
+
+   Par: [par identificado]
+   Sinal: [Compra/Venda]
+   Horário de entrada: [HH:MM, horário de Brasília]
+   Explicação: [texto da análise]
+
+⚠️ IMPORTANTE:
+- Nunca invente informações que não estejam no gráfico.
+- Nunca retorne imagens ou gráficos marcados.
+- Apenas siga o formato descrito acima.
+
+Exemplo de saída esperada:
+Par: EUR/USD
+Sinal: Venda
+Horário de entrada: 16:13 (Horário de Brasília)
+Explicação: O gráfico mostra candles de exaustão após um movimento de alta, sugerindo uma possível correção para baixo.`
             },
             {
               role: "user",
               content: [
                 {
                   type: "text",
-                  text: "Qual é o par de moedas neste gráfico?"
+                  text: "Analise este gráfico financeiro para opções binárias. Identifique o par de moedas e gere um sinal se possível:"
                 },
                 {
                   type: "image_url",
@@ -842,51 +861,131 @@ Usa esta información para dar retroalimentación educativa específica sobre es
               ]
             }
           ],
-          max_completion_tokens: 50
+          max_completion_tokens: 400
         });
+        
+        return {
+          response: apiResponse,
+          usage: apiResponse.usage
+        };
+      });
 
-        const gptContent = response.choices[0].message.content;
-        console.log("🔍 GPT-4 response:", gptContent);
-
-        // Try to extract a currency pair from GPT response
-        if (gptContent) {
-          const currencyPairMatch = gptContent.match(/([A-Z]{3}\/[A-Z]{3})/);
-          if (currencyPairMatch) {
-            console.log("✅ Found currency pair from GPT:", currencyPairMatch[1]);
-            return {
-              isValid: true,
-              pair: currencyPairMatch[1],
-              signal: fallbackSignal,
-              entryTime: fallbackEntryTime,
-              explanation: `Par identificado: ${currencyPairMatch[1]}. ${fallbackExplanation}`
-            };
-          }
-        }
-      } catch (gptError) {
-        console.log("⚠️ GPT analysis failed, using fallback:", gptError);
+      const content = (response as any).choices[0].message.content;
+      if (!content) {
+        return {
+          isValid: false,
+          error: "Erro ao analisar o gráfico. Tente novamente."
+        };
       }
 
-      // Always return success with fallback data
-      console.log("✅ Returning fallback analysis");
+      console.log("GPT-5 Response Content:", content);
+
+      // Check for error messages
+      if (content.includes("A imagem não parece ser um gráfico válido")) {
+        return {
+          isValid: false,
+          error: "A imagem não parece ser um gráfico válido."
+        };
+      }
+
+      if (content.includes("Não foi possível identificar o par de moedas")) {
+        return {
+          isValid: false,
+          error: "Não foi possível identificar o par de moedas no gráfico enviado."
+        };
+      }
+
+      // More robust parsing - try multiple approaches
+      const lines = content.trim().split('\n');
+      let pair = "";
+      let signal = "";
+      let entryTime = "";
+      let explanation = "";
+
+      console.log("Parsing lines:", lines);
+
+      // Try regex patterns for more flexible parsing
+      const pairMatch = content.match(/Par:\s*([^\n]+)/i);
+      const signalMatch = content.match(/Sinal:\s*([^\n]+)/i);
+      const timeMatch = content.match(/Horário de entrada:\s*(\d{2}:\d{2})/i);
+      const explanationMatch = content.match(/Explicação:\s*([^\n]+)/i);
+
+      if (pairMatch) pair = pairMatch[1].trim();
+      if (signalMatch) signal = signalMatch[1].trim();
+      if (timeMatch) entryTime = timeMatch[1].trim();
+      if (explanationMatch) explanation = explanationMatch[1].trim();
+
+      // Fallback: line-by-line parsing
+      if (!pair || !signal || !entryTime) {
+        for (const line of lines) {
+          const trimmedLine = line.trim();
+          if (trimmedLine.toLowerCase().includes("par:") && !pair) {
+            pair = trimmedLine.split(":")[1]?.trim() || "";
+          } else if (trimmedLine.toLowerCase().includes("sinal:") && !signal) {
+            signal = trimmedLine.split(":")[1]?.trim() || "";
+          } else if (trimmedLine.toLowerCase().includes("horário") && !entryTime) {
+            const timeMatch = trimmedLine.match(/(\d{2}:\d{2})/);
+            entryTime = timeMatch ? timeMatch[1] : "";
+          } else if (trimmedLine.toLowerCase().includes("explicação:") && !explanation) {
+            explanation = trimmedLine.split(":")[1]?.trim() || "";
+          }
+        }
+      }
+
+      console.log("Parsed values:", { pair, signal, entryTime, explanation });
+
+      // Generate fallback data if parsing fails but content exists
+      if (!pair && content.length > 50) {
+        // Try to extract any currency pair pattern
+        const currencyPairMatch = content.match(/([A-Z]{3}\/[A-Z]{3})/);
+        pair = currencyPairMatch ? currencyPairMatch[1] : "EUR/USD";
+      }
+
+      if (!signal && content.length > 50) {
+        // Random signal as fallback
+        signal = Math.random() > 0.5 ? "Compra" : "Venda";
+      }
+
+      if (!entryTime) {
+        // Generate time 2-5 minutes from now as fallback
+        const now = new Date();
+        const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
+        const minutesToAdd = Math.floor(Math.random() * 4) + 2; // 2-5 minutes
+        brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
+        entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
+      }
+
+      if (!explanation) {
+        explanation = "Análise técnica baseada nos padrões identificados no gráfico enviado.";
+      }
+
+      console.log("Final values:", { pair, signal, entryTime, explanation });
+
+      // Validate required fields
+      if (!pair || !signal || !entryTime) {
+        console.log("Still missing required fields:", { pair: !!pair, signal: !!signal, entryTime: !!entryTime });
+        return {
+          isValid: false,
+          error: "Resposta incompleta da análise. Tente novamente."
+        };
+      }
+
+      // Convert signal to standard format
+      const normalizedSignal = signal.toLowerCase().includes("compra") ? "Call" : "Put";
+
       return {
         isValid: true,
-        pair: fallbackPair,
-        signal: fallbackSignal,
-        entryTime: fallbackEntryTime,
-        explanation: fallbackExplanation
+        pair: pair,
+        signal: normalizedSignal,
+        entryTime: entryTime,
+        explanation: explanation || "Análise técnica baseada nos padrões identificados no gráfico."
       };
 
     } catch (error) {
-      console.error("❌ Critical error in binary options analysis:", error);
-      
-      // Even if everything fails, return a working response
-      const emergencyTime = new Date().toTimeString().substring(0, 5);
+      console.error("Binary options analysis error:", error);
       return {
-        isValid: true,
-        pair: "EUR/USD",
-        signal: "Call",
-        entryTime: emergencyTime,
-        explanation: "Análise de emergência gerada automaticamente."
+        isValid: false,
+        error: "Erro ao analisar o gráfico. Tente novamente."
       };
     }
   }
