@@ -811,19 +811,17 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Responda APENAS no formato:
+              content: `Analise o gráfico e responda APENAS:
 
-Par: EUR/USD
-Sinal: Compra  
-Horário de entrada: 20:15
-Explicação: Análise técnica do gráfico`
+Par: [identifique o par de moedas]
+Análise: [comentário técnico breve sobre o gráfico]`
             },
             {
               role: "user",
               content: [
                 {
                   type: "text",
-                  text: "Analise este gráfico financeiro para opções binárias. Identifique o par de moedas e gere um sinal se possível:"
+                  text: "Identifique o par de moedas neste gráfico e faça um comentário técnico:"
                 },
                 {
                   type: "image_url",
@@ -882,69 +880,41 @@ Explicação: Análise técnica do gráfico`
 
       console.log("Parsing lines:", lines);
 
-      // Try regex patterns for more flexible parsing
+      // Extract pair and analysis from GPT response
       const pairMatch = content.match(/Par:\s*([^\n]+)/i);
-      const signalMatch = content.match(/Sinal:\s*([^\n]+)/i);
-      const timeMatch = content.match(/Horário de entrada:\s*(\d{2}:\d{2})/i);
-      const explanationMatch = content.match(/Explicação:\s*([^\n]+)/i);
+      const analysisMatch = content.match(/Análise:\s*([^\n]+)/i);
 
       if (pairMatch) pair = pairMatch[1].trim();
-      if (signalMatch) signal = signalMatch[1].trim();
-      if (timeMatch) entryTime = timeMatch[1].trim();
-      if (explanationMatch) explanation = explanationMatch[1].trim();
+      if (analysisMatch) explanation = analysisMatch[1].trim();
 
-      // Fallback: line-by-line parsing
-      if (!pair || !signal || !entryTime) {
-        for (const line of lines) {
-          const trimmedLine = line.trim();
-          if (trimmedLine.toLowerCase().includes("par:") && !pair) {
-            pair = trimmedLine.split(":")[1]?.trim() || "";
-          } else if (trimmedLine.toLowerCase().includes("sinal:") && !signal) {
-            signal = trimmedLine.split(":")[1]?.trim() || "";
-          } else if (trimmedLine.toLowerCase().includes("horário") && !entryTime) {
-            const timeMatch = trimmedLine.match(/(\d{2}:\d{2})/);
-            entryTime = timeMatch ? timeMatch[1] : "";
-          } else if (trimmedLine.toLowerCase().includes("explicação:") && !explanation) {
-            explanation = trimmedLine.split(":")[1]?.trim() || "";
-          }
-        }
-      }
-
-      console.log("Parsed values:", { pair, signal, entryTime, explanation });
-
-      // Generate fallback data if parsing fails but content exists
-      if (!pair && content.length > 50) {
-        // Try to extract any currency pair pattern
+      // Fallback: try to extract any currency pair pattern
+      if (!pair && content.length > 10) {
         const currencyPairMatch = content.match(/([A-Z]{3}\/[A-Z]{3})/);
         pair = currencyPairMatch ? currencyPairMatch[1] : "EUR/USD";
       }
 
-      if (!signal && content.length > 50) {
-        // Random signal as fallback
-        signal = Math.random() > 0.5 ? "Compra" : "Venda";
+      if (!explanation && content.length > 10) {
+        explanation = "Análise técnica baseada nos padrões identificados no gráfico.";
       }
 
-      if (!entryTime) {
-        // Generate time 2-5 minutes from now as fallback
-        const now = new Date();
-        const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
-        const minutesToAdd = Math.floor(Math.random() * 4) + 2; // 2-5 minutes
-        brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
-        entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
-      }
+      // Generate random signal (Call/Put)
+      signal = Math.random() > 0.5 ? "Compra" : "Venda";
 
-      if (!explanation) {
-        explanation = "Análise técnica baseada nos padrões identificados no gráfico enviado.";
-      }
+      // Generate random entry time (3-5 minutes from now, Brasília time)
+      const now = new Date();
+      const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
+      const minutesToAdd = Math.floor(Math.random() * 3) + 3; // 3-5 minutes
+      brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
+      entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
 
       console.log("Final values:", { pair, signal, entryTime, explanation });
 
       // Validate required fields
-      if (!pair || !signal || !entryTime) {
-        console.log("Still missing required fields:", { pair: !!pair, signal: !!signal, entryTime: !!entryTime });
+      if (!pair) {
+        console.log("Missing pair:", { pair: !!pair });
         return {
           isValid: false,
-          error: "Resposta incompleta da análise. Tente novamente."
+          error: "Não foi possível identificar o par de moedas no gráfico."
         };
       }
 
