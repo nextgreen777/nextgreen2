@@ -579,7 +579,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
               content: userMessage
             }
           ],
-          max_tokens: 1000,
+          max_completion_tokens: 1000,
         });
         
         return {
@@ -988,7 +988,7 @@ Análise: [comentário técnico breve para swing trading]`
               ]
             }
           ],
-          max_tokens: 300
+          max_completion_tokens: 300
         });
         return { response: apiResponse, usage: apiResponse.usage };
       });
