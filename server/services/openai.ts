@@ -494,9 +494,9 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
         es: "Analiza si esta es una imagen de gráfico de trading válida:"
       };
       
-      const response = await trackOpenAICall('chart_validation', 'gpt-4o', userId)(async () => {
+      const response = await trackOpenAICall('chart_validation', 'gpt-5', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4o",
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages: [
             {
               role: "system",
@@ -527,7 +527,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
         };
       });
 
-      const content = response.choices[0].message.content;
+      const content = (response as any).choices[0].message.content;
       if (!content) {
         const errorMessages = {
           pt: "Não foi possível validar a imagem",
@@ -566,9 +566,9 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
 
   async generateChatResponse(userMessage: string, systemPrompt: string, userId?: string): Promise<string> {
     try {
-      const response = await trackOpenAICall('chat_response', 'gpt-4', userId)(async () => {
+      const response = await trackOpenAICall('chat_response', 'gpt-5', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4", // Using GPT-4 which is the most advanced model available
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages: [
             {
               role: "system",
@@ -588,7 +588,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
         };
       });
 
-      return response.choices[0]?.message?.content || "Desculpe, não consegui processar sua mensagem. Tente novamente.";
+      return (response as any).choices[0]?.message?.content || "Desculpe, não consegui processar sua mensagem. Tente novamente.";
     } catch (error) {
       console.error("OpenAI chat error:", error);
       throw new Error("Erro ao gerar resposta do chat");
@@ -641,7 +641,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
         timeframe: "1min",
         pattern: `Opções Binárias - ${binaryAnalysis.signal}`,
         reasoning: reasoning,
-        entryDetails: explanation || "Análise técnica baseada nos padrões identificados no gráfico.",
+        entryDetails: binaryAnalysis.explanation || "Análise técnica baseada nos padrões identificados no gráfico.",
         marketTrend: binaryAnalysis.signal === 'Call' ? 'BULLISH' : 'BEARISH',
         keyLevels: {
           support: binaryAnalysis.pair || "N/A",
@@ -727,9 +727,9 @@ Usa esta información para dar retroalimentación educativa específica sobre es
         es: "Analiza este gráfico y la operación descrita, proporcionando retroalimentación educativa detallada:"
       };
 
-      const response = await trackOpenAICall('trade_review', 'gpt-4o', userId)(async () => {
+      const response = await trackOpenAICall('trade_review', 'gpt-5', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // Using GPT-4 Vision for image analysis
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages: [
             {
               role: "system",
@@ -760,7 +760,7 @@ Usa esta información para dar retroalimentación educativa específica sobre es
         };
       });
 
-      const content = response.choices[0].message.content;
+      const content = (response as any).choices[0].message.content;
       if (!content) {
         throw new Error("No analysis content received from OpenAI");
       }
@@ -795,9 +795,9 @@ Usa esta información para dar retroalimentación educativa específica sobre es
   }> {
     try {
       // Analyze chart for binary options signal (includes validation)
-      const response = await trackOpenAICall('binary_options_analysis', 'gpt-4o', userId)(async () => {
+      const response = await trackOpenAICall('chart_analysis', 'gpt-5', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // Using gpt-4o for faster image analysis
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages: [
             {
               role: "system",
@@ -952,9 +952,9 @@ Análise: [comentário técnico breve]`
   }> {
     try {
       // Analyze chart for swing options signal (includes validation)
-      const response = await trackOpenAICall('chart_analysis', 'gpt-4o', userId)(async () => {
+      const response = await trackOpenAICall('chart_analysis', 'gpt-5', userId)(async () => {
         const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // Using gpt-4o for faster image analysis
+          model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
           messages: [
             {
               role: "system",
