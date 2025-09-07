@@ -14,7 +14,8 @@ const PROTECTED_ROUTES = [
   '/settings',
   '/gestao',
   '/financial-manager',
-  '/binary-options'
+  '/binary-options',
+  '/plans'
 ];
 
 // Routes that should not be persisted

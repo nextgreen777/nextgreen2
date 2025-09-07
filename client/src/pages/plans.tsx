@@ -16,7 +16,7 @@ import { useEffect } from "react";
 
 export default function Plans() {
   const [, setLocation] = useLocation();
-  const { user, refreshUser } = useAuth();
+  const { user, loading, refreshUser } = useAuth();
   const { t } = useLanguage();
 
   // Helper function to get correct cycle days based on plan data
@@ -40,18 +40,20 @@ export default function Plans() {
     }
   };
 
-  // Remove automatic refresh - data will be updated when needed
+  // Fetch user's current plan data - moved before early returns
+  const { data: currentPlan, isLoading: planLoading } = useQuery({
+    queryKey: ["/api/plans", user?.planId],
+    enabled: !!user?.planId && !loading,
+  });
+
+  if (loading) {
+    return null; // Show loading state while auth is being determined
+  }
 
   if (!user) {
     setLocation("/");
     return null;
   }
-
-  // Fetch user's current plan data
-  const { data: currentPlan, isLoading: planLoading } = useQuery({
-    queryKey: ["/api/plans", user?.planId],
-    enabled: !!user?.planId,
-  });
 
   // Calculate next billing date based on plan cycle
   const getNextBillingDate = () => {
