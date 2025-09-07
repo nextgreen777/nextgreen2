@@ -303,9 +303,9 @@ export const translations: Translations = {
     es: "Tu centro de comando de trading"
   },
   "dashboard.tradesAnalyzed": {
-    en: "Trades Analyzed",
-    pt: "Trades Analisados",
-    es: "Operaciones Analizadas"
+    en: "Scalp/Swing",
+    pt: "Scalp/Swing",
+    es: "Scalp/Swing"
   },
   "dashboard.winRate": {
     en: "Win Rate",

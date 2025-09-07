@@ -114,7 +114,7 @@ export default function Dashboard() {
   const kpiCards = [
     {
       title: t("dashboard.tradesAnalyzed"),
-      value: isLoadingAnalyses ? "..." : (chartAnalyses?.length || 0).toString(),
+      value: isLoadingAnalyses ? "..." : (Array.isArray(chartAnalyses) ? chartAnalyses.length : 0).toString(),
       icon: LayoutDashboard,
       color: "text-primary"
     },
