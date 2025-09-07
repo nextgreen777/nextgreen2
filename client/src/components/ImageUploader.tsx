@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Upload, X, Image as ImageIcon, Clipboard } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
 
 interface ImageUploaderProps {
   onImageUpload: (imageUrl: string) => void;
@@ -23,22 +24,8 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
 
   const uploadFile = async (file: File): Promise<string> => {
     try {
-      // Get upload URL from backend
-      const uploadResponse = await fetch("/api/objects/upload", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: 'include', // Include cookies for authentication
-      });
-
-      if (!uploadResponse.ok) {
-        if (uploadResponse.status === 401) {
-          throw new Error("AUTHENTICATION_REQUIRED");
-        }
-        throw new Error("Failed to get upload URL");
-      }
-
+      // Get upload URL from backend using apiRequest with auth
+      const uploadResponse = await apiRequest("POST", "/api/objects/upload", {});
       const { uploadURL } = await uploadResponse.json();
 
       // Upload file to object storage
@@ -54,26 +41,17 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
         throw new Error("Failed to upload file");
       }
 
-      // Finalize upload and get the object path
-      const finalizeResponse = await fetch("/api/objects/finalize", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: 'include', // Include cookies for authentication
-        body: JSON.stringify({
-          imageURL: uploadURL,
-        }),
+      // Finalize upload and get the object path using apiRequest with auth
+      const finalizeResponse = await apiRequest("PUT", "/api/objects/finalize", {
+        imageURL: uploadURL,
       });
-
-      if (!finalizeResponse.ok) {
-        throw new Error("Failed to finalize upload");
-      }
-
       const { objectPath } = await finalizeResponse.json();
       return objectPath;
     } catch (error) {
       console.error("Upload error:", error);
+      if (error instanceof Error && error.message.includes("401")) {
+        throw new Error("AUTHENTICATION_REQUIRED");
+      }
       throw error;
     }
   };
