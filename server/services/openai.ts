@@ -518,7 +518,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
               ]
             }
           ],
-          max_completion_tokens: 500,
+          max_completion_tokens: 1500,
         });
         
         return {
@@ -751,7 +751,7 @@ Usa esta información para dar retroalimentación educativa específica sobre es
               ]
             }
           ],
-          max_completion_tokens: 5000,
+          max_completion_tokens: 15000,
         });
         
         return {
@@ -803,16 +803,9 @@ Usa esta información para dar retroalimentación educativa específica sobre es
               role: "system",
               content: `Analise a imagem e determine se é um gráfico de trading válido com par de moedas visível.
 
-REGRAS RIGOROSAS:
-- APENAS identifique um par se for claramente visível no gráfico (EUR/USD, GBP/JPY, etc.)
-- Se for OTC, inclua "(OTC)" no nome
-- Se NÃO conseguir ver claramente o par de moedas, responda EXATAMENTE: "Par: INVÁLIDO"
-- NÃO invente ou adivinhe pares de moedas
-- NÃO use frases como "Não foi possível" - use apenas "INVÁLIDO"
-
-Formato obrigatório:
-Par: [par exato como EUR/USD OU exatamente "INVÁLIDO"]
-Análise: [comentário técnico breve]`
+SIMPLESMENTE responda em 2 linhas:
+Par: [EUR/USD ou outro par visível, ou "INVÁLIDO" se não conseguir ver]
+Análise: [comentário simples sobre tendência]`
             },
             {
               role: "user",
@@ -830,7 +823,7 @@ Análise: [comentário técnico breve]`
               ]
             }
           ],
-          max_completion_tokens: 500
+          max_completion_tokens: 1500
         });
         
         return {
