@@ -177,6 +177,21 @@ export default function Journal() {
     return getTradesForDate(date).length > 0;
   };
 
+  // Sync chart date filter with calendar navigation
+  const syncChartWithCalendar = (period: '7dias' | '30dias' | '90dias' | 'mes_atual' | 'todos') => {
+    setChartDateFilter(period);
+    
+    // Navigate calendar to relevant month based on period
+    if (period === 'mes_atual') {
+      setCurrentDate(new Date());
+    } else if (period !== 'todos') {
+      const now = new Date();
+      const daysBack = period === '7dias' ? 7 : period === '30dias' ? 30 : 90;
+      const targetDate = new Date(now.getTime() - (daysBack * 24 * 60 * 60 * 1000));
+      setCurrentDate(targetDate);
+    }
+  };
+
   const journalStats = [
     {
       title: t("journal.totalTrades"),
@@ -291,37 +306,83 @@ export default function Journal() {
               >
                 <Card className="border border-border p-4 sm:p-6">
                   <CardContent className="p-0">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
-                      <h3 className="text-lg sm:text-xl font-semibold">📈 Gráfico de Performance</h3>
+                    <div className="flex flex-col gap-4 mb-4 sm:mb-6">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 className="text-lg sm:text-xl font-semibold">📈 Gráfico de Performance</h3>
+                        
+                        {/* Line Filter Buttons */}
+                        <div className="flex gap-2">
+                          <Button
+                            variant={chartFilter === 'investimento' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setChartFilter('investimento')}
+                            className="text-xs"
+                          >
+                            Investimento
+                          </Button>
+                          <Button
+                            variant={chartFilter === 'lucro' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setChartFilter('lucro')}
+                            className={`text-xs ${chartFilter === 'lucro' 
+                              ? 'bg-green-600 hover:bg-green-700 border-green-600 text-white' 
+                              : 'border-green-600 text-green-600 hover:bg-green-600 hover:text-white'
+                            }`}
+                          >
+                            Lucro
+                          </Button>
+                          <Button
+                            variant={chartFilter === 'ambos' ? 'default' : 'outline'}
+                            size="sm"
+                            onClick={() => setChartFilter('ambos')}
+                            className="text-xs"
+                          >
+                            Ambos
+                          </Button>
+                        </div>
+                      </div>
                       
-                      {/* Filter Buttons */}
-                      <div className="flex gap-2">
+                      {/* Date Filter Buttons */}
+                      <div className="flex flex-wrap gap-2 justify-center">
                         <Button
-                          variant={chartFilter === 'investimento' ? 'default' : 'outline'}
+                          variant={chartDateFilter === '7dias' ? 'default' : 'outline'}
                           size="sm"
-                          onClick={() => setChartFilter('investimento')}
+                          onClick={() => syncChartWithCalendar('7dias')}
                           className="text-xs"
                         >
-                          Investimento
+                          7 Dias
                         </Button>
                         <Button
-                          variant={chartFilter === 'lucro' ? 'default' : 'outline'}
+                          variant={chartDateFilter === '30dias' ? 'default' : 'outline'}
                           size="sm"
-                          onClick={() => setChartFilter('lucro')}
-                          className={`text-xs ${chartFilter === 'lucro' 
-                            ? 'bg-green-600 hover:bg-green-700 border-green-600 text-white' 
-                            : 'border-green-600 text-green-600 hover:bg-green-600 hover:text-white'
-                          }`}
-                        >
-                          Lucro
-                        </Button>
-                        <Button
-                          variant={chartFilter === 'ambos' ? 'default' : 'outline'}
-                          size="sm"
-                          onClick={() => setChartFilter('ambos')}
+                          onClick={() => syncChartWithCalendar('30dias')}
                           className="text-xs"
                         >
-                          Ambos
+                          30 Dias
+                        </Button>
+                        <Button
+                          variant={chartDateFilter === '90dias' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => syncChartWithCalendar('90dias')}
+                          className="text-xs"
+                        >
+                          90 Dias
+                        </Button>
+                        <Button
+                          variant={chartDateFilter === 'mes_atual' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => syncChartWithCalendar('mes_atual')}
+                          className="text-xs"
+                        >
+                          Mês Atual
+                        </Button>
+                        <Button
+                          variant={chartDateFilter === 'todos' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => syncChartWithCalendar('todos')}
+                          className="text-xs"
+                        >
+                          Todos
                         </Button>
                       </div>
                     </div>
