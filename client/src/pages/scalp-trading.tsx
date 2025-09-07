@@ -233,12 +233,13 @@ export default function ScalpTrading() {
             {t("trading.analysisHistory")} ({filteredAnalyses.length})
           </h3>
           <div className="text-xs text-gray-400">
-            Página {currentPage} de {totalPages}
+            {filteredAnalyses.length > 0 ? `${filteredAnalyses.length} sinais salvos` : "Nenhum sinal"}
           </div>
         </div>
         
-        <div className="grid gap-4">
-          {currentAnalyses.map((analysis: any) => (
+        {/* Container com barra de rolagem */}
+        <div className="max-h-96 overflow-y-auto pr-2 space-y-4 scrollbar-thin scrollbar-thumb-gray-600 scrollbar-track-gray-800">
+          {filteredAnalyses.map((analysis: any) => (
             <Card key={analysis.id} className="border border-border">
               <CardContent className="p-4 lg:p-6">
                 <div className="space-y-4">
@@ -277,48 +278,6 @@ export default function ScalpTrading() {
             </Card>
           ))}
         </div>
-
-        {/* Barra de navegação */}
-        {totalPages > 1 && (
-          <div className="flex items-center justify-center space-x-2 mt-6">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={goToPrevious}
-              disabled={currentPage === 1}
-              className="text-xs"
-              data-testid="button-previous-page"
-            >
-              Anterior
-            </Button>
-            
-            <div className="flex space-x-1">
-              {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                <Button
-                  key={page}
-                  variant={currentPage === page ? "default" : "outline"}
-                  size="sm"
-                  onClick={() => goToPage(page)}
-                  className="w-8 h-8 p-0 text-xs"
-                  data-testid={`button-page-${page}`}
-                >
-                  {page}
-                </Button>
-              ))}
-            </div>
-            
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={goToNext}
-              disabled={currentPage === totalPages}
-              className="text-xs"
-              data-testid="button-next-page"
-            >
-              Próximo
-            </Button>
-          </div>
-        )}
       </div>
     );
   }
