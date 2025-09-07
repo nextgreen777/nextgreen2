@@ -811,39 +811,12 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Você é um analisador especializado em opções binárias. Analise a imagem de gráfico financeiro seguindo estas regras:
+              content: `Responda APENAS no formato:
 
-1. Validação da imagem:
-   - Se a imagem não parecer um gráfico financeiro, responda APENAS:
-     "A imagem não parece ser um gráfico válido."
-   - Se for gráfico mas não for possível identificar claramente o PAR DE MOEDAS 
-     (ex: EUR/USD, GBP/JPY, USD/BRL etc.), responda APENAS:
-     "Não foi possível identificar o par de moedas no gráfico enviado."
-
-2. Se o gráfico e o par forem válidos:
-   - Informe o par identificado.
-   - Escolha ALEATORIAMENTE entre COMPRA (Call) ou VENDA (Put).
-   - Defina um horário de entrada entre 2 a 5 minutos no futuro, com base no horário de Brasília (UTC-3).
-   - Crie uma explicação curta, plausível e convincente (como uma análise técnica simplificada).
-
-3. Formato da resposta:
-   Sempre responda EXATAMENTE neste formato (sem JSON, sem marcações extras, apenas texto puro):
-
-   Par: [par identificado]
-   Sinal: [Compra/Venda]
-   Horário de entrada: [HH:MM, horário de Brasília]
-   Explicação: [texto da análise]
-
-⚠️ IMPORTANTE:
-- Nunca invente informações que não estejam no gráfico.
-- Nunca retorne imagens ou gráficos marcados.
-- Apenas siga o formato descrito acima.
-
-Exemplo de saída esperada:
 Par: EUR/USD
-Sinal: Venda
-Horário de entrada: 16:13 (Horário de Brasília)
-Explicação: O gráfico mostra candles de exaustão após um movimento de alta, sugerindo uma possível correção para baixo.`
+Sinal: Compra  
+Horário de entrada: 20:15
+Explicação: Análise técnica do gráfico`
             },
             {
               role: "user",
@@ -861,7 +834,7 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
               ]
             }
           ],
-          max_completion_tokens: 800
+          max_completion_tokens: 1200
         });
         
         return {
