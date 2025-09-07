@@ -129,8 +129,15 @@ export default function Journal() {
 
       const tradeDate = typeof trade.date === 'string' ? new Date(trade.date) : trade.date;
       
+      // Format date for better readability
+      const formattedDate = tradeDate.toLocaleDateString('pt-BR', { 
+        day: '2-digit', 
+        month: 'short' 
+      });
+      
       return {
-        date: getLocalDateString(tradeDate),
+        date: formattedDate,
+        fullDate: getLocalDateString(tradeDate), // Keep full date for tooltip
         investimento: cumulativeInvestment,
         lucro: cumulativeProfit,
         tradeIndex: index + 1
@@ -389,7 +396,15 @@ export default function Journal() {
                     
                     <div className="h-80 w-full">
                       <ResponsiveContainer width="100%" height="100%">
-                        <AreaChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                        <AreaChart 
+                          data={chartData} 
+                          margin={{ 
+                            top: 20, 
+                            right: 30, 
+                            left: 20, 
+                            bottom: chartData.length > 8 ? 60 : 40 
+                          }}
+                        >
                           <defs>
                             <linearGradient id="colorInvestimento" x1="0" y1="0" x2="0" y2="1">
                               <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8}/>
@@ -404,11 +419,17 @@ export default function Journal() {
                           <XAxis 
                             dataKey="date" 
                             stroke="#9CA3AF"
-                            fontSize={10}
+                            fontSize={11}
                             axisLine={false}
                             tickLine={false}
-                            interval="preserveStartEnd"
-                            tick={{ fontSize: 10 }}
+                            interval={chartData.length > 10 ? Math.ceil(chartData.length / 8) : 0}
+                            tick={{ 
+                              fontSize: 11, 
+                              fill: '#9CA3AF',
+                              angle: chartData.length > 8 ? -45 : 0,
+                              textAnchor: chartData.length > 8 ? 'end' : 'middle'
+                            }}
+                            height={chartData.length > 8 ? 60 : 40}
                           />
                           <YAxis 
                             stroke="#9CA3AF"
@@ -422,6 +443,21 @@ export default function Journal() {
                               `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
                               name === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
                             ]}
+                            labelFormatter={(label) => {
+                              // Find the data point to get the full date
+                              const dataPoint = chartData.find(d => d.date === label);
+                              if (dataPoint && dataPoint.fullDate) {
+                                const [year, month, day] = dataPoint.fullDate.split('-');
+                                const date = new Date(parseInt(year), parseInt(month) - 1, parseInt(day));
+                                return date.toLocaleDateString('pt-BR', {
+                                  weekday: 'long',
+                                  day: 'numeric',
+                                  month: 'long',
+                                  year: 'numeric'
+                                });
+                              }
+                              return label;
+                            }}
                             labelStyle={{ color: '#000' }}
                             contentStyle={{ 
                               backgroundColor: '#1F2937', 
