@@ -182,6 +182,15 @@ export default function ScalpTrading() {
     });
 
     const filteredAnalyses = (analyses as any[])?.filter((analysis: any) => analysis.type === tradingType) || [];
+    
+    // Debug log
+    console.log("HistoryTab Debug:", {
+      tradingType,
+      allAnalyses: analyses,
+      filteredAnalyses,
+      analysesLength: analyses?.length || 0,
+      filteredLength: filteredAnalyses.length
+    });
 
     if (isLoading) {
       return (
