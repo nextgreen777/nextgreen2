@@ -282,7 +282,14 @@ export default function Journal() {
                                 data-testid={`row-trade-${index}`}
                               >
                                 <td className="py-3 text-sm" data-testid={`text-trade-date-${index}`}>
-                                  {createLocalDate(trade.date).toLocaleDateString('pt-BR')}
+                                  {(() => {
+                                    try {
+                                      return createLocalDate(trade.date).toLocaleDateString('pt-BR');
+                                    } catch (error) {
+                                      console.warn('Error formatting trade date:', trade.date, error);
+                                      return 'Data inválida';
+                                    }
+                                  })()}
                                 </td>
                                 <td className="py-3 text-sm font-semibold" data-testid={`text-trade-asset-${index}`}>
                                   {trade.asset}
@@ -369,7 +376,14 @@ export default function Journal() {
                                 </span>
                               </div>
                               <div className="text-xs text-gray-400">
-                                {createLocalDate(trade.date).toLocaleDateString('pt-BR')}
+                                {(() => {
+                                  try {
+                                    return createLocalDate(trade.date).toLocaleDateString('pt-BR');
+                                  } catch (error) {
+                                    console.warn('Error formatting mobile trade date:', trade.date, error);
+                                    return 'Data inválida';
+                                  }
+                                })()}
                               </div>
                             </div>
                             
@@ -732,7 +746,14 @@ export default function Journal() {
                         <div>
                           <span className="text-sm text-gray-400">Data do Trade:</span>
                           <div className="font-semibold text-white text-lg">
-                            {createLocalDate(selectedTrade.date).toLocaleDateString('pt-BR')}
+                            {(() => {
+                              try {
+                                return createLocalDate(selectedTrade.date).toLocaleDateString('pt-BR');
+                              } catch (error) {
+                                console.warn('Error formatting modal trade date:', selectedTrade.date, error);
+                                return 'Data inválida';
+                              }
+                            })()}
                           </div>
                         </div>
                       </div>

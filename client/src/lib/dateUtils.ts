@@ -14,10 +14,31 @@ export function getLocalDateString(date: Date = new Date()): string {
 /**
  * Create a Date object from a date string ensuring local timezone
  */
-export function createLocalDate(dateString: string): Date {
-  // Parse YYYY-MM-DD as local date (not UTC)
-  const [year, month, day] = dateString.split('-').map(Number);
-  return new Date(year, month - 1, day);
+export function createLocalDate(dateString: string | Date | null | undefined): Date {
+  if (!dateString) {
+    return new Date(); // Return today if no date provided
+  }
+  
+  if (dateString instanceof Date) {
+    return dateString;
+  }
+  
+  // Try to parse as YYYY-MM-DD format first
+  if (typeof dateString === 'string' && dateString.match(/^\d{4}-\d{2}-\d{2}$/)) {
+    const [year, month, day] = dateString.split('-').map(Number);
+    if (year && month && day && month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return new Date(year, month - 1, day);
+    }
+  }
+  
+  // Fallback to native Date parsing
+  const parsedDate = new Date(dateString);
+  if (isNaN(parsedDate.getTime())) {
+    console.warn('Invalid date provided:', dateString);
+    return new Date(); // Return today if date is invalid
+  }
+  
+  return parsedDate;
 }
 
 /**
