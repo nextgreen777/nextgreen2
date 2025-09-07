@@ -833,20 +833,17 @@ Análise: [comentário técnico breve]`
           max_completion_tokens: 200
         });
         
-        return {
-          response: apiResponse,
-          usage: apiResponse.usage
-        };
+        return apiResponse;
       });
 
-      const content = (response as any).choices[0].message.content;
-      // Debug logs removed for speed
+      const content = response.choices[0]?.message?.content;
       
-      if (!content) {
-        console.log("ERROR: No content in response");
+      if (!content || content.trim() === '') {
+        console.log("ERROR: No content in OpenAI response");
+        console.log("Response structure:", JSON.stringify(response, null, 2));
         return {
           isValid: false,
-          error: "Erro ao analisar o gráfico. Tente novamente."
+          error: "Erro na análise do OpenAI. Verifique sua conexão e tente novamente."
         };
       }
 

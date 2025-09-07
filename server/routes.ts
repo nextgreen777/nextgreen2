@@ -356,7 +356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysis = await openaiService.analyzeBinaryOptionsChart(req.imageBase64, user.id);
       
       // Track real OpenAI usage
-      simpleOpenAITracker.track("gpt-4o", 300, "Validação de imagem", true);
+      simpleOpenAITracker.track("gpt-5", 300, "Validação de imagem", true);
       simpleOpenAITracker.track("gpt-5", 1039, "Análise de opções binárias", true);
 
       if (!analysis.isValid) {
