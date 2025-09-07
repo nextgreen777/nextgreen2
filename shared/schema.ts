@@ -280,7 +280,11 @@ export const insertTradeJournalSchema = createInsertSchema(tradeJournal).omit({
   createdAt: true,
   result: true, // Result is calculated automatically
 }).extend({
-  date: z.coerce.date(), // Accept string and convert to Date
+  date: z.string().transform((dateString) => {
+    // Parse YYYY-MM-DD as local date to avoid timezone issues
+    const [year, month, day] = dateString.split('-').map(Number);
+    return new Date(year, month - 1, day); // month is 0-indexed
+  }),
   investmentAmount: z.coerce.number(), // Valor investido
   payout: z.coerce.number().optional(), // Percentual do payout (só necessário para wins)
 });
