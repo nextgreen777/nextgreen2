@@ -57,15 +57,14 @@ export default function Journal() {
       return sum + (parseFloat(trade.result || "0") || 0);
     }, 0);
 
-    const winningTrades = trades.filter((t) => t.outcome === "win" && parseFloat(t.result || "0") > 0);
-    const avgWinAmount = winningTrades.length > 0 
-      ? winningTrades.reduce((sum, trade) => sum + parseFloat(trade.result || "0"), 0) / winningTrades.length
-      : 0;
+    const totalInvestment = trades.reduce((sum, trade) => {
+      return sum + (parseFloat(trade.investmentAmount || "0") || 0);
+    }, 0);
 
     return {
       totalTrades,
       winRate,
-      avgWinAmount: avgWinAmount.toFixed(2),
+      totalInvestment: totalInvestment.toFixed(2),
       totalPnL: totalPnL.toFixed(2)
     };
   };
@@ -125,8 +124,8 @@ export default function Journal() {
       color: "text-green-500"
     },
     {
-      title: "Ganho Médio",
-      value: `R$ ${stats.avgWinAmount}`,
+      title: "Investimento Total",
+      value: `R$ ${stats.totalInvestment}`,
       icon: TrendingUp,
       color: "text-blue-500"
     },
