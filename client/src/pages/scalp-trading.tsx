@@ -264,21 +264,6 @@ export default function ScalpTrading() {
                     </div>
                   </div>
                   
-                  {/* Preços */}
-                  <div className="space-y-1 text-xs">
-                    {analysis.entryPrice && (
-                      <div>Entrada: <span className="font-mono">${analysis.entryPrice}</span></div>
-                    )}
-                    {analysis.stopLoss && (
-                      <div>Stop: <span className="font-mono text-red-400">${analysis.stopLoss}</span></div>
-                    )}
-                    {analysis.takeProfit && (
-                      <div>Target: <span className="font-mono text-green-400">${analysis.takeProfit}</span></div>
-                    )}
-                    {analysis.riskReward && (
-                      <div>R/R: <span className="font-bold">{analysis.riskReward}</span></div>
-                    )}
-                  </div>
                 </div>
               </CardContent>
             </Card>
