@@ -13,12 +13,26 @@ import { useQuery } from "@tanstack/react-query";
 import { useTradingTracking } from "@/hooks/useMetaPixel";
 import { useEffect } from "react";
 import { metaPixel } from "@/services/metaPixel";
+import { format } from "date-fns";
+import { ptBR, enUS, es } from "date-fns/locale";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { trackDashboardView } = useTradingTracking();
+
+  // Function to get current date formatted by language
+  const getCurrentDate = () => {
+    const now = new Date();
+    const formatMap = {
+      pt: { locale: ptBR, pattern: "EEEE, d 'de' MMMM" },
+      en: { locale: enUS, pattern: "EEEE, MMMM d" },
+      es: { locale: es, pattern: "EEEE, d 'de' MMMM" }
+    };
+    const config = formatMap[language as keyof typeof formatMap] || formatMap.pt;
+    return format(now, config.pattern, { locale: config.locale });
+  };
 
   // Track dashboard view with new Facebook events
   useEffect(() => {
@@ -140,7 +154,7 @@ export default function Dashboard() {
               <h2 className="text-3xl font-bold mb-2" data-testid="text-welcome">
                 {t("dashboard.goodAfternoon")}, {user.name}!
               </h2>
-              <p className="text-gray-400">{t("dashboard.currentDate")} • {t("dashboard.tradingCommandCenter")}</p>
+              <p className="text-gray-400">{getCurrentDate()} • {t("dashboard.tradingCommandCenter")}</p>
             </div>
             
             {/* KPI Cards */}
