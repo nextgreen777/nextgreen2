@@ -811,10 +811,11 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Analise o gráfico e responda APENAS:
+              content: `Identifique o par de moedas e faça um comentário técnico rápido.
 
-Par: [identifique o par de moedas]
-Análise: [comentário técnico breve sobre o gráfico]`
+Formato:
+Par: [moeda]
+Análise: [comentário curto]`
             },
             {
               role: "user",
@@ -832,7 +833,7 @@ Análise: [comentário técnico breve sobre o gráfico]`
               ]
             }
           ],
-          max_completion_tokens: 2000
+          max_completion_tokens: 500
         });
         
         return {
