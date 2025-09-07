@@ -148,13 +148,13 @@ export default function FinancialManager() {
         incrementType = "daily";
         break;
       case "1 Ano":
-        dataPoints = 52; // 52 semanas
-        incrementType = "weekly";
+        dataPoints = 12; // 12 meses
+        incrementType = "monthly";
         break;
       case "Todos":
       default:
-        dataPoints = 52; // Default para 1 ano
-        incrementType = "weekly";
+        dataPoints = 12; // Default para 1 ano
+        incrementType = "monthly";
         break;
     }
     
@@ -166,7 +166,7 @@ export default function FinancialManager() {
       } else if (selectedPeriod === "1 Mês") {
         label = i === 0 ? "Hoje" : `Dia ${i}`;
       } else {
-        label = i === 0 ? "Atual" : `Sem ${i}`;
+        label = i === 0 ? "Atual" : `Mês ${i}`;
       }
       
       data.push({
@@ -177,8 +177,10 @@ export default function FinancialManager() {
       // Incremento baseado no tipo
       if (incrementType === "daily") {
         currentBalance += dailyProfit;
-      } else {
+      } else if (incrementType === "weekly") {
         currentBalance += dailyProfit * 7; // 7 dias por semana
+      } else if (incrementType === "monthly") {
+        currentBalance += dailyProfit * 22; // 22 dias úteis por mês
       }
     }
     
