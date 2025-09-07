@@ -315,6 +315,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Track successful analysis
       simpleOpenAITracker.track("gpt-4o", 1250, "Análise de swing trading", true);
 
+      // Convert to traditional format for storage compatibility
+      const traditionalAnalysis = {
+        signal: analysis.signal === 'Call' ? 'BUY' : 'SELL',
+        signalConfidence: 85,
+        entryZone: `${analysis.pair} - ${analysis.entryTime}`,
+        currentPrice: analysis.pair || "N/A",
+        timeframe: "5min/15min",
+        pattern: `Swing Trading - ${analysis.signal}`,
+        reasoning: `Par: ${analysis.pair}\nSinal: ${analysis.signal === 'Call' ? 'Compra' : 'Venda'}\nHorário de entrada: ${analysis.entryTime} (Horário de Brasília)\nExplicação: ${analysis.explanation}`,
+        entryDetails: `SINAL PARA SWING TRADING\n\nPar: ${analysis.pair}\nSinal: ${analysis.signal === 'Call' ? 'Compra' : 'Venda'}\nHorário: ${analysis.entryTime}\n\n${analysis.explanation}`,
+        marketTrend: analysis.signal === 'Call' ? 'UPTREND' : 'DOWNTREND',
+        keyLevels: {
+          support: analysis.pair || "N/A",
+          resistance: analysis.entryTime || "N/A"
+        }
+      };
+
+      // Save to database
+      const savedAnalysis = await storage.createChartAnalysis({
+        type: "swing",
+        userId: user.id,
+        imageUrl: `data:image/png;base64,${req.imageBase64}`,
+        analysis: traditionalAnalysis,
+        confidence: 85,
+        pattern: traditionalAnalysis.pattern,
+        recommendation: `${traditionalAnalysis.signal} em ${traditionalAnalysis.entryZone}`,
+        entryPrice: "0",
+        stopLoss: "0", 
+        takeProfit: "0",
+        riskReward: "2.5"
+      });
+
       res.json({
         success: true,
         pair: analysis.pair,
