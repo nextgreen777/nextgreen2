@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 import { Sidebar } from "@/components/sidebar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,11 @@ export default function BinaryOptions() {
           description: `Sinal gerado para ${data.pair}`,
           variant: "default",
         });
+        
+        // Invalidate queries to refresh data
+        queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user.id}`] });
+        queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
+        queryClient.invalidateQueries({ queryKey: ['/api/usage/status'] });
       } else {
         toast({
           title: "Análise Falhada",

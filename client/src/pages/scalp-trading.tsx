@@ -102,6 +102,7 @@ export default function ScalpTrading() {
       });
       queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user.id}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user.id}`] });
+      queryClient.invalidateQueries({ queryKey: ['/api/usage/status'] });
     },
     onError: (error: any) => {
       // Check if it's a limit exceeded error (status 403 or 429 or specific messages)
