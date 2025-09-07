@@ -312,14 +312,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Save analysis to database
-      const analysisRecord = await storage.createAnalysis({
-        userId: user.id,
-        input: { imageBase64: req.imageBase64 },
-        result: analysis,
-        type: 'swing_options'
-      });
-
       // Track successful analysis
       simpleOpenAITracker.track("gpt-4o", 1250, "Análise de swing trading", true);
 
@@ -328,8 +320,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         pair: analysis.pair,
         signal: analysis.signal,
         entryTime: analysis.entryTime,
-        explanation: analysis.explanation,
-        analysisId: analysisRecord.id
+        explanation: analysis.explanation
       });
 
     } catch (error) {
