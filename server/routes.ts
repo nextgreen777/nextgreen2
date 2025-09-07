@@ -336,22 +336,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Save to database
       const savedAnalysis = await storage.createChartAnalysis({
+        type: "binary_options",
         userId: user.id,
-        imageData: req.imageBase64,
+        imageUrl: `data:image/png;base64,${req.imageBase64}`,
         analysis: traditionalAnalysis,
         confidence: traditionalAnalysis.signalConfidence,
-        signal: traditionalAnalysis.signal,
-        timeframe: traditionalAnalysis.timeframe,
-        entryZone: traditionalAnalysis.entryZone
+        recommendation: traditionalAnalysis.signal,
+        entryPrice: traditionalAnalysis.entryZone
       });
 
       // Format response according to binary options specifications
+      const binarySignal = analysis.signal === 'Call' ? 'Compra' : 'Venda';
+      const cleanResponse = `Par: ${analysis.pair}\nSinal: ${binarySignal}\nHorário de entrada: ${analysis.entryTime} (Horário de Brasília)\nExplicação: ${analysis.explanation}`;
+      
       const formattedResponse = {
         success: true,
         pair: analysis.pair,
-        signal: analysis.signal === 'Call' ? 'Compra' : 'Venda',
+        signal: binarySignal,
         entryTime: analysis.entryTime,
         explanation: analysis.explanation,
+        cleanResponse: cleanResponse, // New field with clean text format
         analysis: traditionalAnalysis,
         analysisDetails: traditionalAnalysis,
         processedImage: `data:image/png;base64,${req.imageBase64}` // Return original image

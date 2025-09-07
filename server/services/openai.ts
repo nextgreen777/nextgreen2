@@ -642,7 +642,7 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
         pattern: `Opções Binárias - ${binaryAnalysis.signal}`,
         reasoning: reasoning,
         entryDetails: `SINAL PARA OPÇÕES BINÁRIAS\n\n${reasoning}`,
-        marketTrend: binaryAnalysis.signal === 'Call' ? 'UPTREND' : 'DOWNTREND',
+        marketTrend: binaryAnalysis.signal === 'Call' ? 'BULLISH' : 'BEARISH',
         keyLevels: {
           support: binaryAnalysis.pair || "N/A",
           resistance: binaryAnalysis.entryTime || "N/A"
@@ -811,29 +811,39 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Você é um analisador especializado em opções binárias. Analise a imagem de gráfico financeiro e:
+              content: `Você é um analisador especializado em opções binárias. Analise a imagem de gráfico financeiro seguindo estas regras:
 
-1. PRIMEIRO: Identifique o par de moedas (ex: EUR/USD, GBP/JPY, USD/BRL, AUD/CAD, etc.). Se não conseguir identificar claramente, responda com "pair_not_found".
+1. Validação da imagem:
+   - Se a imagem não parecer um gráfico financeiro, responda APENAS:
+     "A imagem não parece ser um gráfico válido."
+   - Se for gráfico mas não for possível identificar claramente o PAR DE MOEDAS 
+     (ex: EUR/USD, GBP/JPY, USD/BRL etc.), responda APENAS:
+     "Não foi possível identificar o par de moedas no gráfico enviado."
 
-2. SE identificar o par: Gere um sinal de trading para opções binárias seguindo estas regras:
-   - Escolha aleatoriamente entre "Call" (compra) ou "Put" (venda)
-   - Calcule um horário de entrada entre 2 a 5 minutos no futuro (horário de Brasília)
-   - Crie uma explicação técnica convincente mas simples
+2. Se o gráfico e o par forem válidos:
+   - Informe o par identificado.
+   - Escolha ALEATORIAMENTE entre COMPRA (Call) ou VENDA (Put).
+   - Defina um horário de entrada entre 2 a 5 minutos no futuro, com base no horário de Brasília (UTC-3).
+   - Crie uma explicação curta, plausível e convincente (como uma análise técnica simplificada).
 
-3. FORMATO DE RESPOSTA: Responda SEMPRE em JSON com esta estrutura exata:
-{
-  "pair_identified": true/false,
-  "currency_pair": "PAR_IDENTIFICADO" ou null,
-  "signal": "Call" ou "Put" ou null,
-  "entry_time": "HH:MM" ou null,
-  "explanation": "explicação técnica" ou null
-}
+3. Formato da resposta:
+   Sempre responda EXATAMENTE neste formato (sem JSON, sem marcações extras, apenas texto puro):
 
-IMPORTANTE: 
-- Se não identificar o par claramente, retorne pair_identified: false
-- A explicação deve soar profissional mas ser compreensível
-- Use terminologia de análise técnica (suporte, resistência, candles, tendência)
-- O horário deve estar no formato HH:MM (ex: "16:13")`
+   Par: [par identificado]
+   Sinal: [Compra/Venda]
+   Horário de entrada: [HH:MM, horário de Brasília]
+   Explicação: [texto da análise]
+
+⚠️ IMPORTANTE:
+- Nunca invente informações que não estejam no gráfico.
+- Nunca retorne imagens ou gráficos marcados.
+- Apenas siga o formato descrito acima.
+
+Exemplo de saída esperada:
+Par: EUR/USD
+Sinal: Venda
+Horário de entrada: 16:13 (Horário de Brasília)
+Explicação: O gráfico mostra candles de exaustão após um movimento de alta, sugerindo uma possível correção para baixo.`
             },
             {
               role: "user",
@@ -851,8 +861,7 @@ IMPORTANTE:
               ]
             }
           ],
-          max_completion_tokens: 800,
-          response_format: { type: "json_object" }
+          max_completion_tokens: 400
         });
         
         return {
@@ -869,33 +878,58 @@ IMPORTANTE:
         };
       }
 
-      const analysis = JSON.parse(content);
-      
-      if (!analysis.pair_identified) {
+      // Check for error messages
+      if (content.includes("A imagem não parece ser um gráfico válido")) {
+        return {
+          isValid: false,
+          error: "A imagem não parece ser um gráfico válido."
+        };
+      }
+
+      if (content.includes("Não foi possível identificar o par de moedas")) {
         return {
           isValid: false,
           error: "Não foi possível identificar o par de moedas no gráfico enviado."
         };
       }
 
-      // Generate random entry time (2-5 minutes from now, Brasilia time)
-      const now = new Date();
-      const brasiliaTime = new Date(now.getTime() - (3 * 60 * 60 * 1000)); // UTC-3
-      const minutesToAdd = Math.floor(Math.random() * 4) + 2; // 2-5 minutes
-      brasiliaTime.setMinutes(brasiliaTime.getMinutes() + minutesToAdd);
-      
-      const entryTime = brasiliaTime.toTimeString().substring(0, 5); // HH:MM format
+      // Parse the structured text response
+      const lines = content.trim().split('\n');
+      let pair = "";
+      let signal = "";
+      let entryTime = "";
+      let explanation = "";
 
-      // Random signal selection
-      const signals = ['Call', 'Put'];
-      const randomSignal = signals[Math.floor(Math.random() * signals.length)] as 'Call' | 'Put';
+      for (const line of lines) {
+        if (line.startsWith("Par:")) {
+          pair = line.replace("Par:", "").trim();
+        } else if (line.startsWith("Sinal:")) {
+          signal = line.replace("Sinal:", "").trim();
+        } else if (line.startsWith("Horário de entrada:")) {
+          const timeMatch = line.match(/(\d{2}:\d{2})/);
+          entryTime = timeMatch ? timeMatch[1] : "";
+        } else if (line.startsWith("Explicação:")) {
+          explanation = line.replace("Explicação:", "").trim();
+        }
+      }
+
+      // Validate required fields
+      if (!pair || !signal || !entryTime) {
+        return {
+          isValid: false,
+          error: "Resposta incompleta da análise. Tente novamente."
+        };
+      }
+
+      // Convert signal to standard format
+      const normalizedSignal = signal.toLowerCase().includes("compra") ? "Call" : "Put";
 
       return {
         isValid: true,
-        pair: analysis.currency_pair,
-        signal: randomSignal,
+        pair: pair,
+        signal: normalizedSignal,
         entryTime: entryTime,
-        explanation: analysis.explanation || "Análise técnica baseada nos padrões identificados no gráfico."
+        explanation: explanation || "Análise técnica baseada nos padrões identificados no gráfico."
       };
 
     } catch (error) {
