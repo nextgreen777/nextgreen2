@@ -69,6 +69,24 @@ export default function Dashboard() {
     return () => clearInterval(interval);
   }, []);
 
+  // Fetch user statistics - moved before early returns
+  const { data: statistics, isLoading: isLoadingStats } = useQuery({
+    queryKey: [`/api/statistics/${user?.id}`],
+    enabled: !!user?.id && !loading
+  });
+
+  // Fetch trade journal data for real P&L calculation - moved before early returns
+  const { data: trades = [], isLoading: isLoadingTrades } = useQuery({
+    queryKey: [`/api/journal/${user?.id}`],
+    enabled: !!user?.id && !loading
+  });
+
+  // Fetch user chart analyses for real analysis count - moved before early returns
+  const { data: chartAnalyses = [], isLoading: isLoadingAnalyses } = useQuery({
+    queryKey: [`/api/analyses/${user?.id}`],
+    enabled: !!user?.id && !loading
+  });
+
   if (loading) {
     return null; // Show loading state while auth is being determined
   }
@@ -77,24 +95,6 @@ export default function Dashboard() {
     setLocation("/");
     return null;
   }
-
-  // Fetch user statistics
-  const { data: statistics, isLoading: isLoadingStats } = useQuery({
-    queryKey: [`/api/statistics/${user.id}`],
-    enabled: !!user?.id
-  });
-
-  // Fetch trade journal data for real P&L calculation
-  const { data: trades = [], isLoading: isLoadingTrades } = useQuery({
-    queryKey: [`/api/journal/${user.id}`],
-    enabled: !!user?.id
-  });
-
-  // Fetch user chart analyses for real analysis count
-  const { data: chartAnalyses = [], isLoading: isLoadingAnalyses } = useQuery({
-    queryKey: [`/api/analyses/${user.id}`],
-    enabled: !!user?.id
-  });
 
   // Calculate real P&L from trade journal
   const calculateJournalPnL = () => {
