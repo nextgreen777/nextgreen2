@@ -417,9 +417,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/journal", requireAuth, requirePlanFeature('hasJournalAccess'), async (req, res) => {
     try {
       console.log("Journal POST request body:", JSON.stringify(req.body, null, 2));
+      console.log("RAW date received:", req.body.date, typeof req.body.date);
+      
       const entryData = insertTradeJournalSchema.parse(req.body);
       console.log("Parsed entry data:", JSON.stringify(entryData, null, 2));
+      console.log("Parsed date object:", entryData.date);
+      console.log("Date methods:", {
+        toString: entryData.date.toString(),
+        toDateString: entryData.date.toDateString(),
+        toLocaleDateString: entryData.date.toLocaleDateString(),
+        getFullYear: entryData.date.getFullYear(),
+        getMonth: entryData.date.getMonth(),
+        getDate: entryData.date.getDate()
+      });
+      
       const entry = await storage.createTradeJournal(entryData);
+      console.log("Created entry date:", entry.date);
       
       // Log real journal entry activity
       activityLogger.logActivity(
