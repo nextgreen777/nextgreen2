@@ -111,22 +111,34 @@ export class PostgresStorage implements IStorage {
         )
       `;
 
-      // Create trade_journal table
+      // Create trade_journal table with correct schema
       await sql`
         CREATE TABLE IF NOT EXISTS trade_journal (
           id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
           user_id VARCHAR REFERENCES users(id) NOT NULL,
           date TIMESTAMP NOT NULL,
           asset TEXT NOT NULL,
-          type TEXT NOT NULL,
-          setup TEXT NOT NULL,
-          risk DECIMAL(12,2) NOT NULL,
+          investment_amount DECIMAL(12,2) NOT NULL,
+          payout DECIMAL(5,4),
+          outcome TEXT NOT NULL,
           result DECIMAL(12,2),
+          image_url TEXT,
           notes TEXT,
-          outcome TEXT,
           created_at TIMESTAMP DEFAULT now()
         )
       `;
+      
+      // Update existing trade_journal table structure if needed
+      try {
+        await sql`ALTER TABLE trade_journal ADD COLUMN IF NOT EXISTS investment_amount DECIMAL(12,2)`;
+        await sql`ALTER TABLE trade_journal ADD COLUMN IF NOT EXISTS payout DECIMAL(5,4)`;
+        await sql`ALTER TABLE trade_journal ADD COLUMN IF NOT EXISTS image_url TEXT`;
+        await sql`ALTER TABLE trade_journal DROP COLUMN IF EXISTS type`;
+        await sql`ALTER TABLE trade_journal DROP COLUMN IF EXISTS setup`;
+        await sql`ALTER TABLE trade_journal DROP COLUMN IF EXISTS risk`;
+      } catch (error) {
+        console.log('Trade journal table updates completed (some columns may not have existed)');
+      }
 
       // Create learning_progress table
       await sql`
@@ -141,8 +153,59 @@ export class PostgresStorage implements IStorage {
         )
       `;
 
-      // Add new column if it doesn't exist (for existing databases)
-      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMP;`
+      // Add missing columns to users table if they don't exist
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS plan_expires_at TIMESTAMP`;
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS chat_messages_today INTEGER DEFAULT 0`;
+      await sql`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_chat_date TIMESTAMP`;
+      
+      // Create additional tables that may be missing
+      await sql`
+        CREATE TABLE IF NOT EXISTS pending_purchases (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          customer_email TEXT NOT NULL UNIQUE,
+          customer_name TEXT NOT NULL,
+          customer_document TEXT,
+          customer_phone TEXT,
+          sale_id TEXT NOT NULL,
+          checkout_id TEXT NOT NULL,
+          total_price TEXT NOT NULL,
+          payment_method TEXT NOT NULL,
+          plan_type TEXT NOT NULL,
+          purchase_type TEXT NOT NULL,
+          charge_frequency TEXT,
+          next_charge_date TIMESTAMP,
+          webhook_data JSONB,
+          is_processed BOOLEAN DEFAULT false,
+          processed_at TIMESTAMP,
+          processed_user_id VARCHAR REFERENCES users(id),
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+      
+      await sql`
+        CREATE TABLE IF NOT EXISTS sessions (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id VARCHAR REFERENCES users(id) NOT NULL,
+          token TEXT NOT NULL UNIQUE,
+          expires_at TIMESTAMP NOT NULL,
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
+      
+      await sql`
+        CREATE TABLE IF NOT EXISTS openai_usage (
+          id VARCHAR PRIMARY KEY DEFAULT gen_random_uuid(),
+          user_id VARCHAR REFERENCES users(id),
+          request_type TEXT NOT NULL,
+          model TEXT NOT NULL,
+          tokens_used INTEGER DEFAULT 0,
+          cost DECIMAL(10,6),
+          response_time INTEGER,
+          status TEXT NOT NULL DEFAULT 'success',
+          error_message TEXT,
+          created_at TIMESTAMP DEFAULT now()
+        )
+      `;
 
       await this.initializeDefaultData();
     } catch (error) {
@@ -156,11 +219,12 @@ export class PostgresStorage implements IStorage {
 
     // Insert default plans (if they don't exist)
     await sql`
-      INSERT INTO plans (id, name, price, features, analysis_limit, request_limit, has_ai_access, has_journal_access, has_educational_access, has_chat_access)
+      INSERT INTO plans (id, name, price, features, analysis_limit, request_limit, has_ai_access, has_journal_access, has_educational_access, has_chat_access, cycle_type, cycle_days)
       VALUES 
-        ('plan-free', 'Gratuito', 0.00, '["2 análises de gráfico por mês"]', 2, 2, true, false, false, false),
-        ('plan-monthly', 'Mensal', 97.80, '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Suporte básico"]', NULL, 3000, true, true, true, true),
-        ('plan-semester', 'Semestral', 539.00, '["20.000 requisições por período", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Conteúdo educativo", "Suporte prioritário"]', NULL, 20000, true, true, true, true)
+        ('plan-free', 'Gratuito', 0.00, '["5 análises de gráfico por mês"]', 5, 5, true, false, false, false, 'mensal', 30),
+        ('plan-monthly', 'Mensal', 97.80, '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Suporte básico"]', NULL, 3000, true, true, true, true, 'mensal', 30),
+        ('plan-semester', 'Semestral', 497.00, '["15.000 requisições por semestre", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Conteúdo educativo", "Suporte prioritário"]', NULL, 15000, true, true, true, true, 'semestral', 180),
+        ('plan-annual', 'Anual', 897.00, '["40.000 requisições por ano", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Conteúdo educativo", "Suporte VIP", "Acesso beta"]', NULL, 40000, true, true, true, true, 'anual', 365)
       ON CONFLICT (id) DO NOTHING
     `;
 
@@ -184,13 +248,15 @@ export class PostgresStorage implements IStorage {
       ON CONFLICT (email) DO NOTHING
     `;
 
-    // Insert demo user (if they don't exist)
+    // Insert demo user with plan access (if they don't exist)
     await sql`
-      INSERT INTO users (id, email, name, phone, password_hash, role, language, timezone, currency)
+      INSERT INTO users (id, email, name, phone, password_hash, role, language, timezone, currency, plan_id, plan_start_date, cycle_start_date)
       VALUES 
-        ('fd7a181a-6a3a-4315-8e7b-8b0ab2d8e079', 'user@example.com', 'NextGreen User', '+5511999999999', '$2b$12$U/zX9rOB2usWo/aQJyNn6Oq/Upy23TVgbF0aSaUeayQCeDsqKROi2', 'USER', 'pt', 'UTC-3', 'BRL')
+        ('fd7a181a-6a3a-4315-8e7b-8b0ab2d8e079', 'user@example.com', 'NextGreen User', '+5511999999999', '$2b$12$U/zX9rOB2usWo/aQJyNn6Oq/Upy23TVgbF0aSaUeayQCeDsqKROi2', 'USER', 'pt', 'UTC-3', 'BRL', 'plan-monthly', now(), now())
       ON CONFLICT (email) DO NOTHING
     `;
+    
+    console.log('[DATABASE] Default data initialization completed');
   }
 
   // User methods
