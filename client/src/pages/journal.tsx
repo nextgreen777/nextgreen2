@@ -735,6 +735,21 @@ export default function Journal() {
                       </div>
                     </div>
                     
+                    {/* Trade Image Section */}
+                    {selectedTrade.imageUrl && (
+                      <div className="border border-gray-700 rounded-lg p-4">
+                        <h4 className="font-semibold mb-3 text-primary">Imagem do Trade:</h4>
+                        <div className="bg-gray-800/50 p-4 rounded-lg">
+                          <img 
+                            src={selectedTrade.imageUrl} 
+                            alt="Screenshot do trade"
+                            className="w-full max-w-md mx-auto rounded-lg border border-gray-600"
+                            style={{ maxHeight: '400px', objectFit: 'contain' }}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    
                     {/* Notes Section */}
                     {selectedTrade.notes && (
                       <div className="border border-gray-700 rounded-lg p-4">
