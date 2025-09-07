@@ -172,15 +172,6 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
             </div>
 
-            {/* Entry Details - Simplified */}
-            <div className="bg-gray-800 rounded-lg p-3 sm:p-4">
-              <div className="flex items-center gap-2 mb-3">
-                <Target className="w-5 h-5 text-blue-400" />
-                <h4 className="font-semibold text-sm sm:text-base text-white">Detalhes da Entrada</h4>
-              </div>
-              <p className="text-white text-sm leading-relaxed">{analysis.entryDetails}</p>
-            </div>
-
             {/* Pattern & Trend */}
             <div className="bg-gray-800 rounded-lg p-3 sm:p-4 space-y-3">
               <h4 className="font-semibold text-sm sm:text-base text-white">Análise Técnica</h4>
