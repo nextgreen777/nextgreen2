@@ -247,7 +247,7 @@ export default function ScalpTrading() {
                     </div>
                     <div className="flex items-start">
                       <BarChart className="w-4 h-4 mr-2 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="font-medium text-sm leading-relaxed">{analysis.reasoning || "Análise não disponível"}</span>
+                      <span className="font-medium text-sm leading-relaxed">{analysis.analysis?.reasoning || "Análise não disponível"}</span>
                     </div>
                   </div>
                   
