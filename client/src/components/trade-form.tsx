@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { TRADING_TYPES, TRADE_OUTCOMES } from "@/lib/constants";
+import { ImageUploader } from "@/components/ImageUploader";
 
 interface TradeFormProps {
   onClose: () => void;
@@ -185,18 +186,12 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
                   )}
                   
                   <div>
-                    <Label htmlFor="imageUrl">Link da Imagem (Opcional)</Label>
-                    <Input
-                      id="imageUrl"
-                      type="url"
-                      placeholder="https://exemplo.com/screenshot.png"
-                      value={formData.imageUrl}
-                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-                      data-testid="input-image-url"
+                    <Label>Imagem do Trade (Opcional)</Label>
+                    <ImageUploader
+                      currentImageUrl={formData.imageUrl}
+                      onImageUpload={(imageUrl) => setFormData({ ...formData, imageUrl })}
+                      className="mt-2"
                     />
-                    <p className="text-xs text-gray-400 mt-1">
-                      Cole o link do print da operação
-                    </p>
                   </div>
                 </div>
               </div>

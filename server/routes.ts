@@ -16,6 +16,7 @@ import { EnhancedImageProcessor } from "./services/enhancedImageProcessor";
 import { uploadMiddleware, convertToBase64 } from "./middleware/upload";
 import { activityLogger } from "./activity-logger";
 import { metricsTracker, trackRequestMetrics } from "./metrics-tracker";
+import { ObjectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 // Helper function to calculate risk/reward ratio
 function calculateRiskReward(entryPrice?: string, stopLoss?: string, takeProfit?: string): string {
@@ -427,7 +428,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         `Nova entrada no diário: ${entryData.asset || 'N/A'}`,
         req.ip || 'Unknown',
         req.get('User-Agent') || 'Unknown',
-        { asset: entryData.asset, type: entryData.type }
+        { asset: entryData.asset, outcome: entryData.outcome }
       );
       
       res.status(201).json(entry);
@@ -605,6 +606,50 @@ Se o usuário perguntar sobre algo não relacionado a trading, redirecione educa
     } catch (error) {
       console.error("Chat error:", error);
       res.status(500).json({ message: "Erro interno do servidor. Tente novamente." });
+    }
+  });
+
+  // Object Storage Routes
+  app.get("/objects/:objectPath(*)", async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const objectFile = await objectStorageService.getObjectEntityFile(req.path);
+      objectStorageService.downloadObject(objectFile, res);
+    } catch (error) {
+      console.error("Error checking object access:", error);
+      if (error instanceof ObjectNotFoundError) {
+        return res.sendStatus(404);
+      }
+      return res.sendStatus(500);
+    }
+  });
+
+  app.post("/api/objects/upload", requireAuth, async (req, res) => {
+    const objectStorageService = new ObjectStorageService();
+    try {
+      const uploadURL = await objectStorageService.getObjectEntityUploadURL();
+      res.json({ uploadURL });
+    } catch (error) {
+      console.error("Error getting upload URL:", error);
+      res.status(500).json({ error: "Failed to get upload URL" });
+    }
+  });
+
+  app.put("/api/objects/finalize", requireAuth, async (req, res) => {
+    if (!req.body.imageURL) {
+      return res.status(400).json({ error: "imageURL is required" });
+    }
+
+    try {
+      const objectStorageService = new ObjectStorageService();
+      const objectPath = objectStorageService.normalizeObjectEntityPath(req.body.imageURL);
+
+      res.status(200).json({
+        objectPath: objectPath,
+      });
+    } catch (error) {
+      console.error("Error finalizing image upload:", error);
+      res.status(500).json({ error: "Internal server error" });
     }
   });
 
