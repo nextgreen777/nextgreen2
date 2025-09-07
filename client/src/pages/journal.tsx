@@ -78,8 +78,8 @@ export default function Journal() {
 
     // Ordenar trades por data
     const sortedTrades = [...trades].sort((a, b) => {
-      const dateA = new Date(a.date);
-      const dateB = new Date(b.date);
+      const dateA = typeof a.date === 'string' ? new Date(a.date) : a.date;
+      const dateB = typeof b.date === 'string' ? new Date(b.date) : b.date;
       return dateA.getTime() - dateB.getTime();
     });
 
@@ -93,8 +93,10 @@ export default function Journal() {
       cumulativeInvestment += investment;
       cumulativeProfit += result;
 
+      const tradeDate = typeof trade.date === 'string' ? new Date(trade.date) : trade.date;
+      
       return {
-        date: getLocalDateString(trade.date),
+        date: getLocalDateString(tradeDate),
         investimento: cumulativeInvestment,
         lucro: cumulativeProfit,
         tradeIndex: index + 1
@@ -244,6 +246,83 @@ export default function Journal() {
                 </motion.div>
               ))}
             </div>
+            
+            {/* Cartesian Chart - Investment & Profit Curves */}
+            {chartData.length > 0 && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.4 }}
+                className="mb-6 sm:mb-8"
+              >
+                <Card className="border border-border p-4 sm:p-6">
+                  <CardContent className="p-0">
+                    <div className="flex items-center justify-between mb-4 sm:mb-6">
+                      <h3 className="text-lg sm:text-xl font-semibold">Evolução de Investimento e Lucro</h3>
+                    </div>
+                    
+                    <div className="h-80 w-full">
+                      <ResponsiveContainer width="100%" height="100%">
+                        <LineChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                          <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
+                          <XAxis 
+                            dataKey="date" 
+                            stroke="#9CA3AF"
+                            fontSize={10}
+                            axisLine={false}
+                            tickLine={false}
+                            interval="preserveStartEnd"
+                            tick={{ fontSize: 10 }}
+                          />
+                          <YAxis 
+                            stroke="#9CA3AF"
+                            fontSize={10}
+                            axisLine={false}
+                            tickLine={false}
+                            tickFormatter={(value) => `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`}
+                          />
+                          <Tooltip 
+                            formatter={(value: number, name: string) => [
+                              `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                              name === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
+                            ]}
+                            labelStyle={{ color: '#000' }}
+                            contentStyle={{ 
+                              backgroundColor: '#1F2937', 
+                              border: '1px solid #374151',
+                              borderRadius: '8px',
+                              color: '#fff'
+                            }}
+                          />
+                          <Legend 
+                            wrapperStyle={{ color: '#9CA3AF' }}
+                            formatter={(value) => 
+                              value === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
+                            }
+                          />
+                          <Line 
+                            type="monotone" 
+                            dataKey="investimento" 
+                            stroke="#3B82F6" 
+                            strokeWidth={2}
+                            dot={{ fill: '#3B82F6', strokeWidth: 2, r: 4 }}
+                            activeDot={{ r: 6, stroke: '#3B82F6', strokeWidth: 2, fill: '#3B82F6' }}
+                          />
+                          <Line 
+                            type="monotone" 
+                            dataKey="lucro" 
+                            stroke="#10B981" 
+                            strokeWidth={2}
+                            dot={{ fill: '#10B981', strokeWidth: 2, r: 4 }}
+                            activeDot={{ r: 6, stroke: '#10B981', strokeWidth: 2, fill: '#10B981' }}
+                          />
+                        </LineChart>
+                      </ResponsiveContainer>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            )}
             
             {/* Trade Form Modal */}
             {showForm && (
