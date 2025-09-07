@@ -181,16 +181,10 @@ export default function ScalpTrading() {
       enabled: !!userId
     });
 
-    const filteredAnalyses = (analyses as any[])?.filter((analysis: any) => analysis.type === tradingType) || [];
-    
-    // Debug log
-    console.log("HistoryTab Debug:", {
-      tradingType,
-      allAnalyses: analyses,
-      filteredAnalyses,
-      analysesLength: analyses?.length || 0,
-      filteredLength: filteredAnalyses.length
-    });
+    const filteredAnalyses = (analyses as any[])?.filter((analysis: any) => 
+      analysis.type === tradingType || 
+      (tradingType === "scalp" && analysis.type === "binary_options")
+    ) || [];
 
     if (isLoading) {
       return (
