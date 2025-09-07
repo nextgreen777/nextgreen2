@@ -78,20 +78,40 @@ export default function Journal() {
   const getFilteredTradesForChart = useMemo(() => {
     if (trades.length === 0) return [];
 
-    const now = new Date();
+    // Get the most recent trade date to use as reference
+    const sortedTrades = [...trades].sort((a, b) => {
+      const dateA = typeof a.date === 'string' ? new Date(a.date) : a.date;
+      const dateB = typeof b.date === 'string' ? new Date(b.date) : b.date;
+      return dateB.getTime() - dateA.getTime(); // Most recent first
+    });
+
+    const mostRecentTradeDate = typeof sortedTrades[0].date === 'string' 
+      ? new Date(sortedTrades[0].date) 
+      : sortedTrades[0].date;
+
     let filterDate = new Date();
 
     switch (chartDateFilter) {
       case '7dias':
-        filterDate.setDate(now.getDate() - 7);
+        // Get exactly the last 7 days from the most recent trade
+        filterDate = new Date(mostRecentTradeDate);
+        filterDate.setDate(mostRecentTradeDate.getDate() - 6); // 6 days ago + most recent = 7 days
+        filterDate.setHours(0, 0, 0, 0);
         break;
       case '30dias':
-        filterDate.setDate(now.getDate() - 30);
+        // Get exactly the last 30 days from the most recent trade
+        filterDate = new Date(mostRecentTradeDate);
+        filterDate.setDate(mostRecentTradeDate.getDate() - 29);
+        filterDate.setHours(0, 0, 0, 0);
         break;
       case '90dias':
-        filterDate.setDate(now.getDate() - 90);
+        // Get exactly the last 90 days from the most recent trade
+        filterDate = new Date(mostRecentTradeDate);
+        filterDate.setDate(mostRecentTradeDate.getDate() - 89);
+        filterDate.setHours(0, 0, 0, 0);
         break;
       case 'mes_atual':
+        const now = new Date();
         filterDate = new Date(now.getFullYear(), now.getMonth(), 1);
         break;
       case 'todos':
@@ -466,8 +486,8 @@ export default function Journal() {
                             tick={{ 
                               fontSize: chartDateFilter === 'mes_atual' ? 12 : 11, 
                               fill: '#9CA3AF',
-                              angle: chartData.length > 12 && chartDateFilter !== '7dias' ? -45 : 0,
-                              textAnchor: chartData.length > 12 && chartDateFilter !== '7dias' ? 'end' : 'middle'
+                              textAnchor: chartData.length > 12 && chartDateFilter !== '7dias' ? 'end' : 'middle',
+                              transform: chartData.length > 12 && chartDateFilter !== '7dias' ? 'rotate(-45)' : undefined
                             }}
                             height={chartData.length > 12 && chartDateFilter !== '7dias' ? 60 : 40}
                           />
