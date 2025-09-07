@@ -871,14 +871,19 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
       });
 
       const content = (response as any).choices[0].message.content;
+      console.log("=== BINARY OPTIONS DEBUG START ===");
+      console.log("Response object:", JSON.stringify(response, null, 2));
+      console.log("Content:", content);
+      console.log("Content type:", typeof content);
+      console.log("Content length:", content?.length);
+      
       if (!content) {
+        console.log("ERROR: No content in response");
         return {
           isValid: false,
           error: "Erro ao analisar o gráfico. Tente novamente."
         };
       }
-
-      console.log("GPT-5 Response Content:", content);
 
       // Check for error messages
       if (content.includes("A imagem não parece ser um gráfico válido")) {
@@ -982,7 +987,11 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
       };
 
     } catch (error) {
+      console.log("=== BINARY OPTIONS ERROR CAUGHT ===");
       console.error("Binary options analysis error:", error);
+      console.error("Error stack:", error.stack);
+      console.error("Error message:", error.message);
+      console.log("=== END ERROR DEBUG ===");
       return {
         isValid: false,
         error: "Erro ao analisar o gráfico. Tente novamente."
