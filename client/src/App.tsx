@@ -23,6 +23,7 @@ import AdminMonitoring from "@/pages/admin-monitoring";
 import AdminWebhook from "@/pages/admin-webhook";
 import AdminLogin from "@/pages/admin-login";
 import FinancialManager from "@/pages/financial-manager";
+import BinaryOptions from "@/pages/binary-options";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -39,6 +40,7 @@ function Router() {
       <Route path="/settings" component={Settings} />
       <Route path="/gestao" component={FinancialManager} />
       <Route path="/financial-manager" component={FinancialManager} />
+      <Route path="/binary-options" component={BinaryOptions} />
       <Route path="/admin/login" component={AdminLogin} />
       <Route path="/admin/users" component={AdminUsers} />
       <Route path="/admin/monitoring" component={AdminMonitoring} />
