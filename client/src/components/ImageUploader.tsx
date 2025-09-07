@@ -193,7 +193,7 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
             <img
               src={previewUrl}
               alt="Preview"
-              className="w-full h-48 object-cover"
+              className="w-full h-32 sm:h-48 object-cover"
               data-testid="image-preview"
             />
             <Button
@@ -214,7 +214,7 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           className={`
-            border-2 border-dashed rounded-lg p-8 text-center transition-colors
+            border-2 border-dashed rounded-lg p-4 sm:p-6 lg:p-8 text-center transition-colors
             ${dragOver 
               ? 'border-primary bg-primary/5' 
               : 'border-gray-700 hover:border-gray-600'
@@ -222,26 +222,28 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
           `}
           data-testid="drop-zone"
         >
-          <div className="space-y-4">
+          <div className="space-y-3 sm:space-y-4">
             <div className="flex justify-center">
-              <ImageIcon className="w-12 h-12 text-gray-500" />
+              <ImageIcon className="w-8 h-8 sm:w-12 sm:h-12 text-gray-500" />
             </div>
             
             <div>
-              <h3 className="text-lg font-medium text-white mb-2">
+              <h3 className="text-base sm:text-lg font-medium text-white mb-2">
                 Adicione uma imagem do trade
               </h3>
-              <p className="text-gray-400 text-sm mb-4">
+              <p className="text-gray-400 text-xs sm:text-sm mb-3 sm:mb-4">
                 Arraste e solte, cole com Ctrl+V ou clique para selecionar
               </p>
             </div>
 
-            <div className="flex gap-2 justify-center">
+            <div className="flex flex-col sm:flex-row gap-2 justify-center">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploading}
+                size="sm"
+                className="w-full sm:w-auto"
                 data-testid="button-select-file"
               >
                 <Upload className="w-4 h-4 mr-2" />
@@ -251,7 +253,8 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
               <Button
                 type="button"
                 variant="ghost"
-                className="text-gray-400"
+                size="sm"
+                className="text-gray-400 w-full sm:w-auto"
                 onClick={() => {
                   toast({
                     title: "Dica",
