@@ -13,6 +13,7 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { FinancialDisclaimer } from "@/components/financial-disclaimer";
 import { ChartUpload } from "@/components/chart-upload";
 import { AnalysisModal } from "@/components/analysis-modal";
+import { AnalysisLoadingModal } from "@/components/analysis-loading-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
@@ -32,6 +33,7 @@ export default function TradeReviews() {
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showLoadingModal, setShowLoadingModal] = useState(false);
   const [chartPreview, setChartPreview] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
@@ -42,6 +44,9 @@ export default function TradeReviews() {
 
   const analysisMutation = useMutation({
     mutationFn: async (file: File) => {
+      // Show loading modal immediately
+      setShowLoadingModal(true);
+      
       const formData = new FormData();
       formData.append("chart", file);
       formData.append("type", "trade-review");
@@ -69,6 +74,7 @@ export default function TradeReviews() {
       return response.json();
     },
     onSuccess: (data) => {
+      setShowLoadingModal(false);
       setAnalysisResult(data.analysis || data.analysisDetails);
       setChartPreview(data.processedImage || chartPreview);
       setShowAnalysisModal(true);
@@ -79,6 +85,8 @@ export default function TradeReviews() {
       queryClient.invalidateQueries({ queryKey: ["/api/trade-reviews", user?.id] });
     },
     onError: (error: any) => {
+      setShowLoadingModal(false);
+      
       let title = "Erro na Análise";
       let description = error.message || "Erro ao analisar o trade. Tente novamente.";
       
@@ -299,6 +307,12 @@ export default function TradeReviews() {
           chartImage={chartPreview || undefined}
         />
       )}
+
+      {/* Analysis Loading Modal */}
+      <AnalysisLoadingModal
+        isOpen={showLoadingModal}
+        onClose={() => setShowLoadingModal(false)}
+      />
 
       {/* Upgrade Modal */}
       <UpgradeModal 
