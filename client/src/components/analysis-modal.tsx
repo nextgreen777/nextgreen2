@@ -196,7 +196,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                 </div>
                 
                 <div className="flex justify-between items-center">
-                  <span className="text-gray-400">Resistência:</span>
+                  <span className="text-gray-400">Horário:</span>
                   <span className="font-mono text-red-400">{analysis.keyLevels.resistance}</span>
                 </div>
               </div>
@@ -360,7 +360,6 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           </div>
         </div>
       </DialogContent>
-      
       {/* Image Zoom Modal */}
       <Dialog open={showImageModal} onOpenChange={setShowImageModal}>
         <DialogContent className="max-w-[95vw] max-h-[95vh] p-0 bg-black/95 border-gray-700">
