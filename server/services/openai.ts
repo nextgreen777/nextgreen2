@@ -691,40 +691,67 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
     }
   }
 
-  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeType: string, outcome: string, userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
+  async analyzeTradeReview(imageBase64: string, tradeDescription: string, tradeDirection: string, outcome: string, userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<ChartAnalysisResult & {educationalFeedback: any}> {
     try {
       const prompts = this.getPrompts(language);
       
+      const directionText = {
+        pt: tradeDirection === 'buy' ? 'COMPRA' : 'VENDA',
+        en: tradeDirection === 'buy' ? 'BUY' : 'SELL',
+        es: tradeDirection === 'buy' ? 'COMPRA' : 'VENTA'
+      };
+
       const contextTexts = {
         pt: `
-CONTEXTO DO TRADE:
-- Descrição: ${tradeDescription}
-- Tipo: ${tradeType}
-- Resultado: ${outcome}
+INFORMAÇÕES OBRIGATÓRIAS DO TRADE:
+- DIREÇÃO ESCOLHIDA PELO USUÁRIO: ${directionText.pt}
+- COMENTÁRIO DO USUÁRIO: "${tradeDescription}"
+- RESULTADO: ${outcome}
 
-Use essas informações para dar feedback educativo específico sobre este trade.`,
+INSTRUÇÕES IMPORTANTES:
+1. VOCÊ DEVE RESPEITAR a direção escolhida pelo usuário (${directionText.pt})
+2. VOCÊ DEVE CONSIDERAR o comentário do usuário na sua análise
+3. Baseie seu feedback na direção ${directionText.pt} que o usuário escolheu
+4. Use as informações do comentário para entender o contexto do trade`,
         en: `
-TRADE CONTEXT:
-- Description: ${tradeDescription}
-- Type: ${tradeType}
-- Outcome: ${outcome}
+MANDATORY TRADE INFORMATION:
+- USER'S CHOSEN DIRECTION: ${directionText.en}
+- USER'S COMMENT: "${tradeDescription}"
+- OUTCOME: ${outcome}
 
-Use this information to provide specific educational feedback about this trade.`,
+IMPORTANT INSTRUCTIONS:
+1. YOU MUST RESPECT the direction chosen by the user (${directionText.en})
+2. YOU MUST CONSIDER the user's comment in your analysis
+3. Base your feedback on the ${directionText.en} direction the user chose
+4. Use the comment information to understand the trade context`,
         es: `
-CONTEXTO DE LA OPERACIÓN:
-- Descripción: ${tradeDescription}
-- Tipo: ${tradeType}
-- Resultado: ${outcome}
+INFORMACIÓN OBLIGATORIA DE LA OPERACIÓN:
+- DIRECCIÓN ELEGIDA POR EL USUARIO: ${directionText.es}
+- COMENTARIO DEL USUARIO: "${tradeDescription}"
+- RESULTADO: ${outcome}
 
-Usa esta información para dar retroalimentación educativa específica sobre esta operación.`
+INSTRUCCIONES IMPORTANTES:
+1. DEBES RESPETAR la dirección elegida por el usuario (${directionText.es})
+2. DEBES CONSIDERAR el comentario del usuario en tu análisis
+3. Basa tu retroalimentación en la dirección ${directionText.es} que eligió el usuario
+4. Usa la información del comentario para entender el contexto de la operación`
       };
       
       const contextPrompt = contextTexts[language] || contextTexts.pt;
       
       const userTexts = {
-        pt: "Analise este gráfico e o trade descrito, dando feedback educativo detalhado:",
-        en: "Analyze this chart and the described trade, providing detailed educational feedback:",
-        es: "Analiza este gráfico y la operación descrita, proporcionando retroalimentación educativa detallada:"
+        pt: `Analise este gráfico considerando que o usuário escolheu uma operação de ${directionText.pt}. 
+OBRIGATÓRIO: Sua análise deve ser baseada na direção ${directionText.pt} escolhida pelo usuário.
+Comentário do usuário sobre o trade: "${tradeDescription}"
+Dê feedback educativo detalhado considerando essas informações:`,
+        en: `Analyze this chart considering that the user chose a ${directionText.en} operation.
+MANDATORY: Your analysis must be based on the ${directionText.en} direction chosen by the user.
+User's comment about the trade: "${tradeDescription}"
+Provide detailed educational feedback considering this information:`,
+        es: `Analiza este gráfico considerando que el usuario eligió una operación de ${directionText.es}.
+OBLIGATORIO: Tu análisis debe basarse en la dirección ${directionText.es} elegida por el usuario.
+Comentario del usuario sobre la operación: "${tradeDescription}"
+Proporciona retroalimentación educativa detallada considerando esta información:`
       };
 
       const response = await trackOpenAICall('trade_review', 'gpt-4o', userId)(async () => {
