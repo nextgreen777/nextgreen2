@@ -124,18 +124,32 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
     const items = e.clipboardData?.items;
     if (!items) return;
 
+    let hasImage = false;
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (item.type.startsWith("image/")) {
+        hasImage = true;
         e.preventDefault();
         const file = item.getAsFile();
         if (file) {
+          toast({
+            title: "Imagem detectada",
+            description: "Processando imagem colada...",
+          });
           await handleFileUpload(file);
         }
         break;
       }
     }
-  }, []);
+
+    if (!hasImage && items.length > 0) {
+      toast({
+        title: "Aviso",
+        description: "Nenhuma imagem encontrada no clipboard. Copie uma imagem e tente novamente.",
+        variant: "destructive",
+      });
+    }
+  }, [handleFileUpload, toast]);
 
   // Add paste event listener
   useEffect(() => {
@@ -258,7 +272,7 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
                 onClick={() => {
                   toast({
                     title: "Dica",
-                    description: "Copie uma imagem e pressione Ctrl+V para colar aqui!",
+                    description: "Copie uma imagem (Ctrl+C) de qualquer lugar e pressione Ctrl+V aqui para colar!",
                   });
                 }}
                 data-testid="button-paste-hint"
