@@ -54,19 +54,15 @@ export default function Journal() {
       return sum + (parseFloat(trade.result || "0") || 0);
     }, 0);
 
-    const winningTrades = trades.filter((t) => t.outcome === "win" && parseFloat(t.result || "0") > 0 && parseFloat(t.risk) > 0);
-    const avgRiskReward = winningTrades.length > 0 
-      ? winningTrades.reduce((sum, trade) => {
-          const reward = parseFloat(trade.result || "0");
-          const risk = parseFloat(trade.risk);
-          return sum + (reward / risk);
-        }, 0) / winningTrades.length
+    const winningTrades = trades.filter((t) => t.outcome === "win" && parseFloat(t.result || "0") > 0);
+    const avgWinAmount = winningTrades.length > 0 
+      ? winningTrades.reduce((sum, trade) => sum + parseFloat(trade.result || "0"), 0) / winningTrades.length
       : 0;
 
     return {
       totalTrades,
       winRate,
-      avgRiskReward: avgRiskReward.toFixed(1),
+      avgWinAmount: avgWinAmount.toFixed(2),
       totalPnL: totalPnL.toFixed(2)
     };
   };
@@ -78,17 +74,15 @@ export default function Journal() {
     const dateString = date.toISOString().split('T')[0];
     return trades.filter(trade => {
       const matchesDate = new Date(trade.date).toISOString().split('T')[0] === dateString;
-      const matchesType = tradeTypeFilter === 'all' || trade.type === tradeTypeFilter;
       const matchesOutcome = outcomeFilter === 'all' || trade.outcome === outcomeFilter;
-      return matchesDate && matchesType && matchesOutcome;
+      return matchesDate && matchesOutcome;
     });
   };
 
   const getFilteredTrades = () => {
     return trades.filter(trade => {
-      const matchesType = tradeTypeFilter === 'all' || trade.type === tradeTypeFilter;
       const matchesOutcome = outcomeFilter === 'all' || trade.outcome === outcomeFilter;
-      return matchesType && matchesOutcome;
+      return matchesOutcome;
     });
   };
 
@@ -129,10 +123,10 @@ export default function Journal() {
       color: "text-green-500"
     },
     {
-      title: t("journal.avgRR"),
-      value: `${stats.avgRiskReward}:1`,
+      title: "Ganho Médio",
+      value: `R$ ${stats.avgWinAmount}`,
       icon: TrendingUp,
-      color: "text-primary"
+      color: "text-blue-500"
     },
     {
       title: t("journal.totalPnL"),
@@ -264,19 +258,18 @@ export default function Journal() {
                           <tr className="border-b border-gray-700">
                             <th className="text-left py-3 text-sm">{t("journal.date")}</th>
                             <th className="text-left py-3 text-sm">{t("journal.asset")}</th>
-                            <th className="text-left py-3 text-sm">{t("journal.type")}</th>
-                            <th className="text-left py-3 text-sm">{t("journal.setup")}</th>
-                            <th className="text-left py-3 text-sm">{t("journal.risk")}</th>
-                            <th className="text-left py-3 text-sm">{t("journal.result")}</th>
-                            <th className="text-left py-3 text-sm">{t("journal.rr")}</th>
+                            <th className="text-left py-3 text-sm">Investimento</th>
+                            <th className="text-left py-3 text-sm">Payout</th>
+                            <th className="text-left py-3 text-sm">Resultado</th>
+                            <th className="text-left py-3 text-sm">Status</th>
                             <th className="text-left py-3 text-sm">{t("journal.actions")}</th>
                           </tr>
                         </thead>
                         <tbody className="text-gray-300">
                           {trades.map((trade, index) => {
-                            const risk = parseFloat(trade.risk);
+                            const investment = parseFloat(trade.investmentAmount);
                             const result = parseFloat(trade.result || "0");
-                            const riskReward = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
+                            const payout = trade.payout ? (parseFloat(trade.payout) * 100).toFixed(1) : "-";
                             
                             return (
                               <tr 
@@ -291,23 +284,26 @@ export default function Journal() {
                                 <td className="py-3 text-sm font-semibold" data-testid={`text-trade-asset-${index}`}>
                                   {trade.asset}
                                 </td>
-                                <td className="py-3 text-sm" data-testid={`text-trade-type-${index}`}>
-                                  <span className="px-2 py-1 bg-gray-700 rounded text-xs uppercase">{trade.type}</span>
+                                <td className="py-3 text-sm text-blue-400" data-testid={`text-trade-investment-${index}`}>
+                                  R$ {investment.toFixed(2)}
                                 </td>
-                                <td className="py-3 text-sm" data-testid={`text-trade-setup-${index}`}>
-                                  {trade.setup}
-                                </td>
-                                <td className="py-3 text-sm text-red-400" data-testid={`text-trade-risk-${index}`}>
-                                  ${trade.risk}
+                                <td className="py-3 text-sm" data-testid={`text-trade-payout-${index}`}>
+                                  {trade.outcome === 'win' ? `${payout}%` : '-'}
                                 </td>
                                 <td 
                                   className={`py-3 text-sm font-semibold ${result >= 0 ? 'text-green-500' : 'text-red-500'}`}
                                   data-testid={`text-trade-result-${index}`}
                                 >
-                                  {result >= 0 ? '+' : ''}${trade.result || '0'}
+                                  {result >= 0 ? '+' : ''}R$ {Math.abs(result).toFixed(2)}
                                 </td>
-                                <td className="py-3 text-sm font-semibold" data-testid={`text-trade-rr-${index}`}>
-                                  {riskReward}:1
+                                <td className="py-3 text-sm" data-testid={`text-trade-status-${index}`}>
+                                  <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                                    trade.outcome === 'win' 
+                                      ? 'bg-green-500/20 text-green-500' 
+                                      : 'bg-red-500/20 text-red-500'
+                                  }`}>
+                                    {trade.outcome === 'win' ? '✅ WIN' : '❌ LOSS'}
+                                  </span>
                                 </td>
                                 <td className="py-3">
                                   <div className="flex gap-1">
@@ -345,9 +341,9 @@ export default function Journal() {
                     {/* Mobile Cards */}
                     <div className="lg:hidden space-y-4">
                       {trades.map((trade, index) => {
-                        const risk = parseFloat(trade.risk);
+                        const investment = parseFloat(trade.investmentAmount);
                         const result = parseFloat(trade.result || "0");
-                        const riskReward = risk > 0 && result > 0 ? (result / risk).toFixed(1) : "0";
+                        const payout = trade.payout ? (parseFloat(trade.payout) * 100).toFixed(1) : "-";
                         
                         return (
                           <div 
@@ -361,8 +357,12 @@ export default function Journal() {
                               <div className="flex items-center gap-2">
                                 <div className={`w-3 h-3 rounded-full ${trade.outcome === 'win' ? 'bg-green-500' : 'bg-red-500'}`}></div>
                                 <span className="font-bold text-white text-lg">{trade.asset}</span>
-                                <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded text-xs uppercase font-semibold">
-                                  {trade.type}
+                                <span className={`px-2 py-1 rounded text-xs font-semibold ${
+                                  trade.outcome === 'win' 
+                                    ? 'bg-green-500/20 text-green-500' 
+                                    : 'bg-red-500/20 text-red-500'
+                                }`}>
+                                  {trade.outcome === 'win' ? '✅ WIN' : '❌ LOSS'}
                                 </span>
                               </div>
                               <div className="text-xs text-gray-400">
@@ -373,23 +373,27 @@ export default function Journal() {
                             {/* Details Grid */}
                             <div className="grid grid-cols-2 gap-3 mb-3">
                               <div>
-                                <span className="text-xs text-gray-400">Setup:</span>
-                                <div className="text-sm text-white truncate">{trade.setup}</div>
+                                <span className="text-xs text-gray-400">Investimento:</span>
+                                <div className="text-sm font-semibold text-blue-400">R$ {investment.toFixed(2)}</div>
                               </div>
-                              <div>
-                                <span className="text-xs text-gray-400">R:R:</span>
-                                <div className="text-sm font-semibold text-white">{riskReward}:1</div>
-                              </div>
-                              <div>
-                                <span className="text-xs text-gray-400">Risco:</span>
-                                <div className="text-sm font-semibold text-red-400">${trade.risk}</div>
-                              </div>
+                              {trade.outcome === 'win' && trade.payout && (
+                                <div>
+                                  <span className="text-xs text-gray-400">Payout:</span>
+                                  <div className="text-sm font-semibold text-yellow-400">{payout}%</div>
+                                </div>
+                              )}
                               <div>
                                 <span className="text-xs text-gray-400">Resultado:</span>
                                 <div className={`text-sm font-semibold ${result >= 0 ? 'text-green-500' : 'text-red-500'}`}>
-                                  {result >= 0 ? '+' : ''}${trade.result || '0'}
+                                  {result >= 0 ? '+' : ''}R$ {Math.abs(result).toFixed(2)}
                                 </div>
                               </div>
+                              {trade.notes && (
+                                <div className="col-span-2">
+                                  <span className="text-xs text-gray-400">Comentários:</span>
+                                  <div className="text-sm text-gray-300 truncate">{trade.notes}</div>
+                                </div>
+                              )}
                             </div>
                             
                             {/* Actions */}
@@ -625,8 +629,8 @@ export default function Journal() {
                         <div className="space-y-3">
                           {dayTrades.map((trade) => {
                             const result = parseFloat(trade.result || '0');
-                            const risk = parseFloat(trade.risk);
-                            const rr = risk > 0 && result > 0 ? (result / risk).toFixed(1) : '0';
+                            const investment = parseFloat(trade.investmentAmount);
+                            const payout = trade.payout ? (parseFloat(trade.payout) * 100).toFixed(1) : '-';
                             
                             return (
                               <div 
@@ -640,19 +644,25 @@ export default function Journal() {
                                   <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
                                     <span className="font-bold text-white">{trade.asset}</span>
                                     <div className="flex items-center gap-3 text-sm">
-                                      <span className="px-2 py-1 bg-gray-700 text-gray-300 rounded-md uppercase text-xs font-semibold">
-                                        {trade.type}
+                                      <span className={`px-2 py-1 rounded-md text-xs font-semibold ${
+                                        trade.outcome === 'win' 
+                                          ? 'bg-green-500/20 text-green-500' 
+                                          : 'bg-red-500/20 text-red-500'
+                                      }`}>
+                                        {trade.outcome === 'win' ? '✅ WIN' : '❌ LOSS'}
                                       </span>
                                       <span className={`font-bold ${result >= 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                        {result >= 0 ? '+' : ''}${trade.result || '0'}
+                                        {result >= 0 ? '+' : ''}R$ {Math.abs(result).toFixed(2)}
                                       </span>
-                                      <span className="text-gray-400">R:R {rr}:1</span>
+                                      {trade.outcome === 'win' && trade.payout && (
+                                        <span className="text-yellow-400">Payout: {payout}%</span>
+                                      )}
                                     </div>
                                   </div>
                                 </div>
                                 <div className="flex items-center gap-2">
                                   <div className="text-xs text-gray-400 hidden sm:block">
-                                    {trade.setup}
+                                    R$ {investment.toFixed(2)} → {result >= 0 ? '+' : ''}R$ {Math.abs(result).toFixed(2)}
                                   </div>
                                   <Eye className="w-4 h-4 text-gray-400 group-hover:text-blue-400 transition-colors" />
                                 </div>
