@@ -243,6 +243,8 @@ Analyze with PRECISION the price direction shown in the chart.
 `,
         tradeReviewPrompt: `You are an experienced trading mentor analyzing a student's trade. Analyze this chart along with the trade description to provide detailed educational feedback.
 
+CRITICAL: RESPECT THE USER'S CHOSEN DIRECTION. If they chose BUY, analyze as BUY. If they chose SELL, analyze as SELL.
+
 FOCUS ON EDUCATIONAL ANALYSIS:
 1. What the trader did RIGHT (positive points)
 2. What the trader did WRONG (areas for improvement)
@@ -251,7 +253,8 @@ FOCUS ON EDUCATIONAL ANALYSIS:
 5. Applied risk management
 6. Correctly/incorrectly identified patterns
 
-RESPOND IN JSON FORMAT:
+RESPOND ONLY WITH VALID JSON - NO OTHER TEXT:
+
 {
   "signal": "BUY|SELL",
   "signalConfidence": 85,
@@ -259,8 +262,8 @@ RESPOND IN JSON FORMAT:
   "currentPrice": "Identified price",
   "timeframe": "1min",
   "pattern": "Identified pattern",
-  "reasoning": "Detailed analysis of what was done right and wrong in the trade - specify if it was BUY or SELL",
-  "entryDetails": "Specific feedback on entry execution - BUY or SELL",
+  "reasoning": "Detailed analysis of what was done right and wrong in the trade",
+  "entryDetails": "Specific feedback on entry execution",
   "marketTrend": "BULLISH|BEARISH|SIDEWAYS",
   "keyLevels": {
     "support": "Support level",
@@ -275,9 +278,7 @@ RESPOND IN JSON FORMAT:
   }
 }
 
-IMPORTANT: ALWAYS specify BUY (buy) or SELL (sell). Analyze the chart and determine the best entry direction.
-
-Be honest, constructive and educational. Help the trader grow!
+CRITICAL: Return ONLY the JSON object above. No explanatory text outside the JSON.
 `,
         chartValidationPrompt: `You are a trading chart expert. Analyze this image and determine if it's a valid financial chart for trading analysis.
 
@@ -792,13 +793,32 @@ Proporciona retroalimentación educativa detallada considerando esta informació
         throw new Error("No analysis content received from OpenAI");
       }
 
-      // Extract JSON from the response
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      console.log("Raw OpenAI Response:", content);
+
+      // Extract JSON from the response - try multiple approaches
+      let jsonMatch = content.match(/\{[\s\S]*\}/);
+      
       if (!jsonMatch) {
-        throw new Error("No valid JSON found in OpenAI response");
+        // Try to find JSON between code blocks
+        jsonMatch = content.match(/```json\s*(\{[\s\S]*?\})\s*```/);
+        if (jsonMatch) {
+          jsonMatch[0] = jsonMatch[1];
+        }
+      }
+      
+      if (!jsonMatch) {
+        console.error("Failed to extract JSON from response:", content);
+        throw new Error(`No valid JSON found in OpenAI response. Raw response: ${content.substring(0, 500)}...`);
       }
 
-      const analysis = JSON.parse(jsonMatch[0]);
+      let analysis;
+      try {
+        analysis = JSON.parse(jsonMatch[0]);
+      } catch (parseError) {
+        console.error("JSON Parse Error:", parseError);
+        console.error("JSON String:", jsonMatch[0]);
+        throw new Error(`Failed to parse JSON: ${parseError.message}. JSON: ${jsonMatch[0].substring(0, 300)}...`);
+      }
       
       // Validate required fields
       if (!analysis.signal || !analysis.reasoning) {
