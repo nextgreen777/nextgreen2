@@ -93,13 +93,13 @@ export const tradeJournal = pgTable("trade_journal", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").references(() => users.id).notNull(),
   date: timestamp("date").notNull(),
-  asset: text("asset").notNull(),
-  type: text("type").notNull(), // 'swing' | 'scalp' | 'day'
-  setup: text("setup").notNull(),
-  risk: decimal("risk", { precision: 12, scale: 2 }).notNull(),
-  result: decimal("result", { precision: 12, scale: 2 }),
-  notes: text("notes"),
-  outcome: text("outcome"), // 'win' | 'loss' | 'breakeven'
+  asset: text("asset").notNull(), // Par de moedas (ex: EUR/USD)
+  investmentAmount: decimal("investment_amount", { precision: 12, scale: 2 }).notNull(), // Valor investido
+  payout: decimal("payout", { precision: 5, scale: 4 }), // Percentual do payout (ex: 0.92 para 92%)
+  outcome: text("outcome").notNull(), // 'win' | 'loss'
+  result: decimal("result", { precision: 12, scale: 2 }), // Calculado automaticamente
+  imageUrl: text("image_url"), // URL da imagem da operação
+  notes: text("notes"), // Comentários
   createdAt: timestamp("created_at").defaultNow(),
 });
 
@@ -278,10 +278,11 @@ export const insertChartAnalysisSchema = createInsertSchema(chartAnalyses).omit(
 export const insertTradeJournalSchema = createInsertSchema(tradeJournal).omit({
   id: true,
   createdAt: true,
+  result: true, // Result is calculated automatically
 }).extend({
   date: z.coerce.date(), // Accept string and convert to Date
-  risk: z.coerce.number(), // Accept string or number and convert to number
-  result: z.coerce.number().nullable().optional(), // Accept string or number, convert to number, allow null
+  investmentAmount: z.coerce.number(), // Valor investido
+  payout: z.coerce.number().optional(), // Percentual do payout (só necessário para wins)
 });
 
 export const insertLearningProgressSchema = createInsertSchema(learningProgress).omit({
