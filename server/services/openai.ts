@@ -878,6 +878,8 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
         };
       }
 
+      console.log("GPT-5 Response Content:", content);
+
       // Check for error messages
       if (content.includes("A imagem não parece ser um gráfico válido")) {
         return {
@@ -900,6 +902,8 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
       let entryTime = "";
       let explanation = "";
 
+      console.log("Parsing lines:", lines);
+
       for (const line of lines) {
         if (line.startsWith("Par:")) {
           pair = line.replace("Par:", "").trim();
@@ -913,8 +917,11 @@ Explicação: O gráfico mostra candles de exaustão após um movimento de alta,
         }
       }
 
+      console.log("Parsed values:", { pair, signal, entryTime, explanation });
+
       // Validate required fields
       if (!pair || !signal || !entryTime) {
+        console.log("Missing required fields:", { pair: !!pair, signal: !!signal, entryTime: !!entryTime });
         return {
           isValid: false,
           error: "Resposta incompleta da análise. Tente novamente."
