@@ -26,7 +26,7 @@ export function UpgradeModal({ isOpen, onClose }: UpgradeModalProps) {
         <div className="p-6">
           <div className="text-center mb-8">
             <div className="text-lg text-gray-300 mb-4">
-              Você utilizou todas as suas <span className="font-bold text-primary">2 análises gratuitas</span>!
+              Você utilizou todas as suas <span className="font-bold text-primary">2 requisições gratuitas</span>!
             </div>
             <div className="text-gray-400">
               Faça upgrade para continuar analisando seus gráficos com nossa IA avançada e desbloquear recursos exclusivos.

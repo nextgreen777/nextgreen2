@@ -284,19 +284,19 @@ export default function Plans() {
                     <div className="space-y-3 mb-8">
                       <div className="flex items-center">
                         <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
-                        <span className="text-sm">5 análises de gráfico por mês</span>
+                        <span className="text-sm">2 requisições por mês</span>
                       </div>
-                      <div className="flex items-center text-gray-500">
-                        <span className="w-4 h-4 mr-3 flex-shrink-0 text-center text-xs">✗</span>
-                        <span className="text-sm line-through">Diário de trading</span>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">Diário de trading</span>
+                      </div>
+                      <div className="flex items-center">
+                        <Check className="w-4 h-4 text-green-500 mr-3 flex-shrink-0" />
+                        <span className="text-sm">Análise IA de gráficos</span>
                       </div>
                       <div className="flex items-center text-gray-500">
                         <span className="w-4 h-4 mr-3 flex-shrink-0 text-center text-xs">✗</span>
                         <span className="text-sm line-through">Sinais de trading</span>
-                      </div>
-                      <div className="flex items-center text-gray-500">
-                        <span className="w-4 h-4 mr-3 flex-shrink-0 text-center text-xs">✗</span>
-                        <span className="text-sm line-through">Conteúdo educacional</span>
                       </div>
                       <div className="flex items-center text-gray-500">
                         <span className="w-4 h-4 mr-3 flex-shrink-0 text-center text-xs">✗</span>
