@@ -130,7 +130,7 @@ export default function Dashboard() {
     },
     {
       title: t("dashboard.profitFactor"),
-      value: isLoadingTrades ? "..." : `R$ ${totalPnL.toFixed(2)}`,
+      value: isLoadingTrades ? "..." : `R$ ${totalPnL.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: Activity,
       color: totalPnL >= 0 ? "text-green-500" : "text-red-500"
     },
