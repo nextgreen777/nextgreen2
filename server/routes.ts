@@ -228,7 +228,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: "User not found" });
       }
 
-      const { tradeDescription, tradeType, outcome } = req.body;
+      const { tradeDescription, tradeDirection, outcome } = req.body;
       if (!tradeDescription) {
         return res.status(400).json({ message: "Trade description is required" });
       }
@@ -257,7 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const analysisDetails = await openaiService.analyzeTradeReview(
         req.imageBase64, 
         tradeDescription, 
-        tradeType || "swing", 
+        tradeDirection || "buy", 
         outcome || "win",
         user.id,
         userLanguage

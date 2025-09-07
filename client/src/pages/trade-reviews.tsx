@@ -27,7 +27,7 @@ export default function TradeReviews() {
   const { toast } = useToast();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [tradeDescription, setTradeDescription] = useState("");
-  const [tradeType, setTradeType] = useState("swing");
+  const [tradeDirection, setTradeDirection] = useState("buy");
   const [outcome, setOutcome] = useState("win");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analysisResult, setAnalysisResult] = useState<any>(null);
@@ -51,7 +51,7 @@ export default function TradeReviews() {
       formData.append("chart", file);
       formData.append("type", "trade-review");
       formData.append("tradeDescription", tradeDescription);
-      formData.append("tradeType", tradeType);
+      formData.append("tradeDirection", tradeDirection);
       formData.append("outcome", outcome);
       
       // Get auth token from localStorage
@@ -220,15 +220,14 @@ export default function TradeReviews() {
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <Label htmlFor="trade-type">{t("journal.type")}</Label>
-                        <Select value={tradeType} onValueChange={setTradeType}>
-                          <SelectTrigger data-testid="select-trade-type">
+                        <Label htmlFor="trade-direction">Direção da Operação</Label>
+                        <Select value={tradeDirection} onValueChange={setTradeDirection}>
+                          <SelectTrigger data-testid="select-trade-direction">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="swing">{t("nav.swingTrading")}</SelectItem>
-                            <SelectItem value="scalp">{t("nav.scalpTrading")}</SelectItem>
-                            <SelectItem value="day">{t("settings.dayTrading")}</SelectItem>
+                            <SelectItem value="buy">Compra</SelectItem>
+                            <SelectItem value="sell">Venda</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
