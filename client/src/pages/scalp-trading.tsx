@@ -240,33 +240,38 @@ export default function ScalpTrading() {
         <div className="grid gap-4">
           {currentAnalyses.map((analysis: any) => (
             <Card key={analysis.id} className="border border-border">
-              <CardContent className="p-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  {/* Data e Tipo */}
-                  <div className="space-y-2">
+              <CardContent className="p-4 lg:p-6">
+                <div className="space-y-4">
+                  {/* Header com data e métricas */}
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center text-xs text-gray-400">
                       <Calendar className="w-3 h-3 mr-1" />
                       {format(subHours(new Date(analysis.createdAt), 3), "dd/MM/yyyy HH:mm", { locale: ptBR })}
                     </div>
+                    <div className="flex flex-col xs:flex-row xs:items-center gap-2 xs:gap-4">
+                      <div className="flex items-center">
+                        <Target className="w-4 h-4 mr-2 text-green-500" />
+                        <span className="text-sm">
+                          Confiança: <span className="font-bold">{analysis.confidence || 0}%</span>
+                        </span>
+                      </div>
+                      <div className="text-xs text-gray-400 px-2 py-1 bg-secondary/30 rounded">
+                        {analysis.recommendation || "Sem recomendação"}
+                      </div>
+                    </div>
+                  </div>
+                  
+                  {/* Análise completa ocupando toda a largura */}
+                  <div className="w-full">
                     <div className="flex items-start">
-                      <BarChart className="w-4 h-4 mr-2 text-primary mt-0.5 flex-shrink-0" />
-                      <span className="font-medium text-sm leading-relaxed">{analysis.analysis?.reasoning || "Análise não disponível"}</span>
+                      <BarChart className="w-4 h-4 mr-3 text-primary mt-1 flex-shrink-0" />
+                      <div className="flex-1">
+                        <div className="font-medium text-sm lg:text-base leading-relaxed whitespace-pre-line">
+                          {analysis.analysis?.reasoning || "Análise não disponível"}
+                        </div>
+                      </div>
                     </div>
                   </div>
-                  
-                  {/* Confiança e Recomendação */}
-                  <div className="space-y-2">
-                    <div className="flex items-center">
-                      <Target className="w-4 h-4 mr-2 text-green-500" />
-                      <span className="text-sm">
-                        Confiança: <span className="font-bold">{analysis.confidence || 0}%</span>
-                      </span>
-                    </div>
-                    <div className="text-xs text-gray-400">
-                      {analysis.recommendation || "Sem recomendação"}
-                    </div>
-                  </div>
-                  
                 </div>
               </CardContent>
             </Card>
