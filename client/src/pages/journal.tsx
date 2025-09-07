@@ -258,13 +258,51 @@ export default function Journal() {
               >
                 <Card className="border border-border p-4 sm:p-6">
                   <CardContent className="p-0">
-                    <div className="flex items-center justify-between mb-4 sm:mb-6">
-                      <h3 className="text-lg sm:text-xl font-semibold">Evolução de Investimento e Lucro</h3>
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 sm:mb-6 gap-3">
+                      <h3 className="text-lg sm:text-xl font-semibold">📈 Gráfico de Performance</h3>
+                      
+                      {/* Filter Buttons */}
+                      <div className="flex gap-2">
+                        <Button
+                          variant={chartFilter === 'investimento' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setChartFilter('investimento')}
+                          className="text-xs"
+                        >
+                          Investimento
+                        </Button>
+                        <Button
+                          variant={chartFilter === 'lucro' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setChartFilter('lucro')}
+                          className="text-xs bg-green-600 hover:bg-green-700 border-green-600"
+                        >
+                          Lucro
+                        </Button>
+                        <Button
+                          variant={chartFilter === 'ambos' ? 'default' : 'outline'}
+                          size="sm"
+                          onClick={() => setChartFilter('ambos')}
+                          className="text-xs"
+                        >
+                          Ambos
+                        </Button>
+                      </div>
                     </div>
                     
                     <div className="h-80 w-full">
                       <ResponsiveContainer width="100%" height="100%">
-                        <LineChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                        <AreaChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                          <defs>
+                            <linearGradient id="colorInvestimento" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8}/>
+                              <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1}/>
+                            </linearGradient>
+                            <linearGradient id="colorLucro" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#10B981" stopOpacity={0.8}/>
+                              <stop offset="95%" stopColor="#10B981" stopOpacity={0.1}/>
+                            </linearGradient>
+                          </defs>
                           <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                           <XAxis 
                             dataKey="date" 
@@ -295,29 +333,27 @@ export default function Journal() {
                               color: '#fff'
                             }}
                           />
-                          <Legend 
-                            wrapperStyle={{ color: '#9CA3AF' }}
-                            formatter={(value) => 
-                              value === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
-                            }
-                          />
-                          <Line 
-                            type="monotone" 
-                            dataKey="investimento" 
-                            stroke="#3B82F6" 
-                            strokeWidth={2}
-                            dot={{ fill: '#3B82F6', strokeWidth: 2, r: 4 }}
-                            activeDot={{ r: 6, stroke: '#3B82F6', strokeWidth: 2, fill: '#3B82F6' }}
-                          />
-                          <Line 
-                            type="monotone" 
-                            dataKey="lucro" 
-                            stroke="#10B981" 
-                            strokeWidth={2}
-                            dot={{ fill: '#10B981', strokeWidth: 2, r: 4 }}
-                            activeDot={{ r: 6, stroke: '#10B981', strokeWidth: 2, fill: '#10B981' }}
-                          />
-                        </LineChart>
+                          {chartFilter !== 'lucro' && (
+                            <Area 
+                              type="monotone" 
+                              dataKey="investimento" 
+                              stroke="#3B82F6" 
+                              strokeWidth={2}
+                              fill="url(#colorInvestimento)"
+                              dot={false}
+                            />
+                          )}
+                          {chartFilter !== 'investimento' && (
+                            <Area 
+                              type="monotone" 
+                              dataKey="lucro" 
+                              stroke="#10B981" 
+                              strokeWidth={2}
+                              fill="url(#colorLucro)"
+                              dot={false}
+                            />
+                          )}
+                        </AreaChart>
                       </ResponsiveContainer>
                     </div>
                   </CardContent>
