@@ -26,11 +26,10 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
   const [formData, setFormData] = useState({
     date: new Date().toISOString().split('T')[0],
     asset: "",
-    type: "swing",
-    setup: "",
-    risk: "",
-    result: "",
+    investmentAmount: "",
+    payout: "",
     outcome: "win",
+    imageUrl: "",
     notes: ""
   });
 
@@ -40,8 +39,8 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
         ...data,
         userId: user?.id,
         date: data.date, // Schema will coerce string to Date
-        risk: parseFloat(data.risk) || 0, // Send as number
-        result: data.result ? parseFloat(data.result) : null, // Send as number or null
+        investmentAmount: parseFloat(data.investmentAmount) || 0, // Send as number
+        payout: data.outcome === 'win' && data.payout ? parseFloat(data.payout) / 100 : undefined, // Convert percentage to decimal
       };
       console.log("Sending journal data:", payload);
       const response = await apiRequest("POST", "/api/journal", payload);
@@ -66,10 +65,19 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.asset || !formData.setup || !formData.risk) {
+    if (!formData.asset || !formData.investmentAmount) {
       toast({
-        title: "Missing Information",
+        title: "Missing Information", 
         description: "Please fill in all required fields.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    if (formData.outcome === 'win' && !formData.payout) {
+      toast({
+        title: "Missing Payout",
+        description: "Please enter the payout percentage for winning trades.",
         variant: "destructive",
       });
       return;
@@ -97,7 +105,7 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
           </button>
           
           <CardContent className="p-8">
-            <h2 className="text-2xl font-bold mb-6">Add New Trade</h2>
+            <h2 className="text-2xl font-bold mb-6">Nova Operação - Opções Binárias</h2>
             
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid md:grid-cols-2 gap-6">
@@ -114,10 +122,10 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
                   </div>
                   
                   <div>
-                    <Label htmlFor="asset">Asset</Label>
+                    <Label htmlFor="asset">Par de Moedas</Label>
                     <Input
                       id="asset"
-                      placeholder="BTC/USD"
+                      placeholder="EUR/USD, GBP/JPY, etc."
                       value={formData.asset}
                       onChange={(e) => setFormData({ ...formData, asset: e.target.value })}
                       required
@@ -126,90 +134,80 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
                   </div>
                   
                   <div>
-                    <Label htmlFor="type">Type</Label>
-                    <Select 
-                      value={formData.type} 
-                      onValueChange={(value) => setFormData({ ...formData, type: value })}
-                    >
-                      <SelectTrigger data-testid="select-trade-type">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {TRADING_TYPES.map((type) => (
-                          <SelectItem key={type.value} value={type.value}>
-                            {type.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                    <Label htmlFor="investmentAmount">Valor Investido (R$)</Label>
+                    <Input
+                      id="investmentAmount"
+                      type="number"
+                      step="0.01"
+                      placeholder="100.00"
+                      value={formData.investmentAmount}
+                      onChange={(e) => setFormData({ ...formData, investmentAmount: e.target.value })}
+                      required
+                      data-testid="input-investment-amount"
+                    />
                   </div>
                 </div>
                 
                 <div className="space-y-4">
                   <div>
-                    <Label htmlFor="setup">Setup/Strategy</Label>
-                    <Input
-                      id="setup"
-                      placeholder="Cup & Handle breakout"
-                      value={formData.setup}
-                      onChange={(e) => setFormData({ ...formData, setup: e.target.value })}
-                      required
-                      data-testid="input-setup"
-                    />
+                    <Label htmlFor="outcome">Resultado da Operação</Label>
+                    <Select 
+                      value={formData.outcome} 
+                      onValueChange={(value) => setFormData({ ...formData, outcome: value })}
+                    >
+                      <SelectTrigger data-testid="select-outcome">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="win">✅ Win (Ganhou)</SelectItem>
+                        <SelectItem value="loss">❌ Loss (Perdeu)</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                   
-                  <div>
-                    <Label htmlFor="risk">Risk ($)</Label>
-                    <Input
-                      id="risk"
-                      type="number"
-                      placeholder="125.00"
-                      value={formData.risk}
-                      onChange={(e) => setFormData({ ...formData, risk: e.target.value })}
-                      required
-                      data-testid="input-risk"
-                    />
-                  </div>
+                  {formData.outcome === 'win' && (
+                    <div>
+                      <Label htmlFor="payout">Payout da Corretora (%)</Label>
+                      <Input
+                        id="payout"
+                        type="number"
+                        step="0.01"
+                        placeholder="85.50"
+                        value={formData.payout}
+                        onChange={(e) => setFormData({ ...formData, payout: e.target.value })}
+                        required={formData.outcome === 'win'}
+                        data-testid="input-payout"
+                      />
+                      <p className="text-xs text-gray-400 mt-1">
+                        Ex: 85% = digite 85
+                      </p>
+                    </div>
+                  )}
                   
                   <div>
-                    <Label htmlFor="result">Result ($)</Label>
+                    <Label htmlFor="imageUrl">Link da Imagem (Opcional)</Label>
                     <Input
-                      id="result"
-                      type="number"
-                      placeholder="250.00"
-                      value={formData.result}
-                      onChange={(e) => setFormData({ ...formData, result: e.target.value })}
-                      data-testid="input-result"
+                      id="imageUrl"
+                      type="url"
+                      placeholder="https://exemplo.com/screenshot.png"
+                      value={formData.imageUrl}
+                      onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                      data-testid="input-image-url"
                     />
+                    <p className="text-xs text-gray-400 mt-1">
+                      Cole o link do print da operação
+                    </p>
                   </div>
                 </div>
               </div>
               
-              <div>
-                <Label htmlFor="outcome">Outcome</Label>
-                <Select 
-                  value={formData.outcome} 
-                  onValueChange={(value) => setFormData({ ...formData, outcome: value })}
-                >
-                  <SelectTrigger data-testid="select-outcome">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {TRADE_OUTCOMES.map((outcome) => (
-                      <SelectItem key={outcome.value} value={outcome.value}>
-                        {outcome.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
               
               <div>
-                <Label htmlFor="notes">Notes</Label>
+                <Label htmlFor="notes">Comentários</Label>
                 <Textarea
                   id="notes"
                   rows={3}
-                  placeholder="What went well? What could be improved?"
+                  placeholder="Observações sobre a operação, estratégia utilizada, etc..."
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   className="resize-none"
@@ -224,14 +222,14 @@ export function TradeForm({ onClose, onSubmit }: TradeFormProps) {
                   onClick={onClose}
                   data-testid="button-cancel"
                 >
-                  Cancel
+                  Cancelar
                 </Button>
                 <Button 
                   type="submit"
                   disabled={createTradeMutation.isPending}
                   data-testid="button-save-trade"
                 >
-                  {createTradeMutation.isPending ? "Saving..." : "Save Trade"}
+                  {createTradeMutation.isPending ? "Salvando..." : "Salvar Operação"}
                 </Button>
               </div>
             </form>
