@@ -806,12 +806,13 @@ Usa esta información para dar retroalimentación educativa específica sobre es
 REGRAS RIGOROSAS:
 - APENAS identifique um par se for claramente visível no gráfico (EUR/USD, GBP/JPY, etc.)
 - Se for OTC, inclua "(OTC)" no nome
-- Se NÃO conseguir ver claramente o par de moedas, responda: "Par: INVÁLIDO"
+- Se NÃO conseguir ver claramente o par de moedas, responda EXATAMENTE: "Par: INVÁLIDO"
 - NÃO invente ou adivinhe pares de moedas
+- NÃO use frases como "Não foi possível" - use apenas "INVÁLIDO"
 
-Formato:
-Par: [par exato visível OU "INVÁLIDO" se não conseguir identificar]
-Análise: [comentário técnico breve ou "Imagem não contém gráfico válido"]`
+Formato obrigatório:
+Par: [par exato como EUR/USD OU exatamente "INVÁLIDO"]
+Análise: [comentário técnico breve]`
             },
             {
               role: "user",
@@ -903,10 +904,21 @@ Análise: [comentário técnico breve ou "Imagem não contém gráfico válido"]
       // Final values log removed for speed
 
       // Validate required fields
-      if (!pair || pair.toUpperCase().includes('INVÁLIDO') || pair.length < 3) {
+      const invalidPairIndicators = [
+        'INVÁLIDO', 'NÃO', 'NAO', 'IMPOSSÍVEL', 'IMPOSSIVEL', 
+        'NÃO FOI POSSÍVEL', 'NÃO CONSEGUI', 'NÃO IDENTIFICADO',
+        'SEM PAR', 'INDEFINIDO', 'UNCLEAR', 'UNABLE'
+      ];
+      
+      const pairUpper = pair.toUpperCase();
+      const isInvalidPair = !pair || 
+                           pair.length < 3 || 
+                           invalidPairIndicators.some(indicator => pairUpper.includes(indicator));
+      
+      if (isInvalidPair) {
         return {
           isValid: false,
-          error: "Não foi possível identificar o par de moedas no gráfico. Verifique se a imagem contém um gráfico de trading válido."
+          error: "Não foi possível identificar o par de moedas no gráfico. Verifique se a imagem contém um gráfico de trading válido com o par de moedas claramente visível."
         };
       }
 
