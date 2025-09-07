@@ -597,138 +597,67 @@ SÉ FLEXIBLE - Acepta la mayoría de gráficos de trading incluso en formatos di
 
   async analyzeChart(imageBase64: string, tradingType: 'swing' | 'scalp' = 'swing', userId?: string, language: 'en' | 'pt' | 'es' = 'pt'): Promise<ChartAnalysisResult> {
     try {
-      const prompts = this.getPrompts(language);
+      // Usar o analisador de opções binárias em vez da análise tradicional
+      const binaryAnalysis = await this.analyzeBinaryOptionsChart(imageBase64, userId);
       
-      const texts = {
-        pt: {
-          important: `IMPORTANTE: SEMPRE especifique o timeframe como "1min" no JSON de resposta. ${tradingType === 'scalp' 
-            ? "Foque em análise de scalping (operações de curto prazo)."
-            : "Foque em análise de swing trading (operações de médio prazo)."}`,
-          mobile: `
-INSTRUÇÕES ESPECÍFICAS PARA GRÁFICOS MOBILE:
-- Se for um gráfico mobile (vertical), observe a sequência de candlesticks da esquerda para direita
-- Identifique o movimento de preços nos últimos candlesticks visíveis
-- Analise se há uma tendência de queda (SELL) ou subida (BUY) nos dados mais recentes
-- Ignore elementos da interface mobile, foque apenas nos dados de preço
-- Seja EXTRA cuidadoso na identificação da direção real dos preços
-- Considere o contexto completo do movimento, não apenas um candlestick isolado
-`,
-          userText: "Analise CUIDADOSAMENTE este gráfico de trading. Se for um gráfico mobile, preste atenção especial na direção dos candlesticks e na tendência atual dos preços. Forneça uma análise técnica PRECISA:"
-        },
-        en: {
-          important: `IMPORTANT: ALWAYS specify timeframe as "1min" in JSON response. ${tradingType === 'scalp' 
-            ? "Focus on scalping analysis (short-term operations)."
-            : "Focus on swing trading analysis (medium-term operations)."}`,
-          mobile: `
-SPECIFIC INSTRUCTIONS FOR MOBILE CHARTS:
-- If it's a mobile chart (vertical), observe candlestick sequence from left to right
-- Identify price movement in the last visible candlesticks
-- Analyze if there's a downtrend (SELL) or uptrend (BUY) in recent data
-- Ignore mobile interface elements, focus only on price data
-- Be EXTRA careful in identifying real price direction
-- Consider complete movement context, not just isolated candlestick
-`,
-          userText: "Analyze CAREFULLY this trading chart. If it's a mobile chart, pay special attention to candlestick direction and current price trend. Provide PRECISE technical analysis:"
-        },
-        es: {
-          important: `IMPORTANTE: SIEMPRE especifica el marco temporal como "1min" en la respuesta JSON. ${tradingType === 'scalp' 
-            ? "Enfócate en análisis de scalping (operaciones de corto plazo)."
-            : "Enfócate en análisis de swing trading (operaciones de mediano plazo)."}`,
-          mobile: `
-INSTRUCCIONES ESPECÍFICAS PARA GRÁFICOS MÓVILES:
-- Si es un gráfico móvil (vertical), observa la secuencia de velas de izquierda a derecha
-- Identifica el movimiento de precios en las últimas velas visibles
-- Analiza si hay una tendencia bajista (VENTA) o alcista (COMPRA) en datos recientes
-- Ignora elementos de interfaz móvil, enfócate solo en datos de precio
-- Sé EXTRA cuidadoso al identificar la dirección real del precio
-- Considera el contexto completo del movimiento, no solo una vela aislada
-`,
-          userText: "Analiza CUIDADOSAMENTE este gráfico de trading. Si es un gráfico móvil, presta atención especial a la dirección de las velas y la tendencia actual de precios. Proporciona análisis técnico PRECISO:"
+      if (!binaryAnalysis.isValid) {
+        const fallbackMessages = {
+          pt: {
+            entryZone: "Análise não disponível",
+            pattern: "Erro na análise",
+            reasoning: binaryAnalysis.error || "Não foi possível analisar o gráfico no momento. Tente novamente.",
+            entryDetails: "Tente enviar o gráfico novamente com melhor qualidade."
+          }
+        };
+        
+        const messages = fallbackMessages[language] || fallbackMessages.pt;
+        
+        return {
+          signal: 'BUY',
+          signalConfidence: 0,
+          entryZone: messages.entryZone,
+          currentPrice: "N/A",
+          timeframe: "1min",
+          pattern: messages.pattern,
+          reasoning: messages.reasoning,
+          entryDetails: messages.entryDetails,
+          marketTrend: 'SIDEWAYS',
+          keyLevels: {
+            support: "N/A",
+            resistance: "N/A"
+          }
+        };
+      }
+
+      // Converter resultado de opções binárias para formato tradicional
+      const signal = binaryAnalysis.signal === 'Call' ? 'BUY' : 'SELL';
+      const reasoning = `Par: ${binaryAnalysis.pair}\nSinal: ${binaryAnalysis.signal === 'Call' ? 'Compra' : 'Venda'}\nHorário de entrada: ${binaryAnalysis.entryTime} (Horário de Brasília)\nExplicação: ${binaryAnalysis.explanation}`;
+      
+      return {
+        signal,
+        signalConfidence: 85,
+        entryZone: `${binaryAnalysis.pair} - ${binaryAnalysis.entryTime}`,
+        currentPrice: binaryAnalysis.pair || "N/A",
+        timeframe: "1min",
+        pattern: `Opções Binárias - ${binaryAnalysis.signal}`,
+        reasoning: reasoning,
+        entryDetails: `SINAL PARA OPÇÕES BINÁRIAS\n\n${reasoning}`,
+        marketTrend: binaryAnalysis.signal === 'Call' ? 'UPTREND' : 'DOWNTREND',
+        keyLevels: {
+          support: binaryAnalysis.pair || "N/A",
+          resistance: binaryAnalysis.entryTime || "N/A"
         }
       };
       
-      const currentTexts = texts[language] || texts.pt;
-
-      const response = await trackOpenAICall('chart_analysis', 'gpt-4o', userId)(async () => {
-        const apiResponse = await openai.chat.completions.create({
-          model: "gpt-4o", // Fast vision model
-          messages: [
-            {
-              role: "system",
-              content: prompts.tradingPrompt + "\n\n" + currentTexts.important + "\n\n" + currentTexts.mobile
-            },
-            {
-              role: "user",
-              content: [
-                {
-                  type: "text",
-                  text: currentTexts.userText
-                },
-                {
-                  type: "image_url",
-                  image_url: {
-                    url: `data:image/jpeg;base64,${imageBase64}`
-                  }
-                }
-              ]
-            }
-          ],
-          response_format: { type: "json_object" },
-          max_completion_tokens: 1000, // Increased for detailed analysis
-        });
-        
-        return {
-          response: apiResponse,
-          usage: apiResponse.usage
-        };
-      });
-
-      const content = response.choices[0].message.content;
-      if (!content) {
-        const errorMessages = {
-          pt: "Resposta vazia da OpenAI",
-          en: "Empty response from OpenAI",
-          es: "Respuesta vacía de OpenAI"
-        };
-        throw new Error(errorMessages[language] || errorMessages.pt);
-      }
-
-      const analysis: ChartAnalysisResult = JSON.parse(content);
-      
-      // Validate required fields
-      if (!analysis.pattern || !analysis.signal || !analysis.reasoning) {
-        const errorMessages = {
-          pt: "Análise incompleta recebida",
-          en: "Incomplete analysis received",
-          es: "Análisis incompleto recibido"
-        };
-        throw new Error(errorMessages[language] || errorMessages.pt);
-      }
-
-      return analysis;
-
     } catch (error) {
-      console.error("Erro na análise com OpenAI:", error);
+      console.error("Chart analysis error:", error);
       
-      // Return fallback analysis if API fails
       const fallbackMessages = {
         pt: {
-          entryZone: "Análise indisponível",
-          pattern: "Erro na análise",
+          entryZone: "Análise não disponível",
+          pattern: "Erro em análise",
           reasoning: "Não foi possível analisar o gráfico no momento. Tente novamente.",
           entryDetails: "Tente enviar o gráfico novamente com melhor qualidade."
-        },
-        en: {
-          entryZone: "Analysis unavailable",
-          pattern: "Analysis error", 
-          reasoning: "Unable to analyze the chart at the moment. Please try again.",
-          entryDetails: "Try uploading the chart again with better quality."
-        },
-        es: {
-          entryZone: "Análisis no disponible",
-          pattern: "Error en análisis",
-          reasoning: "No se pudo analizar el gráfico en este momento. Inténtalo de nuevo.",
-          entryDetails: "Intenta subir el gráfico de nuevo con mejor calidad."
         }
       };
       
