@@ -18,7 +18,7 @@ import { ptBR, enUS, es } from "date-fns/locale";
 
 export default function Dashboard() {
   const [, setLocation] = useLocation();
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { t, language } = useLanguage();
   const { trackDashboardView } = useTradingTracking();
 
@@ -68,6 +68,10 @@ export default function Dashboard() {
 
     return () => clearInterval(interval);
   }, []);
+
+  if (loading) {
+    return null; // Show loading state while auth is being determined
+  }
 
   if (!user) {
     setLocation("/");

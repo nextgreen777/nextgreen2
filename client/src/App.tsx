@@ -62,7 +62,12 @@ function AppContent() {
   
   // Restaurar rota salva na inicialização
   useEffect(() => {
-    restoreRoute();
+    // Delay to ensure auth has time to load
+    const timer = setTimeout(() => {
+      restoreRoute();
+    }, 100);
+    
+    return () => clearTimeout(timer);
   }, []);
   
   return <Router />;

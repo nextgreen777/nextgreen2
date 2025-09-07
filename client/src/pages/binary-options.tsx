@@ -27,9 +27,13 @@ export default function BinaryOptions() {
   const [preview, setPreview] = useState<string | null>(null);
   const [signalResult, setSignalResult] = useState<BinarySignal | null>(null);
   const [dragActive, setDragActive] = useState(false);
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
+
+  if (loading) {
+    return null; // Show loading state while auth is being determined
+  }
 
   if (!user) {
     setLocation("/");

@@ -27,10 +27,14 @@ export default function ScalpTrading() {
   const [showAnalysisModal, setShowAnalysisModal] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [chartPreview, setChartPreview] = useState<string | null>(null);
-  const { user, incrementRequestCount, canAnalyze } = useAuth();
+  const { user, loading, incrementRequestCount, canAnalyze } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
+  if (loading) {
+    return null; // Show loading state while auth is being determined
+  }
 
   if (!user) {
     setLocation("/");

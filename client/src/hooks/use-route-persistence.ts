@@ -37,7 +37,6 @@ export function useRoutePersistence() {
   const restoreRoute = () => {
     try {
       const savedRoute = localStorage.getItem(ROUTE_STORAGE_KEY);
-      
       if (!savedRoute || savedRoute === location || EXCLUDED_ROUTES.includes(savedRoute)) {
         return;
       }
