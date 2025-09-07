@@ -392,10 +392,8 @@ export class MemStorage implements IStorage {
     // Calculate win rate
     const winRate = totalTrades > 0 ? (winningTrades / totalTrades) * 100 : 0;
     
-    // Calculate profit factor
-    const totalWins = trades.filter(t => t.outcome === 'win').reduce((sum, t) => sum + (Number(t.result) || 0), 0);
-    const totalLosses = Math.abs(trades.filter(t => t.outcome === 'loss').reduce((sum, t) => sum + (Number(t.result) || 0), 0));
-    const profitFactor = totalLosses > 0 ? totalWins / totalLosses : totalWins > 0 ? totalWins : 0;
+    // Calculate total profitability (sum of all trade results: profits - losses)
+    const totalProfitability = trades.reduce((sum, t) => sum + (Number(t.result) || 0), 0);
     
     // Calculate average confidence
     const analysesWithConfidence = analyses.filter(a => a.confidence !== null);
@@ -416,7 +414,7 @@ export class MemStorage implements IStorage {
       swingAnalyses,
       scalpAnalyses,
       winRate: Math.round(winRate),
-      profitFactor: Math.round(profitFactor * 100) / 100,
+      profitFactor: Math.round(totalProfitability * 100) / 100,
       totalTrades,
       winningTrades,
       losingTrades,

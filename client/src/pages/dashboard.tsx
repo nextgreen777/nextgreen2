@@ -95,9 +95,9 @@ export default function Dashboard() {
     },
     {
       title: t("dashboard.profitFactor"),
-      value: isLoadingStats ? "..." : ((statistics as any)?.profitFactor || 0).toString(),
+      value: isLoadingStats ? "..." : `R$ ${((statistics as any)?.profitFactor || 0).toFixed(2)}`,
       icon: Activity,
-      color: "text-primary"
+      color: (statistics as any)?.profitFactor >= 0 ? "text-green-500" : "text-red-500"
     },
     {
       title: t("dashboard.lessonsCompleted"),
