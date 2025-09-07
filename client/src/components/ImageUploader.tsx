@@ -29,9 +29,13 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: 'include', // Include cookies for authentication
       });
 
       if (!uploadResponse.ok) {
+        if (uploadResponse.status === 401) {
+          throw new Error("AUTHENTICATION_REQUIRED");
+        }
         throw new Error("Failed to get upload URL");
       }
 
@@ -56,6 +60,7 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: 'include', // Include cookies for authentication
         body: JSON.stringify({
           imageURL: uploadURL,
         }),
@@ -110,11 +115,20 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
     } catch (error) {
       console.error("Upload failed:", error);
       setPreviewUrl(null);
-      toast({
-        title: "Erro",
-        description: "Falha ao enviar a imagem. Tente novamente.",
-        variant: "destructive",
-      });
+      
+      if (error instanceof Error && error.message === "AUTHENTICATION_REQUIRED") {
+        toast({
+          title: "Erro de Autenticação",
+          description: "Você precisa estar logado para enviar imagens. Faça login e tente novamente.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Erro",
+          description: "Falha ao enviar a imagem. Tente novamente.",
+          variant: "destructive",
+        });
+      }
     } finally {
       setUploading(false);
     }
@@ -269,16 +283,46 @@ export function ImageUploader({ onImageUpload, currentImageUrl, className }: Ima
                 variant="ghost"
                 size="sm"
                 className="text-gray-400 w-full sm:w-auto"
-                onClick={() => {
-                  toast({
-                    title: "Dica",
-                    description: "Copie uma imagem (Ctrl+C) de qualquer lugar e pressione Ctrl+V aqui para colar!",
-                  });
+                onClick={async () => {
+                  try {
+                    // Try to read from clipboard API
+                    if (navigator.clipboard && navigator.clipboard.read) {
+                      const clipboardItems = await navigator.clipboard.read();
+                      
+                      for (const clipboardItem of clipboardItems) {
+                        for (const type of clipboardItem.types) {
+                          if (type.startsWith('image/')) {
+                            const blob = await clipboardItem.getType(type);
+                            const file = new File([blob], "clipboard-image", { type });
+                            await handleFileUpload(file);
+                            return;
+                          }
+                        }
+                      }
+                      
+                      toast({
+                        title: "Aviso",
+                        description: "Nenhuma imagem encontrada no clipboard. Copie uma imagem primeiro!",
+                        variant: "destructive",
+                      });
+                    } else {
+                      // Fallback to manual instruction
+                      toast({
+                        title: "Dica",
+                        description: "Copie uma imagem (Ctrl+C) de qualquer lugar e pressione Ctrl+V para colar!",
+                      });
+                    }
+                  } catch (error) {
+                    toast({
+                      title: "Dica",
+                      description: "Copie uma imagem (Ctrl+C) de qualquer lugar e pressione Ctrl+V para colar!",
+                    });
+                  }
                 }}
                 data-testid="button-paste-hint"
               >
                 <Clipboard className="w-4 h-4 mr-2" />
-                Ctrl+V
+                Colar do Clipboard
               </Button>
             </div>
 
