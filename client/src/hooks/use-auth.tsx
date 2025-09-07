@@ -149,16 +149,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       authData.user = updatedUser;
       localStorage.setItem("screenTrade:auth", JSON.stringify(authData));
     }
+    
+    // Sync with backend after a short delay to ensure the backend has processed the request
+    setTimeout(() => {
+      refreshUser();
+    }, 1000);
   };
 
   // Function to check if user can analyze more charts
   const canAnalyze = () => {
     if (!user) return false;
     
-    // Free users have a limit of 5 analyses per month
+    // Free users have a limit of 2 analyses per month
     if (!user.planId) {
       const currentCount = user.requestsUsed || 0;
-      return currentCount < 5;
+      return currentCount < 2;
     }
     
     // Paid users - check their plan limits (implement when plans are added)

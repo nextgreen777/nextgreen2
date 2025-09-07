@@ -67,13 +67,13 @@ export const checkRequestLimit = async (req: Request, res: Response, next: NextF
 
     // If user has no plan, they're on free tier with very limited requests
     if (!user.planId) {
-      // Free tier: only 5 requests total
-      if ((user.requestsUsed || 0) >= 5) {
+      // Free tier: only 2 requests total
+      if ((user.requestsUsed || 0) >= 2) {
         return res.status(403).json({
           error: "Request limit reached",
-          message: "Você atingiu o limite de 5 requisições do plano gratuito. Faça upgrade para continuar.",
+          message: "Você atingiu o limite de 2 requisições do plano gratuito. Faça upgrade para continuar.",
           upgradeRequired: true,
-          limit: 5,
+          limit: 2,
           used: user.requestsUsed || 0
         });
       }

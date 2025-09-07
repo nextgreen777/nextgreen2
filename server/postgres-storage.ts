@@ -158,7 +158,7 @@ export class PostgresStorage implements IStorage {
     await sql`
       INSERT INTO plans (id, name, price, features, analysis_limit, request_limit, has_ai_access, has_journal_access, has_educational_access, has_chat_access)
       VALUES 
-        ('plan-free', 'Gratuito', 0.00, '["5 análises de gráfico por mês"]', 5, 5, true, false, false, false),
+        ('plan-free', 'Gratuito', 0.00, '["2 análises de gráfico por mês"]', 2, 2, true, false, false, false),
         ('plan-monthly', 'Mensal', 97.80, '["3.000 requisições por mês", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Suporte básico"]', NULL, 3000, true, true, true, true),
         ('plan-semester', 'Semestral', 539.00, '["20.000 requisições por período", "Análise IA de gráficos", "Chat integrado com GPT", "Diário de Trading", "Conteúdo educativo", "Suporte prioritário"]', NULL, 20000, true, true, true, true)
       ON CONFLICT (id) DO NOTHING
