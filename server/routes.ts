@@ -342,7 +342,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         analysis: traditionalAnalysis,
         confidence: traditionalAnalysis.signalConfidence,
         recommendation: traditionalAnalysis.signal,
-        entryPrice: traditionalAnalysis.entryZone
+        pattern: traditionalAnalysis.pattern
       });
 
       // Format response according to binary options specifications
