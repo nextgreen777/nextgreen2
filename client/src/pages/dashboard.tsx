@@ -99,7 +99,18 @@ export default function Dashboard() {
   const calculateJournalWinRate = () => {
     if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
     const wins = trades.filter((trade: any) => trade.outcome === 'win').length;
-    return Math.round((wins / trades.length) * 100);
+    const losses = trades.filter((trade: any) => trade.outcome === 'loss').length;
+    const winRate = Math.round((wins / trades.length) * 100);
+    
+    console.log('Win Rate Calculation:', {
+      totalTrades: trades.length,
+      wins: wins,
+      losses: losses,
+      winRate: winRate,
+      trades: trades.map(t => ({ asset: t.asset, outcome: t.outcome, date: t.date }))
+    });
+    
+    return winRate;
   };
 
   const totalPnL = calculateJournalPnL();
