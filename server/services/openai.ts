@@ -801,16 +801,17 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Analise o gráfico e identifique o par de moedas EXATO que está selecionado/visível.
+              content: `Analise a imagem e determine se é um gráfico de trading válido com par de moedas visível.
 
-IMPORTANTE: 
-- Identifique o par COMPLETO (ex: EUR/USD, GBP/JPY, USD/JPY, AUD/CAD)
-- Se for OTC, inclua "(OTC)" no nome (ex: EUR/USD (OTC), GBP/JPY (OTC))
-- Analise o par que está REALMENTE mostrado no gráfico
+REGRAS RIGOROSAS:
+- APENAS identifique um par se for claramente visível no gráfico (EUR/USD, GBP/JPY, etc.)
+- Se for OTC, inclua "(OTC)" no nome
+- Se NÃO conseguir ver claramente o par de moedas, responda: "Par: INVÁLIDO"
+- NÃO invente ou adivinhe pares de moedas
 
 Formato:
-Par: [par exato visível no gráfico]
-Análise: [comentário técnico breve]`
+Par: [par exato visível OU "INVÁLIDO" se não conseguir identificar]
+Análise: [comentário técnico breve ou "Imagem não contém gráfico válido"]`
             },
             {
               role: "user",
@@ -902,11 +903,10 @@ Análise: [comentário técnico breve]`
       // Final values log removed for speed
 
       // Validate required fields
-      if (!pair) {
-        // Missing pair log removed
+      if (!pair || pair.toUpperCase().includes('INVÁLIDO') || pair.length < 3) {
         return {
           isValid: false,
-          error: "Não foi possível identificar o par de moedas no gráfico."
+          error: "Não foi possível identificar o par de moedas no gráfico. Verifique se a imagem contém um gráfico de trading válido."
         };
       }
 
