@@ -209,6 +209,7 @@ export default function Journal() {
         fullDate: getLocalDateString(dayData.date), // Keep full date for tooltip
         investimento: cumulativeInvestment,
         lucro: cumulativeProfit,
+        lucroMaisInvestimento: cumulativeProfit + cumulativeInvestment, // For ratio calculation
         dayIndex: index + 1,
         tradesCount: dayData.tradeCount // For tooltip info
       };
@@ -516,10 +517,18 @@ export default function Journal() {
                             tickFormatter={(value) => `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`}
                           />
                           <Tooltip 
-                            formatter={(value: number, name: string) => [
-                              `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-                              name === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
-                            ]}
+                            formatter={(value: number, name: string) => {
+                              if (chartFilter === 'ambos') {
+                                return [
+                                  `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                                  name === 'investimento' ? 'Investimento Acumulado' : 'Lucro + Investimento'
+                                ];
+                              }
+                              return [
+                                `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                                name === 'investimento' ? 'Investimento Acumulado' : 'Lucro Acumulado'
+                              ];
+                            }}
                             labelFormatter={(label) => {
                               // Find the data point to get the full date and trades count
                               const dataPoint = chartData.find(d => d.date === label);
@@ -546,25 +555,48 @@ export default function Journal() {
                               color: '#fff'
                             }}
                           />
-                          {chartFilter !== 'lucro' && (
-                            <Area 
-                              type="monotone" 
-                              dataKey="investimento" 
-                              stroke="#3B82F6" 
-                              strokeWidth={2}
-                              fill="url(#colorInvestimento)"
-                              dot={false}
-                            />
-                          )}
-                          {chartFilter !== 'investimento' && (
-                            <Area 
-                              type="monotone" 
-                              dataKey="lucro" 
-                              stroke="#10B981" 
-                              strokeWidth={2}
-                              fill="url(#colorLucro)"
-                              dot={false}
-                            />
+                          {chartFilter === 'ambos' ? (
+                            <>
+                              <Area 
+                                type="monotone" 
+                                dataKey="investimento" 
+                                stroke="#3B82F6" 
+                                strokeWidth={2}
+                                fill="url(#colorInvestimento)"
+                                dot={false}
+                              />
+                              <Area 
+                                type="monotone" 
+                                dataKey="lucroMaisInvestimento" 
+                                stroke="#10B981" 
+                                strokeWidth={2}
+                                fill="url(#colorLucro)"
+                                dot={false}
+                              />
+                            </>
+                          ) : (
+                            <>
+                              {chartFilter !== 'lucro' && (
+                                <Area 
+                                  type="monotone" 
+                                  dataKey="investimento" 
+                                  stroke="#3B82F6" 
+                                  strokeWidth={2}
+                                  fill="url(#colorInvestimento)"
+                                  dot={false}
+                                />
+                              )}
+                              {chartFilter !== 'investimento' && (
+                                <Area 
+                                  type="monotone" 
+                                  dataKey="lucro" 
+                                  stroke="#10B981" 
+                                  strokeWidth={2}
+                                  fill="url(#colorLucro)"
+                                  dot={false}
+                                />
+                              )}
+                            </>
                           )}
                         </AreaChart>
                       </ResponsiveContainer>
