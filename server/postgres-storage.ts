@@ -248,25 +248,66 @@ export class PostgresStorage implements IStorage {
   }
 
   async createTradeJournal(entry: InsertTradeJournal): Promise<TradeJournal> {
+    // Calculate result automatically based on binary options rules
+    let calculatedResult: number;
+    
+    if (entry.outcome === 'loss') {
+      // Loss: result is negative investment amount
+      calculatedResult = -(entry.investmentAmount || 0);
+    } else if (entry.outcome === 'win') {
+      // Win: result is investment amount × payout
+      const payout = entry.payout || 0;
+      calculatedResult = (entry.investmentAmount || 0) * payout;
+    } else {
+      calculatedResult = 0;
+    }
+    
     // Convert numbers to strings for decimal fields
     const dbEntry = {
       ...entry,
-      risk: entry.risk.toString(),
-      result: entry.result ? entry.result.toString() : null
+      investmentAmount: (entry.investmentAmount || 0).toString(),
+      payout: entry.payout ? entry.payout.toString() : null,
+      result: calculatedResult.toString()
     };
+    
     const result = await this.db.insert(tradeJournal).values(dbEntry).returning();
     return result[0];
   }
 
   async updateTradeJournal(id: string, updates: Partial<InsertTradeJournal>): Promise<TradeJournal | undefined> {
-    // Convert numbers to strings for decimal fields
     const dbUpdates: any = { ...updates };
-    if (updates.risk !== undefined) {
-      dbUpdates.risk = typeof updates.risk === 'number' ? updates.risk.toString() : updates.risk;
+    
+    // Calculate result automatically if outcome or investment data changes
+    if (updates.outcome || updates.investmentAmount || updates.payout) {
+      // Get current entry to have all values
+      const current = await this.db.select().from(tradeJournal).where(eq(tradeJournal.id, id)).limit(1);
+      if (current[0]) {
+        const currentEntry = current[0];
+        const newOutcome = updates.outcome || currentEntry.outcome;
+        const newInvestment = updates.investmentAmount || Number(currentEntry.investmentAmount || 0);
+        const newPayout = updates.payout || Number(currentEntry.payout || 0);
+        
+        let calculatedResult: number;
+        if (newOutcome === 'loss') {
+          calculatedResult = -newInvestment;
+        } else if (newOutcome === 'win') {
+          calculatedResult = newInvestment * newPayout;
+        } else {
+          calculatedResult = 0;
+        }
+        
+        dbUpdates.result = calculatedResult.toString();
+      }
     }
-    if (updates.result !== undefined) {
-      dbUpdates.result = updates.result === null ? null : (typeof updates.result === 'number' ? updates.result.toString() : updates.result);
+    
+    // Convert numbers to strings for decimal fields
+    if (updates.investmentAmount !== undefined) {
+      dbUpdates.investmentAmount = updates.investmentAmount.toString();
     }
+    if (updates.payout !== undefined) {
+      dbUpdates.payout = updates.payout ? updates.payout.toString() : null;
+    }
+    
     const result = await this.db.update(tradeJournal).set(dbUpdates).where(eq(tradeJournal.id, id)).returning();
     return result[0];
   }
