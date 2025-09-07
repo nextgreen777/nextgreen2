@@ -95,7 +95,15 @@ export default function Dashboard() {
     }, 0);
   };
 
+  // Calculate real win rate from trade journal
+  const calculateJournalWinRate = () => {
+    if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
+    const wins = trades.filter((trade: any) => trade.outcome === 'win').length;
+    return Math.round((wins / trades.length) * 100);
+  };
+
   const totalPnL = calculateJournalPnL();
+  const winRate = calculateJournalWinRate();
 
   const kpiCards = [
     {
@@ -106,7 +114,7 @@ export default function Dashboard() {
     },
     {
       title: t("dashboard.winRate"),
-      value: isLoadingStats ? "..." : `${(statistics as any)?.winRate || 0}%`,
+      value: isLoadingTrades ? "..." : `${winRate}%`,
       icon: TrendingUp,
       color: "text-green-500"
     },
