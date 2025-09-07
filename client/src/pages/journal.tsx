@@ -275,7 +275,10 @@ export default function Journal() {
                           variant={chartFilter === 'lucro' ? 'default' : 'outline'}
                           size="sm"
                           onClick={() => setChartFilter('lucro')}
-                          className="text-xs bg-green-600 hover:bg-green-700 border-green-600"
+                          className={`text-xs ${chartFilter === 'lucro' 
+                            ? 'bg-green-600 hover:bg-green-700 border-green-600 text-white' 
+                            : 'border-green-600 text-green-600 hover:bg-green-600 hover:text-white'
+                          }`}
                         >
                           Lucro
                         </Button>
