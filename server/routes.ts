@@ -421,15 +421,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const entryData = insertTradeJournalSchema.parse(req.body);
       console.log("Parsed entry data:", JSON.stringify(entryData, null, 2));
-      console.log("Parsed date object:", entryData.date);
-      console.log("Date methods:", {
-        toString: entryData.date.toString(),
-        toDateString: entryData.date.toDateString(),
-        toLocaleDateString: entryData.date.toLocaleDateString(),
-        getFullYear: entryData.date.getFullYear(),
-        getMonth: entryData.date.getMonth(),
-        getDate: entryData.date.getDate()
-      });
+      
+      // Force local date interpretation
+      if (req.body.date && typeof req.body.date === 'string') {
+        const [year, month, day] = req.body.date.split('-').map(Number);
+        entryData.date = new Date(year, month - 1, day, 12, 0, 0, 0); // noon local time
+        console.log("Corrected date:", entryData.date.toString());
+      }
       
       const entry = await storage.createTradeJournal(entryData);
       console.log("Created entry date:", entry.date);
