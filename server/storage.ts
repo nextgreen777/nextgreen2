@@ -218,11 +218,11 @@ export class MemStorage implements IStorage {
         userId: currentUser.id,
         date: new Date("2024-03-15"),
         asset: "BTC/USD",
-        type: "swing",
-        setup: "Cup & Handle",
-        risk: "125",
-        result: "250",
+        investmentAmount: "125",
+        payout: "1.85",
+        result: "231.25",
         outcome: "win",
+        imageUrl: null,
         notes: "Perfect breakout with volume confirmation",
         createdAt: new Date("2024-03-15"),
       },
@@ -231,11 +231,11 @@ export class MemStorage implements IStorage {
         userId: currentUser.id,
         date: new Date("2024-03-14"),
         asset: "ETH/USD",
-        type: "scalp",
-        setup: "Support bounce",
-        risk: "50",
+        investmentAmount: "50",
+        payout: null,
         result: "-50",
         outcome: "loss",
+        imageUrl: null,
         notes: "False breakout, stopped out",
         createdAt: new Date("2024-03-14"),
       },
@@ -436,13 +436,26 @@ export class MemStorage implements IStorage {
 
   async createTradeJournal(insertEntry: InsertTradeJournal): Promise<TradeJournal> {
     const id = randomUUID();
+    
+    // Calculate result based on outcome and investment
+    let result: string;
+    if (insertEntry.outcome === 'win' && insertEntry.payout) {
+      result = (insertEntry.investmentAmount * insertEntry.payout).toString();
+    } else {
+      result = (-insertEntry.investmentAmount).toString();
+    }
+    
     const entry: TradeJournal = {
       ...insertEntry,
       id,
-      risk: typeof insertEntry.risk === 'number' ? insertEntry.risk.toString() : insertEntry.risk,
-      result: typeof insertEntry.result === 'number' ? insertEntry.result.toString() : insertEntry.result || null,
+      date: insertEntry.date,
+      asset: insertEntry.asset,
+      investmentAmount: insertEntry.investmentAmount.toString(),
+      payout: insertEntry.payout?.toString() || null,
+      outcome: insertEntry.outcome,
+      result,
+      imageUrl: insertEntry.imageUrl || null,
       notes: insertEntry.notes || null,
-      outcome: insertEntry.outcome || null,
       createdAt: new Date(),
     };
     this.tradeJournals.set(id, entry);
@@ -453,11 +466,24 @@ export class MemStorage implements IStorage {
     const entry = this.tradeJournals.get(id);
     if (!entry) return undefined;
     
-    const updatedEntry = { 
+    // Calculate new result if investment amount, payout, or outcome changed
+    let newResult = entry.result;
+    const investmentAmount = updates.investmentAmount ?? Number(entry.investmentAmount);
+    const payout = updates.payout ?? (entry.payout ? Number(entry.payout) : null);
+    const outcome = updates.outcome ?? entry.outcome;
+    
+    if (outcome === 'win' && payout) {
+      newResult = (investmentAmount * payout).toString();
+    } else {
+      newResult = (-investmentAmount).toString();
+    }
+    
+    const updatedEntry: TradeJournal = { 
       ...entry, 
       ...updates,
-      risk: typeof updates.risk === 'number' ? updates.risk.toString() : updates.risk || entry.risk,
-      result: typeof updates.result === 'number' ? updates.result.toString() : updates.result ?? entry.result
+      investmentAmount: investmentAmount.toString(),
+      payout: payout?.toString() || null,
+      result: newResult
     };
     this.tradeJournals.set(id, updatedEntry);
     return updatedEntry;
