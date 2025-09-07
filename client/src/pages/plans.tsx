@@ -19,6 +19,27 @@ export default function Plans() {
   const { user, loading, refreshUser } = useAuth();
   const { t } = useLanguage();
 
+  // Force page refresh when navigating to /plans
+  useEffect(() => {
+    // Check if this is a navigation (not a page refresh)
+    const isNavigation = !sessionStorage.getItem('plans-page-visited');
+    
+    if (isNavigation) {
+      // Mark that we've visited this page in this session
+      sessionStorage.setItem('plans-page-visited', 'true');
+      
+      // Force page refresh after a small delay to ensure proper loading
+      setTimeout(() => {
+        window.location.reload();
+      }, 100);
+    }
+    
+    // Cleanup when component unmounts (user navigates away)
+    return () => {
+      sessionStorage.removeItem('plans-page-visited');
+    };
+  }, []);
+
   // Helper function to get correct cycle days based on plan data
   const getCycleDays = (plan: any): number => {
     // First try to use the actual cycleDays from the plan
