@@ -40,14 +40,13 @@ export default function SwingTrading() {
   const analysisMutation = useMutation({
     mutationFn: async (file: File) => {
       const formData = new FormData();
-      formData.append("chart", file);
-      formData.append("type", "swing");
+      formData.append("image", file);
       
       // Get auth token from localStorage
       const savedAuth = localStorage.getItem("screenTrade:auth");
       const token = savedAuth ? JSON.parse(savedAuth).token : null;
       
-      const response = await fetch("/api/analyses", {
+      const response = await fetch("/api/binary-options/analyze", {
         method: "POST",
         headers: {
           ...(token && { "Authorization": `Bearer ${token}` }),
@@ -66,7 +65,27 @@ export default function SwingTrading() {
       // Increment request count immediately for UI feedback
       incrementRequestCount();
       
-      setAnalysisResult(data.analysis || data.analysisDetails);
+      // Convert binary options response to analysis format
+      if (data.success && data.pair) {
+        const binaryOptionsResult = {
+          signal: data.signal === 'Compra' ? 'BUY' : 'SELL',
+          signalConfidence: 85,
+          entryZone: `${data.pair} - ${data.entryTime}`,
+          currentPrice: data.pair,
+          timeframe: "1min",
+          pattern: `Opções Binárias - ${data.signal}`,
+          reasoning: `Par: ${data.pair}\nSinal: ${data.signal}\nHorário de entrada: ${data.entryTime} (Horário de Brasília)\nExplicação: ${data.explanation}`,
+          entryDetails: `SINAL PARA OPÇÕES BINÁRIAS\n\nPar: ${data.pair}\nSinal: ${data.signal}\nHorário: ${data.entryTime}\n\n${data.explanation}`,
+          marketTrend: data.signal === 'Compra' ? 'UPTREND' : 'DOWNTREND',
+          keyLevels: {
+            support: data.pair,
+            resistance: data.entryTime
+          }
+        };
+        setAnalysisResult(binaryOptionsResult);
+      } else {
+        setAnalysisResult(data.analysis || data.analysisDetails);
+      }
       setChartPreview(data.processedImage || chartPreview); // Use processed image if available
       setShowAnalysisModal(true);
       
