@@ -16,7 +16,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { format } from "date-fns";
+import { format, subHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 export default function ScalpTrading() {
@@ -243,7 +243,7 @@ export default function ScalpTrading() {
                   <div className="space-y-2">
                     <div className="flex items-center text-xs text-gray-400">
                       <Calendar className="w-3 h-3 mr-1" />
-                      {format(new Date(analysis.createdAt), "dd/MM/yyyy HH:mm", { locale: ptBR })}
+                      {format(subHours(new Date(analysis.createdAt), 3), "dd/MM/yyyy HH:mm", { locale: ptBR })}
                     </div>
                     <div className="flex items-start">
                       <BarChart className="w-4 h-4 mr-2 text-primary mt-0.5 flex-shrink-0" />
