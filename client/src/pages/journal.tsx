@@ -635,7 +635,7 @@ export default function Journal() {
                         <div className="space-y-3 w-full overflow-x-hidden">
                           {dayTrades.map((trade) => {
                             const result = parseFloat(trade.result || '0');
-                            const investment = parseFloat(trade.investmentAmount);
+                            const investment = parseFloat(trade.investmentAmount || '0') || 0;
                             const payout = trade.payout ? (parseFloat(trade.payout) * 100).toFixed(1) : '-';
                             
                             return (
@@ -712,7 +712,7 @@ export default function Journal() {
                       <div className="grid md:grid-cols-2 gap-6 mb-6">
                         <div>
                           <span className="text-sm text-gray-400">Investimento:</span>
-                          <div className="font-semibold text-blue-400 text-lg">R$ {parseFloat(selectedTrade.investmentAmount).toFixed(2)}</div>
+                          <div className="font-semibold text-blue-400 text-lg">R$ {(parseFloat(selectedTrade.investmentAmount || '0') || 0).toFixed(2)}</div>
                         </div>
                         <div>
                           <span className="text-sm text-gray-400">Resultado:</span>
