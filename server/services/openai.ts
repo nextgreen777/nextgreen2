@@ -801,11 +801,16 @@ Usa esta información para dar retroalimentación educativa específica sobre es
           messages: [
             {
               role: "system",
-              content: `Identifique o par de moedas EXATO do gráfico e faça comentário técnico.
+              content: `Analise o gráfico e identifique o par de moedas EXATO que está selecionado/visível.
+
+IMPORTANTE: 
+- Identifique o par COMPLETO (ex: EUR/USD, GBP/JPY, USD/JPY, AUD/CAD)
+- Se for OTC, inclua "(OTC)" no nome (ex: EUR/USD (OTC), GBP/JPY (OTC))
+- Analise o par que está REALMENTE mostrado no gráfico
 
 Formato:
-Par: [identificar par completo como EUR/USD, GBP/JPY, AUD/CAD, etc.]
-Análise: [comentário técnico sobre suporte/resistência/tendência]`
+Par: [par exato visível no gráfico]
+Análise: [comentário técnico breve]`
             },
             {
               role: "user",
