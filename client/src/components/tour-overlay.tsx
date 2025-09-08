@@ -91,7 +91,7 @@ export function TourOverlay() {
 
   const getTooltipPosition = () => {
     if (!targetElement)
-      return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+      return { top: "55%", left: "1%", transform: "translate(-50%, -1%)" };
 
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
@@ -118,7 +118,7 @@ export function TourOverlay() {
     let top = 0;
     let left = 0;
     let transform = "";
-    
+
     switch (position) {
       case "top":
         top = rect.top - margin;
@@ -268,13 +268,13 @@ export function TourOverlay() {
           }}
           className="pointer-events-auto"
         >
-          <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className={`${isMobile ? 'p-6' : 'p-6'}`}>
+          <Card className={`border border-border bg-background/95 backdrop-blur ${isMobile ? 'shadow-xl rounded-lg' : ''}`}>
+            <CardContent className={`${isMobile ? 'p-4' : 'p-6'}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-primary" />
-                  <Badge variant="secondary" className="text-xs">
+                  <Badge variant="secondary" className={`${isMobile ? 'text-sm px-3 py-1' : 'text-xs'}`}>
                     {currentStep + 1} de {steps.length}
                   </Badge>
                 </div>
@@ -282,34 +282,36 @@ export function TourOverlay() {
                   variant="ghost"
                   size="sm"
                   onClick={endTour}
-                  className={`${isMobile ? "h-60 w-6" : "h-60 w-60"} p-0 hover:bg-red-500/20`}
+                  className={`${isMobile ? 'h-8 w-8' : 'h-6 w-6'} p-0 hover:bg-red-500/20 flex-shrink-0`}
                 >
-                  <X className={`${isMobile ? "w-3 h-3" : "w-3 h-3"}`} />
+                  <X className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'}`} />
                 </Button>
               </div>
 
               {/* Content */}
               <div className={`${isMobile ? "mb-4" : "mb-4"}`}>
                 <h3
-                  className={`font-semibold text-white mb-2 ${isMobile ? "text-sm font-bold" : "text-sm"}`}
+                  className={`font-semibold text-white mb-2 ${isMobile ? 'text-base font-bold' : 'text-sm'}`}
                 >
                   {step.title}
                 </h3>
                 <p
-                  className={`text-gray-300 leading-snug ${isMobile ? "text-xs" : "text-sm"}`}
+                  className={`text-gray-300 ${isMobile ? 'text-sm leading-relaxed' : 'text-sm leading-snug'}`}
                 >
                   {step.content}
                 </p>
               </div>
 
               {/* Navigation */}
-              <div className={`flex justify-between items-center ${isMobile ? 'mt-4' : ''}`}>
+              <div
+                className={`flex justify-between items-center ${isMobile ? 'mt-5 gap-3' : 'mt-4'}`}
+              >
                 <Button
                   variant="outline"
                   size={isMobile ? "sm" : "sm"}
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className={`flex items-center gap-1 ${isMobile ? 'h-9 px-3 text-sm min-w-[80px]' : 'h-8 px-2 text-xs'}`}
+                  className={`flex items-center gap-1 ${isMobile ? "h-9 px-3 text-sm min-w-[80px]" : "h-8 px-2 text-xs"}`}
                 >
                   <ChevronLeft
                     className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
@@ -318,12 +320,12 @@ export function TourOverlay() {
                   {isMobile && <span className="text-sm">Anterior</span>}
                 </Button>
 
-                <div className={`flex ${isMobile ? "gap-1.5" : "gap-1"}`}>
+                <div className={`flex ${isMobile ? 'gap-2 justify-center' : 'gap-1'}`}>
                   {steps.map((_, index) => (
                     <div
                       key={index}
-                      className={`${isMobile ? "w-2.5 h-2.5" : "w-2 h-2"} rounded-full transition-colors ${
-                        index === currentStep ? "bg-primary" : "bg-gray-600"
+                      className={`${isMobile ? 'w-3 h-3' : 'w-2 h-2'} rounded-full transition-colors ${
+                        index === currentStep ? 'bg-primary' : 'bg-gray-600'
                       }`}
                     />
                   ))}
@@ -332,10 +334,22 @@ export function TourOverlay() {
                 <Button
                   size={isMobile ? "sm" : "sm"}
                   onClick={nextStep}
-                  className={`flex items-center gap-1 ${isMobile ? 'h-9 px-3 text-sm min-w-[80px]' : 'h-8 px-2 text-xs'}`}
+                  className={`flex items-center gap-1 ${isMobile ? "h-9 px-3 text-sm min-w-[80px]" : "h-8 px-2 text-xs"}`}
                 >
-                  {!isMobile && <span className="text-xs">{currentStep === steps.length - 1 ? "Finalizar" : "Próximo"}</span>}
-                  {isMobile && <span className="text-sm">{currentStep === steps.length - 1 ? "Finalizar" : "Próximo"}</span>}
+                  {!isMobile && (
+                    <span className="text-xs">
+                      {currentStep === steps.length - 1
+                        ? "Finalizar"
+                        : "Próximo"}
+                    </span>
+                  )}
+                  {isMobile && (
+                    <span className="text-sm">
+                      {currentStep === steps.length - 1
+                        ? "Finalizar"
+                        : "Próximo"}
+                    </span>
+                  )}
                   <ChevronRight
                     className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
                   />
