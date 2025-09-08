@@ -1,17 +1,18 @@
 import { TourStep } from '@/contexts/tour-context';
 
-export const PLATFORM_TOUR_STEPS: TourStep[] = [
+// Function to get translated tour steps
+export const getPlatformTourSteps = (t: (key: string) => string): TourStep[] => [
   {
     id: 'welcome',
-    title: 'Bem-vindo ao NEXTGREEN! 🚀',
-    content: 'Vamos fazer um tour completo pela plataforma! Você vai aprender como usar todas as funcionalidades na prática.',
+    title: t('tour.welcome.title'),
+    content: t('tour.welcome.content'),
     page: '/dashboard',
     position: 'bottom'
   },
   {
     id: 'sidebar',
-    title: 'Navegação Principal',
-    content: 'Esta é a barra lateral com todas as funcionalidades da plataforma. Use ela para navegar entre as diferentes seções.',
+    title: t('tour.sidebar.title'),
+    content: t('tour.sidebar.content'),
     page: '/dashboard',
     target: 'nav[role="navigation"]',
     position: 'right',
@@ -19,8 +20,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'dashboard-stats',
-    title: 'Suas Estatísticas',
-    content: 'Aqui você vê um resumo da sua performance: total de análises, taxa de acerto, P&L e outras métricas importantes.',
+    title: t('tour.dashboardStats.title'),
+    content: t('tour.dashboardStats.content'),
     page: '/dashboard',
     target: '[data-testid="stats-overview"]',
     position: 'bottom',
@@ -28,8 +29,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'recent-analyses',
-    title: 'Análises Recentes',
-    content: 'Esta seção mostra suas análises mais recentes com sinais, níveis de confiança e padrões identificados pela IA.',
+    title: t('tour.recentAnalyses.title'),
+    content: t('tour.recentAnalyses.content'),
     page: '/dashboard',
     target: '[data-testid="recent-analyses"]',
     position: 'bottom',
@@ -37,8 +38,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'swing-trading-nav',
-    title: 'Análise de Swing Trading',
-    content: 'Agora vamos para a seção de Swing Trading, onde você pode fazer upload de gráficos para análise da IA.',
+    title: t('tour.swingTradingNav.title'),
+    content: t('tour.swingTradingNav.content'),
     page: '/swing-trading',
     target: '[data-testid="upload-section"]',
     position: 'bottom',
@@ -46,8 +47,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'file-upload',
-    title: 'Upload de Gráficos',
-    content: 'Aqui você faz upload dos seus gráficos. A IA analisará automaticamente e identificará padrões, níveis e sinais.',
+    title: t('tour.fileUpload.title'),
+    content: t('tour.fileUpload.content'),
     page: '/swing-trading',
     target: '[data-testid="file-input"]',
     position: 'bottom',
@@ -55,8 +56,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'analysis-results',
-    title: 'Resultados da Análise',
-    content: 'Após o upload, os resultados aparecem aqui: sinal (BUY/SELL), confiança, padrão identificado e níveis importantes.',
+    title: t('tour.analysisResults.title'),
+    content: t('tour.analysisResults.content'),
     page: '/swing-trading',
     target: '[data-testid="analysis-results"]',
     position: 'top',
@@ -64,8 +65,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'trade-reviews-nav',
-    title: 'Revisão de Trades',
-    content: 'Vamos agora para Trade Reviews, onde você pode analisar trades já executados e receber feedback educativo.',
+    title: t('tour.tradeReviewsNav.title'),
+    content: t('tour.tradeReviewsNav.content'),
     page: '/trade-reviews',
     target: '[data-testid="trade-form"]',
     position: 'bottom',
@@ -73,8 +74,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'trade-direction',
-    title: 'Direção do Trade',
-    content: 'Para Trade Reviews, você precisa informar se foi uma operação de COMPRA ou VENDA. Isso ajuda a IA a dar feedback mais preciso.',
+    title: t('tour.tradeDirection.title'),
+    content: t('tour.tradeDirection.content'),
     page: '/trade-reviews',
     target: '[data-testid="direction-select"]',
     position: 'bottom',
@@ -82,8 +83,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'trade-comment',
-    title: 'Comentário do Trade',
-    content: 'Adicione detalhes sobre sua operação: por que entrou, o que viu no gráfico, resultado obtido. Mais contexto = melhor feedback!',
+    title: t('tour.tradeComment.title'),
+    content: t('tour.tradeComment.content'),
     page: '/trade-reviews',
     target: '[data-testid="comment-textarea"]',
     position: 'top',
@@ -91,8 +92,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'scalping-nav',
-    title: 'Análise de Scalping',
-    content: 'A seção de Scalping é similar ao Swing Trading, mas focada em operações de alta frequência e timeframes menores.',
+    title: t('tour.scalpingNav.title'),
+    content: t('tour.scalpingNav.content'),
     page: '/scalp-trading',
     target: '[data-testid="upload-section"]',
     position: 'bottom',
@@ -100,8 +101,8 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'learning-center-nav',
-    title: 'Centro de Aprendizagem',
-    content: 'Por último, temos o Centro de Aprendizagem com mini cursos estruturados e tópicos rápidos para seu desenvolvimento.',
+    title: t('tour.learningCenterNav.title'),
+    content: t('tour.learningCenterNav.content'),
     page: '/learning',
     target: '[data-testid="mini-courses-section"]',
     position: 'bottom',
@@ -109,10 +110,20 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   },
   {
     id: 'course-completion',
-    title: 'Parabéns! Tour Completo 🎉',
-    content: 'Você completou o tour pela plataforma! Agora você conhece todas as funcionalidades. O curso "Como Usar a Plataforma" foi marcado como concluído. Continue explorando e boa sorte nos seus trades!',
+    title: t('tour.courseCompletion.title'),
+    content: t('tour.courseCompletion.content'),
     page: '/learning',
     target: '[data-testid="button-start-course-0"]',
     position: 'bottom'
   }
 ];
+
+// Backward compatibility - create a Portuguese version as default
+export const PLATFORM_TOUR_STEPS = getPlatformTourSteps((key: string) => {
+  const translations = {
+    'tour.welcome.title': 'Bem-vindo ao NEXTGREEN! 🚀',
+    'tour.welcome.content': 'Vamos fazer um tour completo pela plataforma! Você vai aprender como usar todas as funcionalidades na prática.',
+    // Add more if needed as fallback...
+  } as any;
+  return translations[key] || key;
+});

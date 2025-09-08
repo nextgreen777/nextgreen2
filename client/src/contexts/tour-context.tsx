@@ -1,7 +1,8 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { TourOverlay } from '@/components/tour-overlay';
-import { PLATFORM_TOUR_STEPS } from '@/lib/tour-steps';
+import { getPlatformTourSteps } from '@/lib/tour-steps';
+import { translate } from '@/lib/i18n';
 import { markCourseCompleted } from '@/lib/mini-courses';
 
 export interface TourStep {
@@ -131,8 +132,14 @@ function FirstLoginTourHandler() {
     const handleFirstLoginTour = (event: CustomEvent) => {
       const { userId } = event.detail;
       if (userId) {
+        // Get user's current language from localStorage
+        const savedLanguage = localStorage.getItem("screenTrade:language") as "en" | "pt" | "es" || "pt";
+        
+        // Create translation function for the current language
+        const t = (key: string) => translate(key, savedLanguage);
+        
         // Start platform tour with completion callback
-        startTour(PLATFORM_TOUR_STEPS, () => {
+        startTour(getPlatformTourSteps(t), () => {
           // Mark platform course as completed when tour finishes
           markCourseCompleted('platform-basics', userId);
           

@@ -15,7 +15,7 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { MINI_COURSES, MiniCourse, getCourseProgress, markCourseCompleted } from "@/lib/mini-courses";
 import { useTour } from "@/contexts/tour-context";
-import { PLATFORM_TOUR_STEPS } from "@/lib/tour-steps";
+import { getPlatformTourSteps } from "@/lib/tour-steps";
 
 export default function LearningCenter() {
   const [, setLocation] = useLocation();
@@ -101,7 +101,7 @@ export default function LearningCenter() {
     }
 
     // Start the platform tour and mark course as completed when it ends
-    startTour(PLATFORM_TOUR_STEPS, () => {
+    startTour(getPlatformTourSteps(t), () => {
       // This callback runs when the tour completes
       if (user?.id) {
         markCourseCompleted('platform-basics', user.id);

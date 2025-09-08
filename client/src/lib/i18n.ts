@@ -2135,6 +2135,153 @@ export const translations: Translations = {
     en: "💡 Tip: You can also paste (Ctrl+V) a copied image!",
     pt: "💡 Dica: Você também pode colar (Ctrl+V) uma imagem copiada!",
     es: "💡 Consejo: ¡También puedes pegar (Ctrl+V) una imagen copiada!"
+  },
+
+  // Tour translations
+  "tour.welcome.title": {
+    en: "Welcome to NEXTGREEN! 🚀",
+    pt: "Bem-vindo ao NEXTGREEN! 🚀",
+    es: "¡Bienvenido a NEXTGREEN! 🚀"
+  },
+  "tour.welcome.content": {
+    en: "Let's take a complete tour of the platform! You'll learn how to use all the features in practice.",
+    pt: "Vamos fazer um tour completo pela plataforma! Você vai aprender como usar todas as funcionalidades na prática.",
+    es: "¡Hagamos un recorrido completo por la plataforma! Aprenderás cómo usar todas las funcionalidades en la práctica."
+  },
+  "tour.sidebar.title": {
+    en: "Main Navigation",
+    pt: "Navegação Principal",
+    es: "Navegación Principal"
+  },
+  "tour.sidebar.content": {
+    en: "This is the sidebar with all platform functionalities. Use it to navigate between different sections.",
+    pt: "Esta é a barra lateral com todas as funcionalidades da plataforma. Use ela para navegar entre as diferentes seções.",
+    es: "Esta es la barra lateral con todas las funcionalidades de la plataforma. Úsala para navegar entre las diferentes secciones."
+  },
+  "tour.dashboardStats.title": {
+    en: "Your Statistics",
+    pt: "Suas Estatísticas",
+    es: "Tus Estadísticas"
+  },
+  "tour.dashboardStats.content": {
+    en: "Here you see a summary of your performance: total analyses, win rate, P&L and other important metrics.",
+    pt: "Aqui você vê um resumo da sua performance: total de análises, taxa de acerto, P&L e outras métricas importantes.",
+    es: "Aquí ves un resumen de tu rendimiento: total de análisis, tasa de aciertos, P&L y otras métricas importantes."
+  },
+  "tour.recentAnalyses.title": {
+    en: "Recent Analyses",
+    pt: "Análises Recentes",
+    es: "Análisis Recientes"
+  },
+  "tour.recentAnalyses.content": {
+    en: "This section shows your most recent analyses with signals, confidence levels and patterns identified by AI.",
+    pt: "Esta seção mostra suas análises mais recentes com sinais, níveis de confiança e padrões identificados pela IA.",
+    es: "Esta sección muestra tus análisis más recientes con señales, niveles de confianza y patrones identificados por IA."
+  },
+  "tour.swingTradingNav.title": {
+    en: "Swing Trading Analysis",
+    pt: "Análise de Swing Trading",
+    es: "Análisis de Swing Trading"
+  },
+  "tour.swingTradingNav.content": {
+    en: "Now let's go to the Swing Trading section, where you can upload charts for AI analysis.",
+    pt: "Agora vamos para a seção de Swing Trading, onde você pode fazer upload de gráficos para análise da IA.",
+    es: "Ahora vamos a la sección de Swing Trading, donde puedes subir gráficos para análisis de IA."
+  },
+  "tour.fileUpload.title": {
+    en: "Chart Upload",
+    pt: "Upload de Gráficos",
+    es: "Subida de Gráficos"
+  },
+  "tour.fileUpload.content": {
+    en: "Here you upload your charts. AI will automatically analyze and identify patterns, levels and signals.",
+    pt: "Aqui você faz upload dos seus gráficos. A IA analisará automaticamente e identificará padrões, níveis e sinais.",
+    es: "Aquí subes tus gráficos. La IA analizará automáticamente e identificará patrones, niveles y señales."
+  },
+  "tour.courseCompletion.title": {
+    en: "Congratulations! Tour Complete 🎉",
+    pt: "Parabéns! Tour Completo 🎉",
+    es: "¡Felicitaciones! Tour Completo 🎉"
+  },
+  "tour.courseCompletion.content": {
+    en: "You completed the platform tour! Now you know all the functionalities. The course 'How to Use the Platform' has been marked as completed. Keep exploring and good luck with your trades!",
+    pt: "Você completou o tour pela plataforma! Agora você conhece todas as funcionalidades. O curso 'Como Usar a Plataforma' foi marcado como concluído. Continue explorando e boa sorte nos seus trades!",
+    es: "¡Completaste el recorrido por la plataforma! Ahora conoces todas las funcionalidades. El curso 'Cómo Usar la Plataforma' ha sido marcado como completado. ¡Sigue explorando y buena suerte con tus operaciones!"
+  },
+  "tour.buttons.previous": {
+    en: "Prev",
+    pt: "Ant",
+    es: "Ant"
+  },
+  "tour.buttons.next": {
+    en: "Next",
+    pt: "Próx",
+    es: "Sig"
+  },
+  "tour.buttons.finish": {
+    en: "Finish",
+    pt: "Fim",
+    es: "Fin"
+  },
+  "tour.analysisResults.title": {
+    en: "Analysis Results",
+    pt: "Resultados da Análise",
+    es: "Resultados del Análisis"
+  },
+  "tour.analysisResults.content": {
+    en: "After upload, results appear here: signal (BUY/SELL), confidence, identified pattern and important levels.",
+    pt: "Após o upload, os resultados aparecem aqui: sinal (BUY/SELL), confiança, padrão identificado e níveis importantes.",
+    es: "Después de subir, los resultados aparecen aquí: señal (BUY/SELL), confianza, patrón identificado y niveles importantes."
+  },
+  "tour.tradeReviewsNav.title": {
+    en: "Trade Reviews",
+    pt: "Revisão de Trades",
+    es: "Revisión de Operaciones"
+  },
+  "tour.tradeReviewsNav.content": {
+    en: "Let's now go to Trade Reviews, where you can analyze executed trades and receive educational feedback.",
+    pt: "Vamos agora para Trade Reviews, onde você pode analisar trades já executados e receber feedback educativo.",
+    es: "Vamos ahora a Revisión de Operaciones, donde puedes analizar operaciones ejecutadas y recibir retroalimentación educativa."
+  },
+  "tour.tradeDirection.title": {
+    en: "Trade Direction",
+    pt: "Direção do Trade",
+    es: "Dirección de la Operación"
+  },
+  "tour.tradeDirection.content": {
+    en: "For Trade Reviews, you need to inform if it was a BUY or SELL operation. This helps AI give more accurate feedback.",
+    pt: "Para Trade Reviews, você precisa informar se foi uma operação de COMPRA ou VENDA. Isso ajuda a IA a dar feedback mais preciso.",
+    es: "Para Revisión de Operaciones, necesitas informar si fue una operación de COMPRA o VENTA. Esto ayuda a la IA a dar retroalimentación más precisa."
+  },
+  "tour.tradeComment.title": {
+    en: "Trade Comment",
+    pt: "Comentário do Trade",
+    es: "Comentario de la Operación"
+  },
+  "tour.tradeComment.content": {
+    en: "Add details about your trade: why you entered, what you saw on the chart, result obtained. More context = better feedback!",
+    pt: "Adicione detalhes sobre sua operação: por que entrou, o que viu no gráfico, resultado obtido. Mais contexto = melhor feedback!",
+    es: "Agrega detalles sobre tu operación: por qué entraste, qué viste en el gráfico, resultado obtenido. ¡Más contexto = mejor retroalimentación!"
+  },
+  "tour.scalpingNav.title": {
+    en: "Scalping Analysis",
+    pt: "Análise de Scalping",
+    es: "Análisis de Scalping"
+  },
+  "tour.scalpingNav.content": {
+    en: "The Scalping section is similar to Swing Trading, but focused on high-frequency operations and smaller timeframes.",
+    pt: "A seção de Scalping é similar ao Swing Trading, mas focada em operações de alta frequência e timeframes menores.",
+    es: "La sección de Scalping es similar al Swing Trading, pero enfocada en operaciones de alta frecuencia y marcos de tiempo más pequeños."
+  },
+  "tour.learningCenterNav.title": {
+    en: "Learning Center",
+    pt: "Centro de Aprendizagem",
+    es: "Centro de Aprendizaje"
+  },
+  "tour.learningCenterNav.content": {
+    en: "Finally, we have the Learning Center with structured mini courses and quick topics for your development.",
+    pt: "Por último, temos o Centro de Aprendizagem com mini cursos estruturados e tópicos rápidos para seu desenvolvimento.",
+    es: "Finalmente, tenemos el Centro de Aprendizaje con mini cursos estructurados y temas rápidos para tu desarrollo."
   }
 };
 
