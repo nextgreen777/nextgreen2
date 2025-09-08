@@ -202,6 +202,48 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
             </div>
 
+            {/* Martin Gale Options */}
+            <div className="bg-gradient-to-br from-green-900/20 to-green-800/20 border border-green-700/30 rounded-lg p-3 sm:p-4 space-y-3">
+              <h4 className="font-semibold text-sm sm:text-base text-white flex items-center gap-2">
+                <Clock className="w-4 h-4 text-green-400" />
+                Opções Martin Gale
+              </h4>
+              
+              <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Martin Gale 1:</span>
+                  <span className="font-mono text-green-400 font-bold">
+                    {(() => {
+                      const entryTime = analysis.keyLevels.resistance;
+                      if (!entryTime || !entryTime.includes(':')) return 'N/A';
+                      const [hours, minutes] = entryTime.split(':').map(Number);
+                      const newMinutes = (minutes + 1) % 60;
+                      const newHours = minutes + 1 >= 60 ? (hours + 1) % 24 : hours;
+                      return `${newHours.toString().padStart(2, '0')}:${newMinutes.toString().padStart(2, '0')}`;
+                    })()}
+                  </span>
+                </div>
+                
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Martin Gale 2:</span>
+                  <span className="font-mono text-green-400 font-bold">
+                    {(() => {
+                      const entryTime = analysis.keyLevels.resistance;
+                      if (!entryTime || !entryTime.includes(':')) return 'N/A';
+                      const [hours, minutes] = entryTime.split(':').map(Number);
+                      const newMinutes = (minutes + 2) % 60;
+                      const newHours = minutes + 2 >= 60 ? (hours + 1) % 24 : hours;
+                      return `${newHours.toString().padStart(2, '0')}:${newMinutes.toString().padStart(2, '0')}`;
+                    })()}
+                  </span>
+                </div>
+              </div>
+              
+              <div className="text-xs text-gray-400 italic">
+                * Martin Gale 1: +1 minuto após entrada | Martin Gale 2: +2 minutos após entrada
+              </div>
+            </div>
+
             {/* Risk Management Section - Hidden */}
             {/* {analysis.riskManagement && (
               <div className="bg-gradient-to-br from-red-900/20 to-red-800/20 border border-red-700/30 rounded-lg p-4 space-y-3">
