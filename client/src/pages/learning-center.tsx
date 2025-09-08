@@ -41,14 +41,28 @@ export default function LearningCenter() {
     const handleTourCompleted = (event: CustomEvent) => {
       const { courseId, userId } = event.detail;
       
+      // Don't show notification during tour - only after it's completely finished
       // Only show notification for platform-basics course
       if (courseId === 'platform-basics' && userId === user?.id) {
+        // Add extra delay to ensure tour has fully ended
         setTimeout(() => {
-          toast({
-            title: "🎉 Curso Concluído!",
-            description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
-          });
-        }, 0);
+          // Check if tour is still active before showing notification
+          try {
+            const tourContext = useTour();
+            if (!tourContext.isActive) {
+              toast({
+                title: "🎉 Curso Concluído!",
+                description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
+              });
+            }
+          } catch {
+            // If tour context not available, still show notification
+            toast({
+              title: "🎉 Curso Concluído!",
+              description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
+            });
+          }
+        }, 1000); // Increased delay to ensure tour has ended
       }
     };
 
