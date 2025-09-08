@@ -51,6 +51,12 @@ export function TourOverlay() {
 
     const findTarget = () => {
       try {
+        // Safety check for document readiness
+        if (document.readyState !== 'complete' && isMobile) {
+          setTimeout(findTarget, 200);
+          return;
+        }
+        
         const element = document.querySelector(step.target!) as HTMLElement;
         if (element) {
           setTargetElement(element);
@@ -87,8 +93,8 @@ export function TourOverlay() {
             });
           }
         } else if (step.waitForElement) {
-          // Optimized retry timing
-          setTimeout(findTarget, isMobile ? 200 : 120);
+          // Enhanced retry timing for production
+          setTimeout(findTarget, isMobile ? 500 : 200);
         } else {
           // Element not found and not waiting - log for debugging
           console.warn(
@@ -104,8 +110,8 @@ export function TourOverlay() {
       }
     };
 
-    // Optimized timing for better performance
-    const initialDelay = isMobile ? 400 : 250;
+    // Enhanced timing for production stability
+    const initialDelay = isMobile ? 800 : 400; // Increased for production
     const timer = setTimeout(findTarget, initialDelay);
 
     // Also listen for resize/scroll to update highlight position

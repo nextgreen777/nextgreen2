@@ -71,13 +71,26 @@ export function TourProvider({ children }: TourProviderProps) {
     
     // Navigate to next step's page if different
     if (nextStepData && nextStepData.page) {
-      setLocation(nextStepData.page);
+      try {
+        setLocation(nextStepData.page);
+      } catch (error) {
+        console.warn('Tour navigation error:', error);
+        // Skip to next step if navigation fails
+        setTimeout(() => nextStep(), 1000);
+        return;
+      }
     }
     
-    // Execute step action if exists with optimized timing
+    // Execute step action if exists with safe timing for production
     if (nextStepData?.action) {
-      const actionDelay = isMobile ? 600 : 400; // Optimized timing for mobile
-      setTimeout(nextStepData.action, actionDelay); 
+      const actionDelay = isMobile ? 1000 : 600; // Increased delay for production stability
+      setTimeout(() => {
+        try {
+          nextStepData.action?.();
+        } catch (error) {
+          console.warn('Tour action error:', error);
+        }
+      }, actionDelay); 
     }
   };
 
