@@ -67,7 +67,7 @@ export default function Plans() {
     queryKey: ["/api/plans", user?.planId],
     enabled: !!user?.planId && !loading,
     staleTime: 0, // Always consider data stale to force checks
-    cacheTime: 1000 * 60, // Keep cache for 1 minute
+    gcTime: 1000 * 60, // Keep cache for 1 minute (renamed from cacheTime in v5)
   });
 
   if (loading) {

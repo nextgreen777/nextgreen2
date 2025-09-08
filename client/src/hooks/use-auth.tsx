@@ -15,9 +15,11 @@ interface User {
   tradingStyle?: string;
   planId?: string | null;
   planStartDate?: string | Date | null;
+  planExpiresAt?: string | Date | null;
   requestsUsed?: number;
   cycleStartDate?: string | Date | null;
   isFirstLogin?: boolean;
+  createdAt?: string | Date;
 }
 
 interface AuthContextType {
