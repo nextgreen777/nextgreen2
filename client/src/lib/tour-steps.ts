@@ -14,7 +14,7 @@ export const getPlatformTourSteps = (t: (key: string) => string): TourStep[] => 
     title: t('tour.sidebar.title'),
     content: t('tour.sidebar.content'),
     page: '/dashboard',
-    target: 'nav[role="navigation"]',
+    target: '#mobile-menu-button',
     position: 'right',
     waitForElement: true
   },
