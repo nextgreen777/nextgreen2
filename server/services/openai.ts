@@ -848,10 +848,17 @@ Proporciona retroalimentación educativa detallada considerando esta informació
           messages: [
             {
               role: "system",
-              content: `Analise a imagem e determine se é um gráfico de trading válido com par de moedas visível.
+              content: `Analise a imagem e determine se é um gráfico de trading válido com ativo financeiro visível.
+
+Identifique QUALQUER tipo de ativo:
+- Pares de moedas: EUR/USD, GBP/JPY, USD/BRL, etc.
+- Ações de empresas: AMZN, AAPL, MCD, TSLA, MSFT, GOOGL, etc.
+- Criptomoedas: BTC, ETH, DOGE, ADA, SOL, etc.
+- Commodities: GOLD, OIL, SILVER, etc.
+- Índices: SPY, QQQ, DJI, NASDAQ, etc.
 
 SIMPLESMENTE responda em 2 linhas:
-Par: [EUR/USD ou outro par visível, ou "INVÁLIDO" se não conseguir ver]
+Ativo: [nome do ativo visível no gráfico, ou "INVÁLIDO" se não conseguir identificar]
 Análise: [comentário simples sobre tendência]`
             },
             {
@@ -859,7 +866,7 @@ Análise: [comentário simples sobre tendência]`
               content: [
                 {
                   type: "text",
-                  text: "Identifique o par de moedas neste gráfico e faça um comentário técnico:"
+                  text: "Identifique o ativo financeiro (ação, cripto, par de moedas, commodity, etc.) neste gráfico e faça um comentário técnico:"
                 },
                 {
                   type: "image_url",
@@ -906,10 +913,10 @@ Análise: [comentário simples sobre tendência]`
         };
       }
 
-      if (content.includes("Não foi possível identificar o par de moedas")) {
+      if (content.includes("Não foi possível identificar o ativo") || content.includes("Não foi possível identificar o par de moedas")) {
         return {
           isValid: false,
-          error: "Não foi possível identificar o par de moedas no gráfico enviado."
+          error: "Não foi possível identificar o ativo financeiro no gráfico enviado."
         };
       }
 
@@ -922,17 +929,24 @@ Análise: [comentário simples sobre tendência]`
 
       // Parsing logs removed for speed
 
-      // Extract pair and analysis from GPT response
-      const pairMatch = content.match(/Par:\s*([^\n]+)/i);
+      // Extract asset and analysis from GPT response (support both "Par:" and "Ativo:")
+      const assetMatch = content.match(/(?:Ativo|Par):\s*([^\n]+)/i);
       const analysisMatch = content.match(/Análise:\s*([^\n]+)/i);
 
-      if (pairMatch) pair = pairMatch[1].trim();
+      if (assetMatch) pair = assetMatch[1].trim();
       if (analysisMatch) explanation = analysisMatch[1].trim();
 
-      // Fallback: try to extract any currency pair pattern
+      // Fallback: try to extract any asset pattern (pairs, stocks, crypto, etc.)
       if (!pair && content.length > 10) {
+        // Try currency pairs first
         const currencyPairMatch = content.match(/([A-Z]{3}\/[A-Z]{3})/);
-        pair = currencyPairMatch ? currencyPairMatch[1] : "EUR/USD";
+        if (currencyPairMatch) {
+          pair = currencyPairMatch[1];
+        } else {
+          // Try single assets (stocks, crypto, commodities)
+          const assetPatternMatch = content.match(/([A-Z]{2,6})\b/);
+          pair = assetPatternMatch ? assetPatternMatch[1] : "BTCUSD";
+        }
       }
 
       if (!explanation && content.length > 10) {
@@ -955,7 +969,7 @@ Análise: [comentário simples sobre tendência]`
       const invalidPairIndicators = [
         'INVÁLIDO', 'NÃO', 'NAO', 'IMPOSSÍVEL', 'IMPOSSIVEL', 
         'NÃO FOI POSSÍVEL', 'NÃO CONSEGUI', 'NÃO IDENTIFICADO',
-        'SEM PAR', 'INDEFINIDO', 'UNCLEAR', 'UNABLE'
+        'SEM ATIVO', 'SEM PAR', 'INDEFINIDO', 'UNCLEAR', 'UNABLE'
       ];
       
       const pairUpper = pair.toUpperCase();
@@ -966,7 +980,7 @@ Análise: [comentário simples sobre tendência]`
       if (isInvalidPair) {
         return {
           isValid: false,
-          error: "Não foi possível identificar o par de moedas no gráfico. Verifique se a imagem contém um gráfico de trading válido com o par de moedas claramente visível."
+          error: "Não foi possível identificar o ativo financeiro no gráfico. Verifique se a imagem contém um gráfico de trading válido com o ativo claramente visível."
         };
       }
 
@@ -1006,17 +1020,24 @@ Análise: [comentário simples sobre tendência]`
           messages: [
             {
               role: "system",
-              content: `Analise a imagem e determine se é um gráfico de trading válido com par de moedas visível.
+              content: `Analise a imagem e determine se é um gráfico de trading válido com ativo financeiro visível.
+
+Identifique QUALQUER tipo de ativo:
+- Pares de moedas: EUR/USD, GBP/JPY, USD/BRL, etc.
+- Ações de empresas: AMZN, AAPL, MCD, TSLA, MSFT, GOOGL, etc.
+- Criptomoedas: BTC, ETH, DOGE, ADA, SOL, etc.
+- Commodities: GOLD, OIL, SILVER, etc.
+- Índices: SPY, QQQ, DJI, NASDAQ, etc.
 
 REGRAS RIGOROSAS:
-- APENAS identifique um par se for claramente visível no gráfico (EUR/USD, GBP/JPY, etc.)
+- APENAS identifique um ativo se for claramente visível no gráfico
 - Se for OTC, inclua "(OTC)" no nome
-- Se NÃO conseguir ver claramente o par de moedas, responda EXATAMENTE: "Par: INVÁLIDO"
-- NÃO invente ou adivinhe pares de moedas
+- Se NÃO conseguir ver claramente o ativo, responda EXATAMENTE: "Ativo: INVÁLIDO"
+- NÃO invente ou adivinhe ativos
 - NÃO use frases como "Não foi possível" - use apenas "INVÁLIDO"
 
 Formato obrigatório:
-Par: [par exato como EUR/USD OU exatamente "INVÁLIDO"]
+Ativo: [ativo exato como BTCUSD, AAPL, EUR/USD OU exatamente "INVÁLIDO"]
 Análise: [comentário técnico breve para swing trading]`
             },
             {
@@ -1024,7 +1045,7 @@ Análise: [comentário técnico breve para swing trading]`
               content: [
                 {
                   type: "text",
-                  text: "Analise este gráfico de swing trading e identifique o par de moedas se visível."
+                  text: "Analise este gráfico de swing trading e identifique o ativo financeiro (ação, cripto, par de moedas, commodity, etc.) se visível."
                 },
                 {
                   type: "image_url",
@@ -1058,17 +1079,24 @@ Análise: [comentário técnico breve para swing trading]`
       let entryTime = "";
       let explanation = "";
 
-      // Extract pair and analysis from GPT response
-      const pairMatch = content.match(/Par:\s*([^\n]+)/i);
+      // Extract asset and analysis from GPT response (support both "Par:" and "Ativo:")
+      const assetMatch = content.match(/(?:Ativo|Par):\s*([^\n]+)/i);
       const analysisMatch = content.match(/Análise:\s*([^\n]+)/i);
 
-      if (pairMatch) pair = pairMatch[1].trim();
+      if (assetMatch) pair = assetMatch[1].trim();
       if (analysisMatch) explanation = analysisMatch[1].trim();
 
-      // Fallback: try to extract any currency pair pattern
+      // Fallback: try to extract any asset pattern (pairs, stocks, crypto, etc.)
       if (!pair && content.length > 10) {
+        // Try currency pairs first
         const currencyPairMatch = content.match(/([A-Z]{3}\/[A-Z]{3})/);
-        pair = currencyPairMatch ? currencyPairMatch[1] : "EUR/USD";
+        if (currencyPairMatch) {
+          pair = currencyPairMatch[1];
+        } else {
+          // Try single assets (stocks, crypto, commodities)
+          const assetPatternMatch = content.match(/([A-Z]{2,6})\b/);
+          pair = assetPatternMatch ? assetPatternMatch[1] : "BTCUSD";
+        }
       }
 
       if (!explanation && content.length > 10) {
@@ -1089,7 +1117,7 @@ Análise: [comentário técnico breve para swing trading]`
       const invalidPairIndicators = [
         'INVÁLIDO', 'NÃO', 'NAO', 'IMPOSSÍVEL', 'IMPOSSIVEL', 
         'NÃO FOI POSSÍVEL', 'NÃO CONSEGUI', 'NÃO IDENTIFICADO',
-        'SEM PAR', 'INDEFINIDO', 'UNCLEAR', 'UNABLE'
+        'SEM ATIVO', 'SEM PAR', 'INDEFINIDO', 'UNCLEAR', 'UNABLE'
       ];
       
       const pairUpper = pair.toUpperCase();
@@ -1100,7 +1128,7 @@ Análise: [comentário técnico breve para swing trading]`
       if (isInvalidPair) {
         return {
           isValid: false,
-          error: "Não foi possível identificar o par de moedas no gráfico. Verifique se a imagem contém um gráfico de trading válido com o par de moedas claramente visível."
+          error: "Não foi possível identificar o ativo financeiro no gráfico. Verifique se a imagem contém um gráfico de trading válido com o ativo claramente visível."
         };
       }
 
