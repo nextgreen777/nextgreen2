@@ -14,13 +14,16 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
-import { MINI_COURSES, MiniCourse, getCourseProgress } from "@/lib/mini-courses";
+import { MINI_COURSES, MiniCourse, getCourseProgress, markCourseCompleted } from "@/lib/mini-courses";
+import { useTour } from "@/contexts/tour-context";
+import { PLATFORM_TOUR_STEPS } from "@/lib/tour-steps";
 
 export default function LearningCenter() {
   const [, setLocation] = useLocation();
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
+  const { startTour } = useTour();
   const [lessonQuery, setLessonQuery] = useState("");
   const [categoriesOpen, setCategoriesOpen] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<MiniCourse | null>(null);
@@ -55,6 +58,35 @@ export default function LearningCenter() {
       </div>
     );
   }
+
+  const handleStartPlatformTour = () => {
+    // Start the platform tour and mark course as completed when it ends
+    startTour(PLATFORM_TOUR_STEPS, () => {
+      // This callback runs when the tour completes
+      if (user?.id) {
+        markCourseCompleted('platform-basics', user.id);
+        toast({
+          title: "🎉 Curso Concluído!",
+          description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
+        });
+      }
+    });
+    
+    toast({
+      title: "🚀 Tour da Plataforma Iniciado!",
+      description: "Siga as instruções para explorar todos os recursos",
+    });
+  };
+
+  const handleCourseClick = (course: MiniCourse) => {
+    if (course.id === 'platform-basics') {
+      // For platform course, start tour directly
+      handleStartPlatformTour();
+    } else {
+      // For other courses, open normally
+      setSelectedCourse(course);
+    }
+  };
 
   const handleCreateLesson = () => {
     if (!lessonQuery.trim()) {
@@ -151,7 +183,7 @@ export default function LearningCenter() {
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.4, delay: index * 0.1 }}
                           >
-                            <Card className="p-6 border border-border hover:border-gray-500 transition-all cursor-pointer group" onClick={() => setSelectedCourse(course)}>
+                            <Card className="p-6 border border-border hover:border-gray-500 transition-all cursor-pointer group" onClick={() => handleCourseClick(course)}>
                               <CardContent className="p-0">
                                 <div className="flex items-start justify-between mb-4">
                                   <div className="flex items-center gap-3">
@@ -212,10 +244,16 @@ export default function LearningCenter() {
                                 <Button
                                   size="sm"
                                   className="w-full"
-                                  onClick={() => setSelectedCourse(course)}
+                                  onClick={(e) => {
+                                    e.stopPropagation(); // Prevent card click
+                                    handleCourseClick(course);
+                                  }}
                                   data-testid={`button-start-course-${index}`}
                                 >
-                                  {progressPercent === 0 ? 'Iniciar Curso' : progressPercent === 100 ? 'Revisar' : 'Continuar'}
+                                  {course.id === 'platform-basics' 
+                                    ? (progressPercent === 100 ? 'Refazer Tour' : 'Iniciar Tour')
+                                    : (progressPercent === 0 ? 'Iniciar Curso' : progressPercent === 100 ? 'Revisar' : 'Continuar')
+                                  }
                                 </Button>
                               </CardContent>
                             </Card>

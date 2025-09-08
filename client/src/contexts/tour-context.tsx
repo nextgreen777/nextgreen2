@@ -17,7 +17,7 @@ interface TourContextType {
   isActive: boolean;
   currentStep: number;
   steps: TourStep[];
-  startTour: (steps: TourStep[]) => void;
+  startTour: (steps: TourStep[], onComplete?: () => void) => void;
   nextStep: () => void;
   prevStep: () => void;
   endTour: () => void;
@@ -34,12 +34,14 @@ export function TourProvider({ children }: TourProviderProps) {
   const [isActive, setIsActive] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const [steps, setSteps] = useState<TourStep[]>([]);
+  const [onCompleteCallback, setOnCompleteCallback] = useState<(() => void) | null>(null);
   const [, setLocation] = useLocation();
 
-  const startTour = (tourSteps: TourStep[]) => {
+  const startTour = (tourSteps: TourStep[], onComplete?: () => void) => {
     setSteps(tourSteps);
     setCurrentStep(0);
     setIsActive(true);
+    setOnCompleteCallback(onComplete || null);
     
     // Navigate to first step's page
     if (tourSteps[0]) {
@@ -51,6 +53,10 @@ export function TourProvider({ children }: TourProviderProps) {
     const nextIndex = currentStep + 1;
     
     if (nextIndex >= steps.length) {
+      // Tour completed - call completion callback before ending
+      if (onCompleteCallback) {
+        onCompleteCallback();
+      }
       endTour();
       return;
     }
@@ -87,6 +93,7 @@ export function TourProvider({ children }: TourProviderProps) {
     setIsActive(false);
     setCurrentStep(0);
     setSteps([]);
+    setOnCompleteCallback(null);
   };
 
   const getCurrentStep = (): TourStep | null => {
