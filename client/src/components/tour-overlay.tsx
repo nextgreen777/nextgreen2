@@ -1,0 +1,248 @@
+import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { X, ChevronLeft, ChevronRight, MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { useTour } from '@/contexts/tour-context';
+
+export function TourOverlay() {
+  const { isActive, currentStep, steps, nextStep, prevStep, endTour, getCurrentStep } = useTour();
+  const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
+  const [highlightStyle, setHighlightStyle] = useState<React.CSSProperties>({});
+
+  const step = getCurrentStep();
+
+  useEffect(() => {
+    if (!isActive || !step?.target) {
+      setTargetElement(null);
+      return;
+    }
+
+    const findTarget = () => {
+      const element = document.querySelector(step.target!) as HTMLElement;
+      if (element) {
+        setTargetElement(element);
+        
+        // Calculate highlight position
+        const rect = element.getBoundingClientRect();
+        setHighlightStyle({
+          position: 'fixed',
+          top: rect.top - 4,
+          left: rect.left - 4,
+          width: rect.width + 8,
+          height: rect.height + 8,
+          border: '3px solid #3B82F6',
+          borderRadius: '8px',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          pointerEvents: 'none',
+          zIndex: 9998,
+          transition: 'all 0.3s ease'
+        });
+        
+        // Scroll element into view
+        element.scrollIntoView({ 
+          behavior: 'smooth', 
+          block: 'center', 
+          inline: 'center' 
+        });
+      } else if (step.waitForElement) {
+        // Retry finding element
+        setTimeout(findTarget, 100);
+      }
+    };
+
+    // Wait a bit for page to load
+    const timer = setTimeout(findTarget, 300);
+    
+    // Also listen for resize/scroll to update highlight position
+    const updatePosition = () => {
+      if (targetElement) {
+        const rect = targetElement.getBoundingClientRect();
+        setHighlightStyle(prev => ({
+          ...prev,
+          top: rect.top - 4,
+          left: rect.left - 4,
+        }));
+      }
+    };
+
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [isActive, step, currentStep, targetElement]);
+
+  if (!isActive || !step) return null;
+
+  const getTooltipPosition = () => {
+    if (!targetElement) return { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
+    
+    const rect = targetElement.getBoundingClientRect();
+    const position = step.position || 'bottom';
+    
+    switch (position) {
+      case 'top':
+        return {
+          top: rect.top - 20,
+          left: rect.left + rect.width / 2,
+          transform: 'translate(-50%, -100%)'
+        };
+      case 'bottom':
+        return {
+          top: rect.bottom + 20,
+          left: rect.left + rect.width / 2,
+          transform: 'translate(-50%, 0%)'
+        };
+      case 'left':
+        return {
+          top: rect.top + rect.height / 2,
+          left: rect.left - 20,
+          transform: 'translate(-100%, -50%)'
+        };
+      case 'right':
+        return {
+          top: rect.top + rect.height / 2,
+          left: rect.right + 20,
+          transform: 'translate(0%, -50%)'
+        };
+      default:
+        return {
+          top: rect.bottom + 20,
+          left: rect.left + rect.width / 2,
+          transform: 'translate(-50%, 0%)'
+        };
+    }
+  };
+
+  return (
+    <AnimatePresence>
+      <div className="fixed inset-0 z-50 pointer-events-none">
+        {/* Dark Overlay */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 0.7 }}
+          exit={{ opacity: 0 }}
+          className="absolute inset-0 bg-black pointer-events-auto"
+          style={{ zIndex: 9997 }}
+        />
+
+        {/* Element Highlight */}
+        {targetElement && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3 }}
+            style={highlightStyle}
+          />
+        )}
+
+        {/* Tooltip */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 20 }}
+          style={{
+            position: 'fixed',
+            zIndex: 9999,
+            maxWidth: '400px',
+            ...getTooltipPosition()
+          }}
+          className="pointer-events-auto"
+        >
+          <Card className="border border-border bg-background/95 backdrop-blur">
+            <CardContent className="p-4">
+              {/* Header */}
+              <div className="flex items-start justify-between mb-3">
+                <div className="flex items-center gap-2">
+                  <MapPin className="w-4 h-4 text-primary" />
+                  <Badge variant="secondary" className="text-xs">
+                    {currentStep + 1} de {steps.length}
+                  </Badge>
+                </div>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={endTour}
+                  className="h-6 w-6 p-0 hover:bg-red-500/20"
+                >
+                  <X className="w-3 h-3" />
+                </Button>
+              </div>
+
+              {/* Content */}
+              <div className="mb-4">
+                <h3 className="font-semibold text-white mb-2">{step.title}</h3>
+                <p className="text-sm text-gray-300 leading-relaxed">{step.content}</p>
+              </div>
+
+              {/* Navigation */}
+              <div className="flex justify-between items-center">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={prevStep}
+                  disabled={currentStep === 0}
+                  className="flex items-center gap-1"
+                >
+                  <ChevronLeft className="w-3 h-3" />
+                  Anterior
+                </Button>
+
+                <div className="flex gap-1">
+                  {steps.map((_, index) => (
+                    <div
+                      key={index}
+                      className={`w-2 h-2 rounded-full transition-colors ${
+                        index === currentStep ? 'bg-primary' : 'bg-gray-600'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <Button
+                  size="sm"
+                  onClick={nextStep}
+                  className="flex items-center gap-1"
+                >
+                  {currentStep === steps.length - 1 ? 'Finalizar' : 'Próximo'}
+                  <ChevronRight className="w-3 h-3" />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Arrow pointing to element */}
+          {targetElement && step.position === 'top' && (
+            <div 
+              className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-border"
+              style={{ marginTop: '-1px' }}
+            />
+          )}
+          {targetElement && step.position === 'bottom' && (
+            <div 
+              className="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-border"
+              style={{ marginBottom: '-1px' }}
+            />
+          )}
+          {targetElement && step.position === 'left' && (
+            <div 
+              className="absolute left-full top-1/2 transform -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-l-8 border-t-transparent border-b-transparent border-l-border"
+              style={{ marginLeft: '-1px' }}
+            />
+          )}
+          {targetElement && step.position === 'right' && (
+            <div 
+              className="absolute right-full top-1/2 transform -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-r-8 border-t-transparent border-b-transparent border-r-border"
+              style={{ marginRight: '-1px' }}
+            />
+          )}
+        </motion.div>
+      </div>
+    </AnimatePresence>
+  );
+}

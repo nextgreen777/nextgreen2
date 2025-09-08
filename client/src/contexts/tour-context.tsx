@@ -1,0 +1,119 @@
+import React, { createContext, useContext, useState, ReactNode } from 'react';
+import { useLocation } from 'wouter';
+
+export interface TourStep {
+  id: string;
+  title: string;
+  content: string;
+  target?: string; // CSS selector for element to highlight
+  page: string; // Route to navigate to
+  position?: 'top' | 'bottom' | 'left' | 'right';
+  action?: () => void; // Optional action to perform
+  waitForElement?: boolean; // Wait for target element to exist
+}
+
+interface TourContextType {
+  isActive: boolean;
+  currentStep: number;
+  steps: TourStep[];
+  startTour: (steps: TourStep[]) => void;
+  nextStep: () => void;
+  prevStep: () => void;
+  endTour: () => void;
+  getCurrentStep: () => TourStep | null;
+}
+
+const TourContext = createContext<TourContextType | undefined>(undefined);
+
+interface TourProviderProps {
+  children: ReactNode;
+}
+
+export function TourProvider({ children }: TourProviderProps) {
+  const [isActive, setIsActive] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [steps, setSteps] = useState<TourStep[]>([]);
+  const [, setLocation] = useLocation();
+
+  const startTour = (tourSteps: TourStep[]) => {
+    setSteps(tourSteps);
+    setCurrentStep(0);
+    setIsActive(true);
+    
+    // Navigate to first step's page
+    if (tourSteps[0]) {
+      setLocation(tourSteps[0].page);
+    }
+  };
+
+  const nextStep = () => {
+    const nextIndex = currentStep + 1;
+    
+    if (nextIndex >= steps.length) {
+      endTour();
+      return;
+    }
+    
+    setCurrentStep(nextIndex);
+    const nextStepData = steps[nextIndex];
+    
+    // Navigate to next step's page if different
+    if (nextStepData && nextStepData.page) {
+      setLocation(nextStepData.page);
+    }
+    
+    // Execute step action if exists
+    if (nextStepData?.action) {
+      setTimeout(nextStepData.action, 500); // Delay to allow page load
+    }
+  };
+
+  const prevStep = () => {
+    const prevIndex = currentStep - 1;
+    
+    if (prevIndex < 0) return;
+    
+    setCurrentStep(prevIndex);
+    const prevStepData = steps[prevIndex];
+    
+    // Navigate to previous step's page if different
+    if (prevStepData && prevStepData.page) {
+      setLocation(prevStepData.page);
+    }
+  };
+
+  const endTour = () => {
+    setIsActive(false);
+    setCurrentStep(0);
+    setSteps([]);
+  };
+
+  const getCurrentStep = (): TourStep | null => {
+    return steps[currentStep] || null;
+  };
+
+  const value: TourContextType = {
+    isActive,
+    currentStep,
+    steps,
+    startTour,
+    nextStep,
+    prevStep,
+    endTour,
+    getCurrentStep,
+  };
+
+  return (
+    <TourContext.Provider value={value}>
+      {children}
+    </TourContext.Provider>
+  );
+}
+
+export function useTour() {
+  const context = useContext(TourContext);
+  if (context === undefined) {
+    throw new Error('useTour must be used within a TourProvider');
+  }
+  return context;
+}
