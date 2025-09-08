@@ -50,7 +50,7 @@ export const getPlatformTourSteps = (t: (key: string) => string, isMobile?: bool
     title: t('tour.fileUpload.title'),
     content: t('tour.fileUpload.content'),
     page: '/swing-trading',
-    target: '[data-testid="file-input"]',
+    target: '[data-testid="input-file"]',
     position: 'bottom',
     waitForElement: true
   },
