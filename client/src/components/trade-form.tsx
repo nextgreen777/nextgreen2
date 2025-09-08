@@ -61,22 +61,17 @@ export function TradeForm({ onClose, onSubmit, selectedDate }: TradeFormProps) {
     onError: (error: any) => {
       console.error("Journal creation error:", error);
       
-      // Check if it's a plan restriction error (403)
-      const isPlanError = error?.message?.includes("Plano gratuito") || 
+      // Check if it's a plan restriction error (403) or feature not available
+      const isPlanError = error?.message?.includes("Feature not available") ||
+                         error?.message?.includes("Plano gratuito") || 
                          error?.message?.includes("upgrade") ||
                          error?.message?.includes("403") ||
                          error?.response?.status === 403 ||
-                         error?.message?.includes("Upgrade necessário");
+                         error?.message?.includes("Upgrade necessário") ||
+                         error?.message?.includes("não está disponível no seu plano");
       
       if (isPlanError) {
-        // Show clear message about free plan limitation
-        toast({
-          title: "🚫 Plano Gratuito - Recurso Bloqueado",
-          description: "O Diário de Trading é EXCLUSIVO para planos pagos. Você está no plano gratuito.",
-          variant: "destructive",
-        });
-        
-        // Open upgrade modal immediately
+        // Show upgrade modal immediately without showing error toast
         setShowUpgradeModal(true);
       } else {
         toast({
