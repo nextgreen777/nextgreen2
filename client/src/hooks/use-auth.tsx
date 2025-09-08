@@ -1,8 +1,5 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { apiRequest } from "@/lib/queryClient";
-import { useTour } from "@/contexts/tour-context";
-import { PLATFORM_TOUR_STEPS } from "@/lib/tour-steps";
-import { markCourseCompleted } from "@/lib/mini-courses";
 
 interface User {
   id: string;
@@ -33,6 +30,8 @@ interface AuthContextType {
   refreshUser: () => Promise<void>;
   incrementRequestCount: () => void;
   canAnalyze: () => boolean;
+  pendingFirstLoginTour: boolean;
+  setPendingFirstLoginTour: (pending: boolean) => void;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -40,7 +39,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const { startTour } = useTour();
+  const [pendingFirstLoginTour, setPendingFirstLoginTour] = useState(false);
 
   useEffect(() => {
     // Check for saved auth in localStorage
@@ -72,14 +71,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Remove old format
       localStorage.removeItem("screenTrade:user");
 
-      // Start platform tour automatically if it's the user's first login
+      // Trigger first login tour if it's the user's first login
       if (data.isFirstLogin && data.user?.id) {
-        // Small delay to ensure everything is loaded
+        // Use custom event to trigger the tour without circular dependency
         setTimeout(() => {
-          startTour(PLATFORM_TOUR_STEPS, () => {
-            // Mark platform course as completed when tour finishes
-            markCourseCompleted('platform-basics', data.user.id);
+          const event = new CustomEvent('startFirstLoginTour', {
+            detail: { userId: data.user.id }
           });
+          window.dispatchEvent(event);
         }, 1000);
       }
     } catch (error) {
@@ -187,8 +186,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const value = {
+    user,
+    loading,
+    login,
+    register,
+    logout,
+    updateUser,
+    refreshUser,
+    incrementRequestCount,
+    canAnalyze,
+    pendingFirstLoginTour,
+    setPendingFirstLoginTour
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, updateUser, refreshUser, incrementRequestCount, canAnalyze }}>
+    <AuthContext.Provider value={value}>
       {children}
     </AuthContext.Provider>
   );

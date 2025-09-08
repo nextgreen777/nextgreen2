@@ -1,6 +1,8 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { TourOverlay } from '@/components/tour-overlay';
+import { PLATFORM_TOUR_STEPS } from '@/lib/tour-steps';
+import { markCourseCompleted } from '@/lib/mini-courses';
 
 export interface TourStep {
   id: string;
@@ -115,8 +117,36 @@ export function TourProvider({ children }: TourProviderProps) {
     <TourContext.Provider value={value}>
       {children}
       <TourOverlay />
+      <FirstLoginTourHandler />
     </TourContext.Provider>
   );
+}
+
+// Component to handle first login tour
+function FirstLoginTourHandler() {
+  const { startTour } = useContext(TourContext)!;
+  
+  useEffect(() => {
+    // Listen for first login tour event
+    const handleFirstLoginTour = (event: CustomEvent) => {
+      const { userId } = event.detail;
+      if (userId) {
+        // Start platform tour with completion callback
+        startTour(PLATFORM_TOUR_STEPS, () => {
+          // Mark platform course as completed when tour finishes
+          markCourseCompleted('platform-basics', userId);
+        });
+      }
+    };
+
+    window.addEventListener('startFirstLoginTour', handleFirstLoginTour as EventListener);
+    
+    return () => {
+      window.removeEventListener('startFirstLoginTour', handleFirstLoginTour as EventListener);
+    };
+  }, [startTour]);
+  
+  return null; // This component doesn't render anything
 }
 
 export function useTour() {
