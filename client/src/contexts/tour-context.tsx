@@ -134,6 +134,12 @@ function FirstLoginTourHandler() {
     const handleFirstLoginTour = (event: CustomEvent) => {
       const { userId } = event.detail;
       if (userId) {
+        // Skip automatic tour on mobile devices
+        if (isMobile) {
+          console.log('Automatic first login tour skipped on mobile device');
+          return;
+        }
+        
         // Get user's current language from localStorage
         const savedLanguage = localStorage.getItem("screenTrade:language") as "en" | "pt" | "es" || "pt";
         
