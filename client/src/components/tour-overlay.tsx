@@ -5,11 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useTour } from '@/contexts/tour-context';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export function TourOverlay() {
   const { isActive, currentStep, steps, nextStep, prevStep, endTour, getCurrentStep } = useTour();
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
   const [highlightStyle, setHighlightStyle] = useState<React.CSSProperties>({});
+  const isMobile = useIsMobile();
 
   const step = getCurrentStep();
 
@@ -85,42 +87,58 @@ export function TourOverlay() {
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const tooltipWidth = 400; // max-width defined in style
-    const tooltipHeight = 200; // estimated height
-    const margin = 20;
+    const tooltipWidth = isMobile ? Math.min(viewportWidth - 24, 270) : 400; // smaller width for mobile
+    const tooltipHeight = isMobile ? 220 : 200; // reduced height on mobile
+    const margin = isMobile ? 8 : 20; // very small margins on mobile
     
     let position = step.position || 'bottom';
     let top = 0;
     let left = 0;
     let transform = '';
     
-    // Calculate initial position based on preferred position
-    switch (position) {
-      case 'top':
-        top = rect.top - margin;
-        left = rect.left + rect.width / 2;
+    // Force bottom position for mobile to avoid clipping
+    if (isMobile) {
+      position = 'bottom';
+      // Center horizontally with safe positioning
+      top = Math.min(rect.bottom + margin, viewportHeight - tooltipHeight - margin);
+      left = viewportWidth / 2;
+      transform = 'translate(-50%, 0%)';
+      
+      // If bottom doesn't fit, try top
+      if (top + tooltipHeight > viewportHeight - margin) {
+        position = 'top';
+        top = Math.max(rect.top - margin, margin + tooltipHeight);
         transform = 'translate(-50%, -100%)';
-        break;
-      case 'bottom':
-        top = rect.bottom + margin;
-        left = rect.left + rect.width / 2;
-        transform = 'translate(-50%, 0%)';
-        break;
-      case 'left':
-        top = rect.top + rect.height / 2;
-        left = rect.left - margin;
-        transform = 'translate(-100%, -50%)';
-        break;
-      case 'right':
-        top = rect.top + rect.height / 2;
-        left = rect.right + margin;
-        transform = 'translate(0%, -50%)';
-        break;
-      default:
-        top = rect.bottom + margin;
-        left = rect.left + rect.width / 2;
-        transform = 'translate(-50%, 0%)';
-        break;
+      }
+    } else {
+      // Desktop positioning logic
+      switch (position) {
+        case 'top':
+          top = rect.top - margin;
+          left = rect.left + rect.width / 2;
+          transform = 'translate(-50%, -100%)';
+          break;
+        case 'bottom':
+          top = rect.bottom + margin;
+          left = rect.left + rect.width / 2;
+          transform = 'translate(-50%, 0%)';
+          break;
+        case 'left':
+          top = rect.top + rect.height / 2;
+          left = rect.left - margin;
+          transform = 'translate(-100%, -50%)';
+          break;
+        case 'right':
+          top = rect.top + rect.height / 2;
+          left = rect.right + margin;
+          transform = 'translate(0%, -50%)';
+          break;
+        default:
+          top = rect.bottom + margin;
+          left = rect.left + rect.width / 2;
+          transform = 'translate(-50%, 0%)';
+          break;
+      }
     }
     
     // Check if tooltip would go outside viewport and adjust
@@ -215,13 +233,15 @@ export function TourOverlay() {
           style={{
             position: 'fixed',
             zIndex: 9999,
-            maxWidth: '400px',
+            maxWidth: isMobile ? `${Math.min(window.innerWidth - 24, 270)}px` : '400px',
+            minWidth: isMobile ? '250px' : '320px',
+            width: isMobile ? `${Math.min(window.innerWidth - 24, 270)}px` : 'auto',
             ...getTooltipPosition()
           }}
           className="pointer-events-auto"
         >
           <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className="p-4">
+            <CardContent className={`${isMobile ? 'p-4' : 'p-4'}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -234,36 +254,36 @@ export function TourOverlay() {
                   variant="ghost"
                   size="sm"
                   onClick={endTour}
-                  className="h-6 w-6 p-0 hover:bg-red-500/20"
+                  className={`${isMobile ? 'h-6 w-6' : 'h-6 w-6'} p-0 hover:bg-red-500/20`}
                 >
-                  <X className="w-3 h-3" />
+                  <X className={`${isMobile ? 'w-3 h-3' : 'w-3 h-3'}`} />
                 </Button>
               </div>
 
               {/* Content */}
-              <div className="mb-4">
-                <h3 className="font-semibold text-white mb-2">{step.title}</h3>
-                <p className="text-sm text-gray-300 leading-relaxed">{step.content}</p>
+              <div className={`${isMobile ? 'mb-4' : 'mb-4'}`}>
+                <h3 className={`font-semibold text-white mb-2 ${isMobile ? 'text-sm font-bold' : 'text-sm'}`}>{step.title}</h3>
+                <p className={`text-gray-300 leading-snug ${isMobile ? 'text-xs' : 'text-sm'}`}>{step.content}</p>
               </div>
 
               {/* Navigation */}
               <div className="flex justify-between items-center">
                 <Button
                   variant="outline"
-                  size="sm"
+                  size={isMobile ? "sm" : "sm"}
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className="flex items-center gap-1"
+                  className={`flex items-center gap-1 ${isMobile ? 'h-8 px-2 text-xs' : ''}`}
                 >
-                  <ChevronLeft className="w-3 h-3" />
-                  Anterior
+                  <ChevronLeft className={`${isMobile ? 'w-3 h-3' : 'w-3 h-3'}`} />
+                  <span className={isMobile ? 'text-xs' : 'text-xs'}>Anterior</span>
                 </Button>
 
-                <div className="flex gap-1">
+                <div className={`flex ${isMobile ? 'gap-1.5' : 'gap-1'}`}>
                   {steps.map((_, index) => (
                     <div
                       key={index}
-                      className={`w-2 h-2 rounded-full transition-colors ${
+                      className={`${isMobile ? 'w-2.5 h-2.5' : 'w-2 h-2'} rounded-full transition-colors ${
                         index === currentStep ? 'bg-primary' : 'bg-gray-600'
                       }`}
                     />
@@ -271,12 +291,14 @@ export function TourOverlay() {
                 </div>
 
                 <Button
-                  size="sm"
+                  size={isMobile ? "sm" : "sm"}
                   onClick={nextStep}
-                  className="flex items-center gap-1"
+                  className={`flex items-center gap-1 ${isMobile ? 'h-8 px-2 text-xs' : ''}`}
                 >
-                  {currentStep === steps.length - 1 ? 'Finalizar' : 'Próximo'}
-                  <ChevronRight className="w-3 h-3" />
+                  <span className={isMobile ? 'text-xs' : 'text-xs'}>
+                    {currentStep === steps.length - 1 ? 'Finalizar' : 'Próximo'}
+                  </span>
+                  <ChevronRight className={`${isMobile ? 'w-3 h-3' : 'w-3 h-3'}`} />
                 </Button>
               </div>
             </CardContent>

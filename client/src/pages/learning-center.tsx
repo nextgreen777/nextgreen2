@@ -22,7 +22,16 @@ export default function LearningCenter() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
-  const { startTour } = useTour();
+  
+  // Safely get tour context - add fallback to prevent crashes
+  let startTour: ((steps: any[], onComplete?: () => void) => void) | null = null;
+  try {
+    const tourContext = useTour();
+    startTour = tourContext.startTour;
+  } catch (error) {
+    console.warn('TourProvider not available:', error);
+    startTour = null;
+  }
   const [selectedCourse, setSelectedCourse] = useState<MiniCourse | null>(null);
 
   if (!user) {
@@ -56,6 +65,15 @@ export default function LearningCenter() {
   }
 
   const handleStartPlatformTour = () => {
+    if (!startTour) {
+      toast({
+        title: "❌ Erro",
+        description: "Sistema de tour não disponível. Tente recarregar a página.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     // Start the platform tour and mark course as completed when it ends
     startTour(PLATFORM_TOUR_STEPS, () => {
       // This callback runs when the tour completes
