@@ -207,7 +207,7 @@ export default function Dashboard() {
         <div className="surface-1 px-4 lg:px-6 py-4 border-b border-gray-700">
           <div className="flex items-center justify-between">
             <h1 className="text-xl lg:text-2xl font-bold ml-12 lg:ml-16" data-testid="text-page-title">{t("nav.dashboard")}</h1>
-            <div className="hidden lg:flex items-center space-x-4">
+            <div className="flex items-center space-x-4">
               <LanguageSwitcher />
             </div>
           </div>
