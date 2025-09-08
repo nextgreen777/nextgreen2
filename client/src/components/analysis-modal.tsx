@@ -163,9 +163,12 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
           <div className="space-y-4 sm:space-y-6">
             {/* Signal Header */}
             <div className="text-center space-y-3 sm:space-y-4">
-              <div className={`inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full ${getSignalColor(analysis.signal)}`}>
-                {getSignalIcon(analysis.signal)}
-                <span className="font-bold text-base sm:text-lg text-white">{analysis.signal}</span>
+              <div className="space-y-2">
+                <div className={`inline-flex items-center gap-2 px-4 py-2 sm:px-6 sm:py-3 rounded-full ${getSignalColor(analysis.signal)}`}>
+                  {getSignalIcon(analysis.signal)}
+                  <span className="font-bold text-base sm:text-lg text-white">{analysis.signal}</span>
+                </div>
+                <div className="text-yellow-400 font-bold text-sm">1M</div>
               </div>
               <div className="text-xs sm:text-sm text-gray-400">
                 Confiança: {analysis.signalConfidence}%
