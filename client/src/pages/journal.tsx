@@ -161,16 +161,6 @@ export default function Journal() {
       const investment = parseFloat(trade.investmentAmount || "0");
       const result = parseFloat(trade.result || "0");
       
-      // Debug apenas para trades com perda
-      if (result < 0) {
-        console.log('💔 LOSS processado:', {
-          asset: trade.asset,
-          outcome: trade.outcome,
-          investment,
-          result,
-          date: dayKey
-        });
-      }
       
       dayData.totalInvestment += investment;
       dayData.totalProfit += result;
@@ -239,13 +229,6 @@ export default function Journal() {
       if (cumulativeProfit < 0 && investmentLossRatio > 0.5) {
         // Para grandes perdas: mostrar apenas o prejuízo (como sugerido pelo usuário)
         lucroMaisInvestimento = cumulativeProfit;
-        console.log('🔴 Prejuízo significativo detectado:', {
-          date: formattedDate,
-          investmentLossRatio: (investmentLossRatio * 100).toFixed(1) + '%',
-          cumulativeProfit,
-          cumulativeInvestment,
-          lucroMaisInvestimento
-        });
       } else {
         // Cálculo normal: lucro + investimento
         lucroMaisInvestimento = cumulativeProfit + cumulativeInvestment;
@@ -570,12 +553,20 @@ export default function Journal() {
                             allowDataOverflow={false}
                           />
                           <Tooltip 
-                            formatter={(value: number, name: string) => {
+                            formatter={(value: number, name: string, payload: any) => {
                               if (chartFilter === 'ambos') {
-                                return [
-                                  `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-                                  name === 'investimento' ? 'Investimento Acumulado' : 'Lucro + Investimento'
-                                ];
+                                // Ordenar: Lucro + Investimento primeiro, depois Investimento Acumulado
+                                if (name === 'lucroMaisInvestimento') {
+                                  return [
+                                    `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                                    'Lucro + Investimento'
+                                  ];
+                                } else {
+                                  return [
+                                    `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
+                                    'Investimento Acumulado'
+                                  ];
+                                }
                               }
                               return [
                                 `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
@@ -600,7 +591,7 @@ export default function Journal() {
                               }
                               return label;
                             }}
-                            labelStyle={{ color: '#000' }}
+                            labelStyle={{ color: '#FFFFFF' }}
                             contentStyle={{ 
                               backgroundColor: '#1F2937', 
                               border: '1px solid #374151',
@@ -610,14 +601,7 @@ export default function Journal() {
                           />
                           {chartFilter === 'ambos' ? (
                             <>
-                              <Area 
-                                type="monotone" 
-                                dataKey="investimento" 
-                                stroke="#3B82F6" 
-                                strokeWidth={2}
-                                fill="url(#colorInvestimento)"
-                                dot={false}
-                              />
+                              {/* Lucro + Investimento primeiro para aparecer acima no tooltip */}
                               <Area 
                                 type="monotone" 
                                 dataKey="lucroMaisInvestimento" 
@@ -631,6 +615,15 @@ export default function Journal() {
                                   const hasNegativeValues = chartData.some(d => d.lucroMaisInvestimento < 0);
                                   return hasNegativeValues ? "url(#colorLucroNegativo)" : "url(#colorLucro)";
                                 })()}
+                                dot={false}
+                              />
+                              {/* Investimento Acumulado depois para aparecer abaixo no tooltip */}
+                              <Area 
+                                type="monotone" 
+                                dataKey="investimento" 
+                                stroke="#3B82F6" 
+                                strokeWidth={2}
+                                fill="url(#colorInvestimento)"
                                 dot={false}
                               />
                             </>
