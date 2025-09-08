@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { useLocation } from 'wouter';
+import { TourOverlay } from '@/components/tour-overlay';
 
 export interface TourStep {
   id: string;
@@ -106,6 +107,7 @@ export function TourProvider({ children }: TourProviderProps) {
   return (
     <TourContext.Provider value={value}>
       {children}
+      <TourOverlay />
     </TourContext.Provider>
   );
 }

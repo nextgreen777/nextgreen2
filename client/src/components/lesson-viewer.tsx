@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ArrowLeft, CheckCircle, ChevronLeft, ChevronRight, Award, AlertCircle } from "lucide-react";
+import { ArrowLeft, CheckCircle, ChevronLeft, ChevronRight, Award, AlertCircle, Play } from "lucide-react";
+import { useTour } from "@/contexts/tour-context";
+import { PLATFORM_TOUR_STEPS } from "@/lib/tour-steps";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +39,7 @@ export function LessonViewer({
   const [quizCompleted, setQuizCompleted] = useState(false);
   const [showExplanation, setShowExplanation] = useState(false);
   const { toast } = useToast();
+  const { startTour } = useTour();
 
   const progress = (lessonNumber / totalLessons) * 100;
 
@@ -48,6 +51,15 @@ export function LessonViewer({
         description: `Você terminou "${lesson.title}"`,
       });
     }
+  };
+
+  const handleStartTour = () => {
+    startTour(PLATFORM_TOUR_STEPS);
+    handleCompleteLesson(); // Auto-complete the lesson when starting the tour
+    toast({
+      title: "🚀 Tour Iniciado!",
+      description: "Siga as instruções para explorar a plataforma",
+    });
   };
 
   const handleQuizSubmit = () => {
@@ -170,6 +182,52 @@ export function LessonViewer({
           </div>
         </CardContent>
       </Card>
+
+      {/* Interactive Tour Section */}
+      {lesson.type === 'interactive' && lesson.id === 'platform-intro' && (
+        <Card className="mb-6 border border-blue-500/30 bg-gradient-to-r from-blue-500/10 to-purple-500/10">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-3 mb-4">
+              <Play className="w-6 h-6 text-blue-400" />
+              <h3 className="text-lg font-semibold text-white">Tour Interativo da Plataforma</h3>
+            </div>
+            
+            <p className="mb-6 text-gray-300 leading-relaxed">
+              Agora vamos fazer um tour completo pela plataforma! Você será guiado passo a passo através de todas as funcionalidades em tempo real. 
+              Durante o tour, você visitará todas as páginas principais e aprenderá como usar cada recurso.
+            </p>
+            
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div className="flex items-center gap-2 text-sm text-gray-400">
+                <span className="w-2 h-2 bg-blue-400 rounded-full"></span>
+                Dashboard e estatísticas
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-400">
+                <span className="w-2 h-2 bg-green-400 rounded-full"></span>
+                Análise de swing trading
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-400">
+                <span className="w-2 h-2 bg-yellow-400 rounded-full"></span>
+                Revisão de trades
+              </div>
+              <div className="flex items-center gap-2 text-sm text-gray-400">
+                <span className="w-2 h-2 bg-purple-400 rounded-full"></span>
+                Análise de scalping
+              </div>
+            </div>
+            
+            <Button 
+              onClick={handleStartTour}
+              size="lg"
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium"
+              data-testid="button-start-tour"
+            >
+              <Play className="w-5 h-5 mr-2" />
+              Iniciar Tour Interativo
+            </Button>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Quiz Section */}
       {lesson.quiz && (

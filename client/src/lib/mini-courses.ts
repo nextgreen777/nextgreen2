@@ -74,7 +74,7 @@ A plataforma NEXTGREEN é sua ferramenta completa para análise de trading com I
 ## Navegação Básica
 Use a barra lateral esquerda para acessar todas as funcionalidades. Cada seção foi projetada para ser intuitiva e fácil de usar.`,
         duration: '5 min',
-        type: 'text'
+        type: 'interactive'
       },
       {
         id: 'upload-analysis',

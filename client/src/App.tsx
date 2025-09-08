@@ -8,6 +8,7 @@ import { LanguageProvider } from "./hooks/use-language";
 import { useMetaPixel } from "./hooks/useMetaPixel";
 import { useRoutePersistence } from "./hooks/use-route-persistence";
 import { useEffect } from "react";
+import { TourProvider } from "./contexts/tour-context";
 
 import Landing from "@/pages/landing";
 import Dashboard from "@/pages/dashboard";
@@ -78,10 +79,12 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <LanguageProvider>
-          <TooltipProvider>
-            <Toaster />
-            <AppContent />
-          </TooltipProvider>
+          <TourProvider>
+            <TooltipProvider>
+              <Toaster />
+              <AppContent />
+            </TooltipProvider>
+          </TourProvider>
         </LanguageProvider>
       </AuthProvider>
     </QueryClientProvider>
