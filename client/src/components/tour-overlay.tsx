@@ -130,7 +130,7 @@ export function TourOverlay() {
 
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const viewportHeigFht = window.innerHeight;
+    const viewportHeight = window.innerHeight;
     const margin = isMobile ? 16 : 20;
     const tooltipWidth = isMobile ? viewportWidth - margin * 2 : 400; // Force full safe width on mobile
     const tooltipHeight = isMobile ? 180 : 200;
@@ -278,7 +278,7 @@ export function TourOverlay() {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: "easeInOut" }}
-          className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/85 to-black/90 pointer-events-auto backdrop-blur-sm"
+          className="absolute inset-0 pointer-events-none"
           style={{ zIndex: 9997 }}
         />
 
