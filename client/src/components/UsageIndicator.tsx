@@ -46,8 +46,12 @@ export function UsageIndicator() {
     return null;
   }
 
-  const usagePercentage = (usage.requestsUsed / usage.requestLimit) * 100;
-  const remainingRequests = usage.requestLimit - usage.requestsUsed;
+  // Ensure numbers are properly parsed
+  const requestsUsed = Number(usage.requestsUsed) || 0;
+  const requestLimit = Number(usage.requestLimit) || 0;
+  
+  const usagePercentage = (requestsUsed / requestLimit) * 100;
+  const remainingRequests = requestLimit - requestsUsed;
 
   const getStatusColor = () => {
     if (usagePercentage >= 90) return "text-red-500";
@@ -74,7 +78,7 @@ export function UsageIndicator() {
           <span className="text-muted-foreground">Requisições</span>
           <span className={`flex items-center gap-1 ${getStatusColor()}`}>
             {getStatusIcon()}
-            {usage.requestsUsed} / {usage.requestLimit}
+            {requestsUsed} / {requestLimit}
           </span>
         </div>
         
