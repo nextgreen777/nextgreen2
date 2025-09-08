@@ -174,7 +174,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
 
             {/* Pattern & Trend */}
             <div className="bg-gray-800 rounded-lg p-3 sm:p-4 space-y-3">
-              <h4 className="font-semibold text-sm sm:text-base text-white">Análise Técnica</h4>
+              <h4 className="font-semibold text-sm sm:text-base text-white">De acordo com o grafico:</h4>
               
               <div className="space-y-2">
                 <div className="flex justify-between items-center">
