@@ -20,11 +20,11 @@ export function TourOverlay() {
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
   const [highlightStyle, setHighlightStyle] = useState<React.CSSProperties>({});
   const isMobile = useIsMobile();
-  
+
   // Enhanced touch feedback for mobile
-  const handleMobileVibration = (intensity: 'light' | 'medium' = 'light') => {
-    if (isMobile && 'vibrate' in navigator) {
-      const vibrationPattern = intensity === 'light' ? 10 : 25;
+  const handleMobileVibration = (intensity: "light" | "medium" = "light") => {
+    if (isMobile && "vibrate" in navigator) {
+      const vibrationPattern = intensity === "light" ? 10 : 25;
       navigator.vibrate(vibrationPattern);
     }
   };
@@ -79,10 +79,15 @@ export function TourOverlay() {
           setTimeout(findTarget, isMobile ? 200 : 120);
         } else {
           // Element not found and not waiting - log for debugging
-          console.warn(`Tour step ${step.id}: Element not found: ${step.target}`);
+          console.warn(
+            `Tour step ${step.id}: Element not found: ${step.target}`,
+          );
         }
       } catch (error) {
-        console.error(`Tour step ${step.id}: Error finding target element:`, error);
+        console.error(
+          `Tour step ${step.id}: Error finding target element:`,
+          error,
+        );
         // Continue without highlighting if there's an error
       }
     };
@@ -115,17 +120,17 @@ export function TourOverlay() {
 
   // Safety check to prevent rendering issues that could cause black screen
   if (!isActive || !step) return null;
-  
+
   // Extra safety for mobile to prevent rendering while the DOM is still settling
   if (isMobile && !step.id) return null;
 
   const getTooltipPosition = () => {
     if (!targetElement)
-      return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
+      return { top: "50%", left: "0%", transform: "translate(-50%, -50%)" };
 
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
-    const viewportHeight = window.innerHeight;
+    const viewportHeigFht = window.innerHeight;
     const margin = isMobile ? 16 : 20;
     const tooltipWidth = isMobile ? viewportWidth - margin * 2 : 400; // Force full safe width on mobile
     const tooltipHeight = isMobile ? 180 : 200;
@@ -138,7 +143,7 @@ export function TourOverlay() {
         right: margin,
         width: `calc(100% - ${margin * 2}px)`,
         maxWidth: "95%", // Better utilization of mobile space
-        transform: "none", 
+        transform: "none",
         boxSizing: "border-box" as "border-box",
       };
     }
@@ -282,28 +287,28 @@ export function TourOverlay() {
           <>
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ 
-                opacity: [0, 1, 0.8, 1], 
+              animate={{
+                opacity: [0, 1, 0.8, 1],
                 scale: [0.9, 1, 1.02, 1],
               }}
-              transition={{ 
-                duration: 0.8, 
+              transition={{
+                duration: 0.8,
                 ease: "easeOut",
-                times: [0, 0.3, 0.7, 1]
+                times: [0, 0.3, 0.7, 1],
               }}
               style={highlightStyle}
             />
             {/* Pulse ring animation */}
             <motion.div
               initial={{ opacity: 0, scale: 1 }}
-              animate={{ 
-                opacity: [0, 0.6, 0], 
-                scale: [1, 1.08, 1.15] 
+              animate={{
+                opacity: [0, 0.6, 0],
+                scale: [1, 1.08, 1.15],
               }}
-              transition={{ 
-                duration: 2, 
+              transition={{
+                duration: 2,
                 repeat: Infinity,
-                ease: "easeOut"
+                ease: "easeOut",
               }}
               style={{
                 ...highlightStyle,
@@ -316,72 +321,85 @@ export function TourOverlay() {
 
         {/* Tooltip */}
         <motion.div
-          initial={{ 
-            opacity: 0, 
-            y: isMobile ? 30 : 20, 
-            scale: 0.95 
+          initial={{
+            opacity: 0,
+            y: isMobile ? 30 : 20,
+            scale: 0.95,
           }}
-          animate={{ 
-            opacity: 1, 
-            y: 0, 
-            scale: 1 
+          animate={{
+            opacity: 1,
+            y: 0,
+            scale: 1,
           }}
-          exit={{ 
-            opacity: 0, 
-            y: isMobile ? 30 : 20, 
-            scale: 0.95 
+          exit={{
+            opacity: 0,
+            y: isMobile ? 30 : 20,
+            scale: 0.95,
           }}
           transition={{
             duration: 0.5,
             ease: [0.23, 1, 0.32, 1], // Custom easing curve
-            scale: { duration: 0.3 }
+            scale: { duration: 0.3 },
           }}
-          style={{
-            position: "fixed",
-            zIndex: 9999,
-            ...getTooltipPosition(),
-          } as React.CSSProperties}
+          style={
+            {
+              position: "fixed",
+              zIndex: 9999,
+              ...getTooltipPosition(),
+            } as React.CSSProperties
+          }
           className="pointer-events-auto"
         >
-          <Card className={`border border-border/50 bg-gradient-to-br from-background/98 via-background/96 to-background/94 backdrop-blur-md shadow-2xl ${isMobile ? 'rounded-2xl border-2 border-primary/20' : 'rounded-xl'}`}>
-            <CardContent className={`${isMobile ? 'p-4' : 'p-6'}`}>
+          <Card
+            className={`border border-border/50 bg-gradient-to-br from-background/98 via-background/96 to-background/94 backdrop-blur-md shadow-2xl ${isMobile ? "rounded-2xl border-2 border-primary/20" : "rounded-xl"}`}
+          >
+            <CardContent className={`${isMobile ? "p-4" : "p-6"}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <div className={`${isMobile ? 'w-8 h-8' : 'w-6 h-6'} rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center`}>
-                    <MapPin className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'} text-white`} />
+                  <div
+                    className={`${isMobile ? "w-8 h-8" : "w-6 h-6"} rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center`}
+                  >
+                    <MapPin
+                      className={`${isMobile ? "w-4 h-4" : "w-3 h-3"} text-white`}
+                    />
                   </div>
-                  <Badge variant="secondary" className={`bg-primary/20 text-primary border-primary/30 ${isMobile ? 'text-sm px-3 py-1 font-medium' : 'text-xs'}`}>
+                  <Badge
+                    variant="secondary"
+                    className={`bg-primary/20 text-primary border-primary/30 ${isMobile ? "text-sm px-3 py-1 font-medium" : "text-xs"}`}
+                  >
                     {currentStep + 1} de {steps.length}
                   </Badge>
                 </div>
                 <motion.button
                   onClick={() => {
-                    handleMobileVibration('medium');
+                    handleMobileVibration("medium");
                     endTour();
                   }}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`${isMobile ? 'h-9 w-9' : 'h-7 w-7'} rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 flex items-center justify-center transition-all duration-200 flex-shrink-0 group`}
+                  className={`${isMobile ? "h-9 w-9" : "h-7 w-7"} rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 flex items-center justify-center transition-all duration-200 flex-shrink-0 group`}
                 >
-                  <X className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'} text-red-400 group-hover:text-red-300`} />
+                  <X
+                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"} text-red-400 group-hover:text-red-300`}
+                  />
                 </motion.button>
               </div>
 
               {/* Content */}
-              <motion.div 
+              <motion.div
                 className={`${isMobile ? "mb-5" : "mb-4"}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2, duration: 0.3 }}
               >
                 <h3
-                  className={`font-bold text-transparent bg-gradient-to-r from-white to-gray-200 bg-clip-text mb-3 ${isMobile ? 'text-lg leading-tight' : 'text-base'}`}
+                  className={`font-bold text-transparent bg-gradient-to-r from-white to-gray-200 bg-clip-text mb-3 ${isMobile ? "text-lg leading-tight" : "text-base"}`}
                 >
                   {step.title}
                 </h3>
                 <p
-                  className={`text-gray-300 ${isMobile ? 'text-base leading-relaxed font-medium' : 'text-sm leading-relaxed'}`}
+                  className={`text-gray-300 ${isMobile ? "text-base leading-relaxed font-medium" : "text-sm leading-relaxed"}`}
                 >
                   {step.content}
                 </p>
@@ -389,7 +407,7 @@ export function TourOverlay() {
 
               {/* Navigation */}
               <motion.div
-                className={`flex justify-between items-center ${isMobile ? 'mt-4 gap-2' : 'mt-4'}`}
+                className={`flex justify-between items-center ${isMobile ? "mt-4 gap-2" : "mt-4"}`}
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.3, duration: 0.3 }}
@@ -397,39 +415,50 @@ export function TourOverlay() {
                 <motion.button
                   onClick={() => {
                     if (currentStep > 0) {
-                      handleMobileVibration('light');
+                      handleMobileVibration("light");
                       prevStep();
                     }
                   }}
                   disabled={currentStep === 0}
                   whileHover={{ scale: currentStep === 0 ? 1 : 1.05 }}
                   whileTap={{ scale: currentStep === 0 ? 1 : 0.95 }}
-                  className={`flex items-center gap-2 ${isMobile ? 'h-10 px-4 min-w-[80px]' : 'h-8 px-3'} rounded-full border transition-all duration-200 font-medium ${
-                    currentStep === 0 
-                      ? 'border-gray-600 text-gray-500 bg-gray-800/50 cursor-not-allowed' 
-                      : 'border-gray-500 text-gray-300 bg-gray-800/70 hover:bg-gray-700/70 hover:border-gray-400'
+                  className={`flex items-center gap-2 ${isMobile ? "h-10 px-4 min-w-[80px]" : "h-8 px-3"} rounded-full border transition-all duration-200 font-medium ${
+                    currentStep === 0
+                      ? "border-gray-600 text-gray-500 bg-gray-800/50 cursor-not-allowed"
+                      : "border-gray-500 text-gray-300 bg-gray-800/70 hover:bg-gray-700/70 hover:border-gray-400"
                   }`}
                 >
-                  <ChevronLeft className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'}`} />
-                  <span className={`${isMobile ? 'text-sm' : 'text-xs'}`}>{isMobile ? 'Anterior' : 'Anterior'}</span>
+                  <ChevronLeft
+                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
+                  />
+                  <span className={`${isMobile ? "text-sm" : "text-xs"}`}>
+                    {isMobile ? "Anterior" : "Anterior"}
+                  </span>
                 </motion.button>
 
-                <div className={`flex ${isMobile ? 'gap-2 justify-center' : 'gap-1 justify-center'} items-center`}>
+                <div
+                  className={`flex ${isMobile ? "gap-2 justify-center" : "gap-1 justify-center"} items-center`}
+                >
                   {steps.map((_, index) => (
                     <motion.div
                       key={index}
                       initial={{ scale: 0.5 }}
-                      animate={{ 
+                      animate={{
                         scale: index === currentStep ? 1.2 : 1,
-                        backgroundColor: index === currentStep ? '#3B82F6' : index < currentStep ? '#10B981' : '#6B7280'
+                        backgroundColor:
+                          index === currentStep
+                            ? "#3B82F6"
+                            : index < currentStep
+                              ? "#10B981"
+                              : "#6B7280",
                       }}
                       transition={{ duration: 0.3, ease: "easeOut" }}
-                      className={`${isMobile ? 'w-3 h-3' : 'w-2 h-2'} rounded-full transition-all duration-300 ${
-                        index === currentStep 
-                          ? 'ring-2 ring-primary/30 shadow-lg shadow-primary/20' 
+                      className={`${isMobile ? "w-1 h-1" : "w-4 h-4"} rounded-full transition-all duration-300 ${
+                        index === currentStep
+                          ? "ring-2 ring-primary/30 shadow-lg shadow-primary/20"
                           : index < currentStep
-                          ? 'bg-green-500'
-                          : 'bg-gray-600'
+                            ? "bg-green-500"
+                            : "bg-gray-600"
                       }`}
                     />
                   ))}
@@ -437,19 +466,25 @@ export function TourOverlay() {
 
                 <motion.button
                   onClick={() => {
-                    handleMobileVibration('light');
+                    handleMobileVibration("light");
                     nextStep();
                   }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
-                  className={`flex items-center gap-2 ${isMobile ? 'h-10 px-4 min-w-[80px]' : 'h-8 px-3'} rounded-full bg-gradient-to-r from-primary to-blue-600 text-white font-medium transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-primary/25`}
+                  className={`flex items-center gap-2 ${isMobile ? "h-15 px-0 min-w-[80px]" : "h-8 px-3"} rounded-full bg-gradient-to-r from-primary to-blue-600 text-white font-medium transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-primary/25`}
                 >
-                  <span className={`${isMobile ? 'text-sm' : 'text-xs'}`}>
+                  <span className={`${isMobile ? "text-sm" : "text-xs"}`}>
                     {currentStep === steps.length - 1
-                      ? (isMobile ? "Finalizar" : "Finalizar")
-                      : (isMobile ? "Próximo" : "Próximo")}
+                      ? isMobile
+                        ? "Finalizar"
+                        : "Finalizar"
+                      : isMobile
+                        ? "Próximo"
+                        : "Próximo"}
                   </span>
-                  <ChevronRight className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'}`} />
+                  <ChevronRight
+                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
+                  />
                 </motion.button>
               </motion.div>
             </CardContent>
