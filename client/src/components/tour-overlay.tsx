@@ -98,8 +98,9 @@ export function TourOverlay() {
     
     // Simplified mobile positioning - always safe and visible
     if (isMobile) {
-      // Position more to the left on mobile for better visibility
-      left = Math.min(viewportWidth * 0.4, tooltipWidth / 2 + margin);
+      // Force position to left side for mobile - no centering
+      left = margin; // Start from left edge + margin
+      transform = 'translate(0%, 0%)'; // No centering transform
       
       // For mobile, prefer fixed positioning in safe areas
       const safeAreaTop = Math.max(margin, 60); // avoid notch/status bar  
@@ -110,29 +111,17 @@ export function TourOverlay() {
         // Bottom position works
         position = 'bottom';
         top = rect.bottom + margin;
-        transform = 'translate(-50%, 0%)';
       } else if (rect.top - margin - tooltipHeight >= safeAreaTop) {
         // Top position works
         position = 'top';
         top = rect.top - margin;
-        transform = 'translate(-50%, -100%)';
+        transform = 'translate(0%, -100%)'; // No horizontal centering
       } else {
-        // Neither works, center vertically in safe area
-        position = 'center';
+        // Neither works, center vertically in safe area but keep left position
+        position = 'bottom'; // Use valid position type
         top = safeAreaTop + (safeAreaBottom - safeAreaTop - tooltipHeight) / 2;
-        transform = 'translate(-50%, 0%)';
+        transform = 'translate(0%, 0%)';
       }
-      
-      // Debug log
-      console.log('Mobile positioning:', { 
-        position, 
-        top, 
-        left, 
-        transform, 
-        tooltipHeight, 
-        viewportHeight, 
-        targetRect: rect 
-      });
     } else {
       // Desktop positioning logic
       switch (position) {
