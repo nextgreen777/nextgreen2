@@ -95,34 +95,34 @@ export function LessonViewer({
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
       transition={{ duration: 0.3 }}
-      className="max-w-4xl mx-auto"
+      className="max-w-4xl mx-auto px-2 lg:px-0"
     >
       {/* Header */}
-      <div className="mb-6">
+      <div className="mb-4 lg:mb-6">
         <Button
           variant="ghost"
           onClick={onBack}
-          className="mb-4 text-gray-400 hover:text-white"
+          className="mb-3 lg:mb-4 text-gray-400 hover:text-white text-sm lg:text-base"
           data-testid="button-back-to-course"
         >
           <ArrowLeft className="w-4 h-4 mr-2" />
           Voltar para o Curso
         </Button>
 
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-3 lg:mb-4">
           <div>
-            <p className="text-sm text-gray-400 mb-1">{courseTitle}</p>
-            <h1 className="text-2xl font-bold" data-testid="text-lesson-title">
+            <p className="text-xs lg:text-sm text-gray-400 mb-1">{courseTitle}</p>
+            <h1 className="text-lg lg:text-2xl font-bold" data-testid="text-lesson-title">
               {lesson.title}
             </h1>
           </div>
           
-          <div className="text-right">
-            <p className="text-sm text-gray-400">
+          <div className="text-left lg:text-right mt-2 lg:mt-0">
+            <p className="text-xs lg:text-sm text-gray-400">
               Lição {lessonNumber} de {totalLessons}
             </p>
             {isCompleted && (
-              <Badge variant="default" className="bg-green-500/20 text-green-400 mt-1">
+              <Badge variant="default" className="bg-green-500/20 text-green-400 mt-1 text-xs lg:text-sm">
                 <CheckCircle className="w-3 h-3 mr-1" />
                 Concluída
               </Badge>
@@ -131,23 +131,23 @@ export function LessonViewer({
         </div>
 
         {/* Progress Bar */}
-        <div className="mb-6">
+        <div className="mb-4 lg:mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-400">Progresso da Lição</span>
-            <span className="text-sm font-medium">{Math.round(progress)}%</span>
+            <span className="text-xs lg:text-sm text-gray-400">Progresso da Lição</span>
+            <span className="text-xs lg:text-sm font-medium">{Math.round(progress)}%</span>
           </div>
           <Progress value={progress} className="h-2" />
         </div>
 
         {/* Lesson Meta */}
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-2 lg:gap-4 mb-4 lg:mb-6 flex-wrap">
           <Badge variant="outline" className="text-xs">
             {lesson.type === 'text' && 'Leitura'}
             {lesson.type === 'video' && 'Vídeo'}
             {lesson.type === 'interactive' && 'Interativo'}
           </Badge>
           
-          <div className="text-sm text-gray-400">
+          <div className="text-xs lg:text-sm text-gray-400">
             ⏱️ {lesson.duration}
           </div>
           
@@ -160,15 +160,15 @@ export function LessonViewer({
       </div>
 
       {/* Content */}
-      <Card className="mb-6 border border-border">
-        <CardContent className="p-6 lg:p-8">
+      <Card className="mb-4 lg:mb-6 border border-border">
+        <CardContent className="p-4 lg:p-6 xl:p-8">
           <div className="prose prose-invert max-w-none">
             <ReactMarkdown
               components={{
-                h1: ({ children }) => <h1 className="text-3xl font-bold mb-6 text-white">{children}</h1>,
-                h2: ({ children }) => <h2 className="text-2xl font-semibold mt-8 mb-4 text-white">{children}</h2>,
-                h3: ({ children }) => <h3 className="text-xl font-semibold mt-6 mb-3 text-white">{children}</h3>,
-                p: ({ children }) => <p className="mb-4 text-gray-300 leading-relaxed">{children}</p>,
+                h1: ({ children }) => <h1 className="text-xl lg:text-3xl font-bold mb-4 lg:mb-6 text-white">{children}</h1>,
+                h2: ({ children }) => <h2 className="text-lg lg:text-2xl font-semibold mt-6 lg:mt-8 mb-3 lg:mb-4 text-white">{children}</h2>,
+                h3: ({ children }) => <h3 className="text-base lg:text-xl font-semibold mt-4 lg:mt-6 mb-2 lg:mb-3 text-white">{children}</h3>,
+                p: ({ children }) => <p className="mb-3 lg:mb-4 text-sm lg:text-base text-gray-300 leading-relaxed">{children}</p>,
                 ul: ({ children }) => <ul className="mb-4 space-y-2">{children}</ul>,
                 li: ({ children }) => <li className="text-gray-300 ml-4">{children}</li>,
                 strong: ({ children }) => <strong className="text-white font-semibold">{children}</strong>,
@@ -303,23 +303,25 @@ export function LessonViewer({
       )}
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 lg:gap-0">
         <Button
           variant="outline"
           onClick={onPrev}
           disabled={!onPrev}
           data-testid="button-prev-lesson"
+          className="w-full lg:w-auto"
         >
           <ChevronLeft className="w-4 h-4 mr-1" />
           Anterior
         </Button>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col lg:flex-row items-stretch lg:items-center gap-2 lg:gap-3">
           {!isCompleted && (
             <Button
               onClick={handleCompleteLesson}
               variant="default"
               data-testid="button-complete-lesson"
+              className="w-full lg:w-auto text-sm lg:text-base"
             >
               <Award className="w-4 h-4 mr-2" />
               Marcar como Concluída
@@ -330,6 +332,7 @@ export function LessonViewer({
             onClick={onNext}
             disabled={!onNext}
             data-testid="button-next-lesson"
+            className="w-full lg:w-auto"
           >
             Próxima
             <ChevronRight className="w-4 h-4 ml-1" />
