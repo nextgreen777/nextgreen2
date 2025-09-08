@@ -168,7 +168,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
                   {getSignalIcon(analysis.signal)}
                   <span className="font-bold text-base sm:text-lg text-white">{analysis.signal}</span>
                 </div>
-                <div className="text-yellow-400 font-bold text-sm">1M</div>
+                <div className="font-bold text-sm text-[#e6e6e6]">Tempo de Expiração: 1MIN</div>
               </div>
               <div className="text-xs sm:text-sm text-gray-400">
                 Confiança: {analysis.signalConfidence}%
