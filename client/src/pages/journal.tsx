@@ -40,6 +40,17 @@ export default function Journal() {
   const { data: trades = [], isLoading } = useQuery<TradeJournal[]>({
     queryKey: ["/api/journal", user.id],
     enabled: !!user,
+    retry: false, // Don't retry on 403 errors
+    meta: {
+      errorHandler: (error: any) => {
+        if (error?.response?.status === 403) {
+          // Silently handle 403 errors for free users
+          console.info('Journal access requires paid plan');
+          return [];
+        }
+        throw error;
+      },
+    },
   });
 
   const deleteTradeJournal = useMutation({
