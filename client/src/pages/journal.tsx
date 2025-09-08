@@ -215,12 +215,24 @@ export default function Journal() {
           break;
       }
       
+      const lucroMaisInvestimento = cumulativeProfit + cumulativeInvestment;
+      
+      // Debug para verificar valores negativos
+      if (lucroMaisInvestimento < 0) {
+        console.log('🔍 Valor negativo encontrado:', {
+          date: formattedDate,
+          cumulativeProfit,
+          cumulativeInvestment,
+          lucroMaisInvestimento
+        });
+      }
+      
       return {
         date: formattedDate,
         fullDate: getLocalDateString(dayData.date), // Keep full date for tooltip
         investimento: cumulativeInvestment,
         lucro: cumulativeProfit,
-        lucroMaisInvestimento: cumulativeProfit + cumulativeInvestment, // For ratio calculation
+        lucroMaisInvestimento: lucroMaisInvestimento, // For ratio calculation
         dayIndex: index + 1,
         tradesCount: dayData.tradeCount // For tooltip info
       };
@@ -526,6 +538,8 @@ export default function Journal() {
                             axisLine={false}
                             tickLine={false}
                             tickFormatter={(value) => `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0 })}`}
+                            domain={['dataMin', 'dataMax']}
+                            allowDataOverflow={false}
                           />
                           <Tooltip 
                             formatter={(value: number, name: string) => {
