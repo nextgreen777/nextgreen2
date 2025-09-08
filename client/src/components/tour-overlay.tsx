@@ -108,6 +108,9 @@ export function TourOverlay() {
         transform: "translateX(-50%)",
         width: `calc(100% - ${margin * 2}px)`,
         maxWidth: "400px",
+        minWidth: "280px", // força largura mínima
+        margin: 0, // remove qualquer margin herdada
+        boxSizing: "border-box", // garante cálculo correto da width
       };
     }
 
