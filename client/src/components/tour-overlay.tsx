@@ -108,7 +108,6 @@ export function TourOverlay() {
         transform: "translateX(-50%)",
         width: `calc(100% - ${margin * 2}px)`,
         maxWidth: "400px",
-        right: margin, // garante que nunca passe da tela
       };
     }
 
@@ -345,26 +344,26 @@ export function TourOverlay() {
             </CardContent>
           </Card>
 
-          {/* Arrow pointing to element */}
-          {targetElement && step.position === "top" && (
+          {/* Arrow pointing to element - Desktop only */}
+          {!isMobile && targetElement && step.position === "top" && (
             <div
               className="absolute top-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-border"
               style={{ marginTop: "-1px" }}
             />
           )}
-          {targetElement && step.position === "bottom" && (
+          {!isMobile && targetElement && step.position === "bottom" && (
             <div
               className="absolute bottom-full left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-b-8 border-l-transparent border-r-transparent border-b-border"
               style={{ marginBottom: "-1px" }}
             />
           )}
-          {targetElement && step.position === "left" && (
+          {!isMobile && targetElement && step.position === "left" && (
             <div
               className="absolute left-full top-1/2 transform -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-l-8 border-t-transparent border-b-transparent border-l-border"
               style={{ marginLeft: "-1px" }}
             />
           )}
-          {targetElement && step.position === "right" && (
+          {!isMobile && targetElement && step.position === "right" && (
             <div
               className="absolute right-full top-1/2 transform -translate-y-1/2 w-0 h-0 border-t-8 border-b-8 border-r-8 border-t-transparent border-b-transparent border-r-border"
               style={{ marginRight: "-1px" }}
