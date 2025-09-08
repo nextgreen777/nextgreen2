@@ -37,7 +37,10 @@ export function TourOverlay() {
     'trade-comment', 
     'trade-direction',
     'trade-reviews-nav',
-    'recent-analyses'
+    'recent-analyses',
+    'swing-trading-nav',
+    'file-upload',
+    'analysis-results'
   ];
 
   // Routes that should skip automatic scrolling on mobile to prevent black screen
