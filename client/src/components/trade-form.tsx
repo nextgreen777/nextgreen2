@@ -14,6 +14,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { TRADING_TYPES, TRADE_OUTCOMES } from "@/lib/constants";
 import { ImageUploader } from "@/components/ImageUploader";
 import { getLocalDateString } from "@/lib/dateUtils";
+import { UpgradeModal } from "@/components/upgrade-modal";
 
 interface TradeFormProps {
   onClose: () => void;
@@ -25,6 +26,7 @@ export function TradeForm({ onClose, onSubmit, selectedDate }: TradeFormProps) {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   
   const [formData, setFormData] = useState({
     date: selectedDate ? getLocalDateString(selectedDate) : getLocalDateString(),
@@ -60,16 +62,22 @@ export function TradeForm({ onClose, onSubmit, selectedDate }: TradeFormProps) {
       console.error("Journal creation error:", error);
       
       // Check if it's a plan restriction error (403)
-      if (error?.message?.includes("Plano gratuito") || 
-          error?.message?.includes("upgrade") ||
-          error?.message?.includes("403") ||
-          error?.response?.status === 403) {
-        
+      const isPlanError = error?.message?.includes("Plano gratuito") || 
+                         error?.message?.includes("upgrade") ||
+                         error?.message?.includes("403") ||
+                         error?.response?.status === 403 ||
+                         error?.message?.includes("Upgrade necessário");
+      
+      if (isPlanError) {
+        // Show clear message about free plan limitation
         toast({
-          title: "Plano Gratuito - Upgrade Necessário",
-          description: "O Diário de Trading está disponível apenas nos planos pagos. Faça upgrade para registrar suas operações e acompanhar seu desempenho.",
+          title: "🚫 Plano Gratuito - Recurso Bloqueado",
+          description: "O Diário de Trading é EXCLUSIVO para planos pagos. Você está no plano gratuito.",
           variant: "destructive",
         });
+        
+        // Open upgrade modal immediately
+        setShowUpgradeModal(true);
       } else {
         toast({
           title: "Erro ao salvar",
@@ -250,6 +258,12 @@ export function TradeForm({ onClose, onSubmit, selectedDate }: TradeFormProps) {
           </CardContent>
         </Card>
       </motion.div>
+      
+      {/* Upgrade Modal */}
+      <UpgradeModal 
+        isOpen={showUpgradeModal} 
+        onClose={() => setShowUpgradeModal(false)} 
+      />
     </div>
   );
 }
