@@ -37,7 +37,6 @@ const getTradingTools = (t: (key: string) => string): SidebarItem[] => [
 
 const getAnalysisTools = (t: (key: string) => string): SidebarItem[] => [
   { id: "reviews", title: t("nav.tradeReviews"), icon: Search, path: "/trade-reviews" },
-  { id: "binary", title: "Opções Binárias", icon: TrendingDown, path: "/binary-options" },
   { id: "learning", title: t("nav.learning"), icon: GraduationCap, path: "/learning" },
   { id: "journal", title: t("nav.journal"), icon: BookOpen, path: "/journal" },
 ];
