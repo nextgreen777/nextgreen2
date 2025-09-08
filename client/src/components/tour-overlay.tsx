@@ -40,6 +40,9 @@ export function TourOverlay() {
     'recent-analyses'
   ];
 
+  // Routes that should skip automatic scrolling on mobile to prevent black screen
+  const mobileSkipScrollRoutes = ['/swing-trading'];
+
   // Check if current step should skip highlighting on mobile
   const shouldSkipHighlight = isMobile && step && mobileSkipHighlight.includes(step.id);
 
@@ -77,20 +80,24 @@ export function TourOverlay() {
             transition: "all 0.3s ease",
           });
 
-          // Scroll element into view - safer scrolling for mobile
-          if (isMobile) {
-            // Use gentle scrolling on mobile to avoid layout shifts
-            element.scrollIntoView({
-              behavior: "smooth",
-              block: "nearest",
-              inline: "nearest",
-            });
-          } else {
-            element.scrollIntoView({
-              behavior: "smooth",
-              block: "center",
-              inline: "center",
-            });
+          // Scroll element into view - with route-specific controls
+          const shouldSkipScroll = isMobile && mobileSkipScrollRoutes.includes(step.page);
+          
+          if (!shouldSkipScroll) {
+            if (isMobile) {
+              // Use gentle scrolling on mobile to avoid layout shifts
+              element.scrollIntoView({
+                behavior: "smooth",
+                block: "nearest",
+                inline: "nearest",
+              });
+            } else {
+              element.scrollIntoView({
+                behavior: "smooth",
+                block: "center",
+                inline: "center",
+              });
+            }
           }
         } else if (step.waitForElement) {
           // Enhanced retry timing for production
