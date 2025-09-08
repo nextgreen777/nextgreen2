@@ -1,0 +1,32 @@
+use-toast.ts:136 Warning: Cannot update a component (`Toaster`) while rendering a different component (`TourProvider`). To locate the bad setState() call inside `TourProvider`, follow the stack trace as described in https://reactjs.org/link/setstate-in-render
+    at TourProvider (https://b8f51e05-818b-4195-9343-1b706e2c13a0-00-mqjfk913to7.worf.replit.dev/src/contexts/tour-context.tsx?t=1757299588949:24:32)
+    at LanguageProvider (https://b8f51e05-818b-4195-9343-1b706e2c13a0-00-mqjfk913to7.worf.replit.dev/src/hooks/use-language.tsx:21:36)
+    at AuthProvider (https://b8f51e05-818b-4195-9343-1b706e2c13a0-00-mqjfk913to7.worf.replit.dev/src/hooks/use-auth.tsx:21:32)
+    at QueryClientProvider (https://b8f51e05-818b-4195-9343-1b706e2c13a0-00-mqjfk913to7.worf.replit.dev/@fs/home/runner/workspace/node_modules/.vite/deps/@tanstack_react-query.js?v=f88866f9:2805:3)
+    at App
+printWarning @ chunk-RPCDYKBN.js?v=f88866f9:521
+error @ chunk-RPCDYKBN.js?v=f88866f9:505
+warnAboutRenderPhaseUpdatesInDEV @ chunk-RPCDYKBN.js?v=f88866f9:19793
+scheduleUpdateOnFiber @ chunk-RPCDYKBN.js?v=f88866f9:18546
+dispatchSetState @ chunk-RPCDYKBN.js?v=f88866f9:12403
+(anonymous) @ use-toast.ts:136
+dispatch @ use-toast.ts:135
+toast @ use-toast.ts:152
+(anonymous) @ learning-center.tsx:82
+basicStateReducer @ chunk-RPCDYKBN.js?v=f88866f9:11703
+updateReducer @ chunk-RPCDYKBN.js?v=f88866f9:11794
+updateState @ chunk-RPCDYKBN.js?v=f88866f9:12021
+useState @ chunk-RPCDYKBN.js?v=f88866f9:12753
+useState @ chunk-QCHXOAYK.js?v=f88866f9:1066
+TourProvider @ tour-context.tsx:39
+renderWithHooks @ chunk-RPCDYKBN.js?v=f88866f9:11548
+updateFunctionComponent @ chunk-RPCDYKBN.js?v=f88866f9:14582
+beginWork @ chunk-RPCDYKBN.js?v=f88866f9:15924
+beginWork$1 @ chunk-RPCDYKBN.js?v=f88866f9:19753
+performUnitOfWork @ chunk-RPCDYKBN.js?v=f88866f9:19198
+workLoopSync @ chunk-RPCDYKBN.js?v=f88866f9:19137
+renderRootSync @ chunk-RPCDYKBN.js?v=f88866f9:19116
+performSyncWorkOnRoot @ chunk-RPCDYKBN.js?v=f88866f9:18874
+flushSyncCallbacks @ chunk-RPCDYKBN.js?v=f88866f9:9119
+(anonymous) @ chunk-RPCDYKBN.js?v=f88866f9:18627Understand this error
+queryClient.ts:76  GET https://b8f51e05-818b-4195-9343-1b706e2c13a0-00-mqjfk913to7.worf.replit.dev/api/journal/973a2221-1900-42f6-9c1b-48c4b2bd793e 403 (Forbidden)

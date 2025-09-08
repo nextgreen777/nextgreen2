@@ -66,11 +66,14 @@ export default function LearningCenter() {
 
   const handleStartPlatformTour = () => {
     if (!startTour) {
-      toast({
-        title: "❌ Erro",
-        description: "Sistema de tour não disponível. Tente recarregar a página.",
-        variant: "destructive",
-      });
+      // Use setTimeout to defer the toast call
+      setTimeout(() => {
+        toast({
+          title: "❌ Erro",
+          description: "Sistema de tour não disponível. Tente recarregar a página.",
+          variant: "destructive",
+        });
+      }, 0);
       return;
     }
 
@@ -79,17 +82,23 @@ export default function LearningCenter() {
       // This callback runs when the tour completes
       if (user?.id) {
         markCourseCompleted('platform-basics', user.id);
-        toast({
-          title: "🎉 Curso Concluído!",
-          description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
-        });
+        // Defer toast call to avoid render-phase warning
+        setTimeout(() => {
+          toast({
+            title: "🎉 Curso Concluído!",
+            description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
+          });
+        }, 0);
       }
     });
     
-    toast({
-      title: "🚀 Tour da Plataforma Iniciado!",
-      description: "Siga as instruções para explorar todos os recursos",
-    });
+    // Defer toast call to avoid render-phase warning
+    setTimeout(() => {
+      toast({
+        title: "🚀 Tour da Plataforma Iniciado!",
+        description: "Siga as instruções para explorar todos os recursos",
+      });
+    }, 0);
   };
 
   const handleCourseClick = (course: MiniCourse) => {
