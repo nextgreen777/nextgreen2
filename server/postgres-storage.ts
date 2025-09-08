@@ -284,6 +284,28 @@ export class PostgresStorage implements IStorage {
     return result[0];
   }
 
+  async deleteUser(id: string): Promise<boolean> {
+    try {
+      // Delete user's related data in order (to respect foreign key constraints)
+      // First delete learning progress
+      await this.db.delete(learningProgress).where(eq(learningProgress.userId, id));
+      
+      // Delete trade journals
+      await this.db.delete(tradeJournal).where(eq(tradeJournal.userId, id));
+      
+      // Delete chart analyses
+      await this.db.delete(chartAnalyses).where(eq(chartAnalyses.userId, id));
+      
+      // Finally delete the user
+      const result = await this.db.delete(users).where(eq(users.id, id));
+      
+      return result.rowCount > 0;
+    } catch (error) {
+      console.error('Error deleting user:', error);
+      return false;
+    }
+  }
+
   // Chart analysis methods
   async getChartAnalyses(userId: string): Promise<ChartAnalysis[]> {
     return await this.db.select().from(chartAnalyses)

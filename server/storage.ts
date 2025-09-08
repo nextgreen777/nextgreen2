@@ -20,6 +20,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined>;
+  deleteUser(id: string): Promise<boolean>;
 
   // Chart analyses
   getChartAnalyses(userId: string): Promise<ChartAnalysis[]>;
@@ -291,6 +292,38 @@ export class MemStorage implements IStorage {
     const updatedUser = { ...user, ...updates };
     this.users.set(id, updatedUser);
     return updatedUser;
+  }
+
+  async deleteUser(id: string): Promise<boolean> {
+    // Check if user exists
+    if (!this.users.has(id)) {
+      return false;
+    }
+    
+    // Delete user's related data
+    // Delete chart analyses
+    for (const [analysisId, analysis] of this.chartAnalyses.entries()) {
+      if (analysis.userId === id) {
+        this.chartAnalyses.delete(analysisId);
+      }
+    }
+    
+    // Delete trade journals
+    for (const [journalId, journal] of this.tradeJournals.entries()) {
+      if (journal.userId === id) {
+        this.tradeJournals.delete(journalId);
+      }
+    }
+    
+    // Delete learning progress
+    for (const [progressId, progress] of this.learningProgress.entries()) {
+      if (progress.userId === id) {
+        this.learningProgress.delete(progressId);
+      }
+    }
+    
+    // Finally delete the user
+    return this.users.delete(id);
   }
 
   // Plan methods
