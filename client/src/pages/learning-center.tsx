@@ -36,33 +36,15 @@ export default function LearningCenter() {
   }
   const [selectedCourse, setSelectedCourse] = useState<MiniCourse | null>(null);
 
-  // Listen for tour completion event
+  // Tour completion event handler - notifications removed per user request
   useEffect(() => {
     const handleTourCompleted = (event: CustomEvent) => {
       const { courseId, userId } = event.detail;
       
-      // Don't show notification during tour - only after it's completely finished
-      // Only show notification for platform-basics course
+      // Course completion tracking only, no notifications
       if (courseId === 'platform-basics' && userId === user?.id) {
-        // Add extra delay to ensure tour has fully ended
-        setTimeout(() => {
-          // Check if tour is still active before showing notification
-          try {
-            const tourContext = useTour();
-            if (!tourContext.isActive) {
-              toast({
-                title: "🎉 Curso Concluído!",
-                description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
-              });
-            }
-          } catch {
-            // If tour context not available, still show notification
-            toast({
-              title: "🎉 Curso Concluído!",
-              description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
-            });
-          }
-        }, 1000); // Increased delay to ensure tour has ended
+        // Course is already marked as completed in the tour callback
+        // No toast notifications needed
       }
     };
 
@@ -71,7 +53,7 @@ export default function LearningCenter() {
     return () => {
       window.removeEventListener('tourCompleted', handleTourCompleted as EventListener);
     };
-  }, [user?.id, toast]);
+  }, [user?.id]);
 
   if (!user) {
     setLocation("/");
