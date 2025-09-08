@@ -74,9 +74,9 @@ export function TourProvider({ children }: TourProviderProps) {
       setLocation(nextStepData.page);
     }
     
-    // Execute step action if exists
+    // Execute step action if exists with optimized timing
     if (nextStepData?.action) {
-      const actionDelay = isMobile ? 800 : 500; // Extra delay for mobile
+      const actionDelay = isMobile ? 600 : 400; // Optimized timing for mobile
       setTimeout(nextStepData.action, actionDelay); 
     }
   };

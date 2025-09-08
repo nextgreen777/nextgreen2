@@ -67,8 +67,8 @@ export function TourOverlay() {
             });
           }
         } else if (step.waitForElement) {
-          // Retry finding element with exponential backoff
-          setTimeout(findTarget, 150);
+          // Optimized retry timing
+          setTimeout(findTarget, isMobile ? 200 : 120);
         } else {
           // Element not found and not waiting - log for debugging
           console.warn(`Tour step ${step.id}: Element not found: ${step.target}`);
@@ -79,8 +79,8 @@ export function TourOverlay() {
       }
     };
 
-    // Wait a bit for page to load, with extra delay for mobile
-    const initialDelay = isMobile ? 500 : 300;
+    // Optimized timing for better performance
+    const initialDelay = isMobile ? 400 : 250;
     const timer = setTimeout(findTarget, initialDelay);
 
     // Also listen for resize/scroll to update highlight position
