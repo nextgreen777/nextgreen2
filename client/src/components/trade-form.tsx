@@ -56,12 +56,27 @@ export function TradeForm({ onClose, onSubmit, selectedDate }: TradeFormProps) {
       });
       onSubmit();
     },
-    onError: () => {
-      toast({
-        title: "Error",
-        description: "Failed to add trade. Please try again.",
-        variant: "destructive",
-      });
+    onError: (error: any) => {
+      console.error("Journal creation error:", error);
+      
+      // Check if it's a plan restriction error (403)
+      if (error?.message?.includes("Plano gratuito") || 
+          error?.message?.includes("upgrade") ||
+          error?.message?.includes("403") ||
+          error?.response?.status === 403) {
+        
+        toast({
+          title: "Plano Gratuito - Upgrade Necessário",
+          description: "O Diário de Trading está disponível apenas nos planos pagos. Faça upgrade para registrar suas operações e acompanhar seu desempenho.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Erro ao salvar",
+          description: "Falha ao adicionar trade no diário. Tente novamente.",
+          variant: "destructive",
+        });
+      }
     },
   });
 

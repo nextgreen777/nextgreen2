@@ -11,46 +11,45 @@ export const requirePlanFeature = (feature: PlanFeature) => {
   return async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = req.user?.id;
-      console.log(`[PLAN-FEATURE-CHECK] Checking feature '${feature}' for user: ${userId}`);
-      
       if (!userId) {
-        console.log(`[PLAN-FEATURE-CHECK] No user ID found - authentication required`);
         return res.status(401).json({ error: "Authentication required" });
       }
 
       const user = await storage.getUser(userId);
       if (!user) {
-        console.log(`[PLAN-FEATURE-CHECK] User ${userId} not found in database`);
         return res.status(404).json({ error: "User not found" });
       }
 
-      console.log(`[PLAN-FEATURE-CHECK] User ${userId} has planId: ${user.planId}`);
-
       // If user has no plan, they're on free tier with very limited access
       if (!user.planId) {
-        console.log(`[PLAN-FEATURE-CHECK] User ${userId} has no plan - denying access to ${feature}`);
+        // Customize message based on feature
+        let customMessage = "";
+        if (feature === 'hasJournalAccess') {
+          customMessage = "O Diário de Trading está disponível apenas nos planos pagos. Faça upgrade para registrar suas operações e acompanhar seu desempenho.";
+        } else if (feature === 'hasChatAccess') {
+          customMessage = "O Chat com IA está disponível apenas nos planos pagos. Faça upgrade para ter acesso ao assistente de trading.";
+        } else if (feature === 'hasEducationalAccess') {
+          customMessage = "O conteúdo educativo está disponível apenas nos planos pagos. Faça upgrade para acessar cursos e materiais de estudo.";
+        } else {
+          customMessage = "Esta funcionalidade está disponível apenas nos planos pagos. Faça upgrade para continuar.";
+        }
+        
         return res.status(403).json({ 
-          error: "Upgrade required", 
-          message: "Esta funcionalidade requer um plano pago. Faça upgrade para continuar.",
-          upgradeRequired: true
+          error: "Plano gratuito - Upgrade necessário", 
+          message: customMessage,
+          upgradeRequired: true,
+          currentPlan: "Gratuito",
+          requiredFeature: feature
         });
       }
 
       const plan = await storage.getPlan(user.planId);
       if (!plan) {
-        console.log(`[PLAN-FEATURE-CHECK] Plan ${user.planId} not found for user ${userId}`);
         return res.status(403).json({ error: "Invalid plan" });
       }
 
-      console.log(`[PLAN-FEATURE-CHECK] Plan ${user.planId} found for user ${userId}:`, {
-        planName: plan.name,
-        hasJournalAccess: plan.hasJournalAccess,
-        featureValue: (plan as any)[feature]
-      });
-
       // Check if plan has the required feature
       if (!(plan as any)[feature]) {
-        console.log(`[PLAN-FEATURE-CHECK] Plan ${user.planId} does not have feature '${feature}' - denying access`);
         return res.status(403).json({ 
           error: "Feature not available", 
           message: "Esta funcionalidade não está disponível no seu plano atual. Faça upgrade para acessar.",
@@ -59,10 +58,9 @@ export const requirePlanFeature = (feature: PlanFeature) => {
         });
       }
 
-      console.log(`[PLAN-FEATURE-CHECK] Access granted - User ${userId} has feature '${feature}' in plan ${user.planId}`);
       next();
     } catch (error) {
-      console.error("[PLAN-FEATURE-CHECK] Error checking plan limits:", error);
+      console.error("Error checking plan limits:", error);
       res.status(500).json({ error: "Internal server error" });
     }
   };
