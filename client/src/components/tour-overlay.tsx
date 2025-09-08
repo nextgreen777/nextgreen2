@@ -96,70 +96,52 @@ export function TourOverlay() {
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const tooltipWidth = isMobile ? Math.min(viewportWidth - 32, 250) : 400; // even smaller for mobile
-    const tooltipHeight = isMobile ? 180 : 200; // much smaller height on mobile
-    const margin = isMobile ? 16 : 20; // safe margins on mobile
+    const margin = isMobile ? 16 : 20;
+    const tooltipWidth = isMobile ? viewportWidth - margin * 2 : 400; // Force full safe width on mobile
+    const tooltipHeight = isMobile ? 180 : 200;
 
+    // Mobile: Always use bottom-sheet style positioning (more stable)
+    if (isMobile) {
+      return {
+        bottom: margin,
+        left: '50%',
+        transform: 'translateX(-50%)',
+        width: tooltipWidth
+      };
+    }
+
+    // Desktop positioning logic
     let position = step.position || "bottom";
     let top = 0;
     let left = 0;
     let transform = "";
-
-    // Simplified mobile positioning - always safe and visible
-    if (isMobile) {
-      // Force position to left side for mobile - no centering
-      left = margin; // Start from left edge + margin
-      transform = "translate(0%, 0%)"; // No centering transform
-
-      // For mobile, prefer fixed positioning in safe areas
-      const safeAreaTop = Math.max(margin, 60); // avoid notch/status bar
-      const safeAreaBottom = viewportHeight - Math.max(margin, 80); // avoid home indicator
-
-      // Try to position near the target but stay within safe area
-      if (rect.bottom + margin + tooltipHeight <= safeAreaBottom) {
-        // Bottom position works
-        position = "bottom";
-        top = rect.bottom + margin;
-      } else if (rect.top - margin - tooltipHeight >= safeAreaTop) {
-        // Top position works
-        position = "top";
+    
+    switch (position) {
+      case "top":
         top = rect.top - margin;
-        transform = "translate(0%, -100%)"; // No horizontal centering
-      } else {
-        // Neither works, center vertically in safe area but keep left position
-        position = "bottom"; // Use valid position type
-        top = safeAreaTop + (safeAreaBottom - safeAreaTop - tooltipHeight) / 2;
-        transform = "translate(0%, 0%)";
-      }
-    } else {
-      // Desktop positioning logic
-      switch (position) {
-        case "top":
-          top = rect.top - margin;
-          left = rect.left + rect.width / 2;
-          transform = "translate(-50%, -100%)";
-          break;
-        case "bottom":
-          top = rect.bottom + margin;
-          left = rect.left + rect.width / 2;
-          transform = "translate(-50%, 0%)";
-          break;
-        case "left":
-          top = rect.top + rect.height / 2;
-          left = rect.left - margin;
-          transform = "translate(-100%, -50%)";
-          break;
-        case "right":
-          top = rect.top + rect.height / 2;
-          left = rect.right + margin;
-          transform = "translate(0%, -50%)";
-          break;
-        default:
-          top = rect.bottom + margin;
-          left = rect.left + rect.width / 2;
-          transform = "translate(-50%, 0%)";
-          break;
-      }
+        left = rect.left + rect.width / 2;
+        transform = "translate(-50%, -100%)";
+        break;
+      case "bottom":
+        top = rect.bottom + margin;
+        left = rect.left + rect.width / 2;
+        transform = "translate(-50%, 0%)";
+        break;
+      case "left":
+        top = rect.top + rect.height / 2;
+        left = rect.left - margin;
+        transform = "translate(-100%, -50%)";
+        break;
+      case "right":
+        top = rect.top + rect.height / 2;
+        left = rect.right + margin;
+        transform = "translate(0%, -50%)";
+        break;
+      default:
+        top = rect.bottom + margin;
+        left = rect.left + rect.width / 2;
+        transform = "translate(-50%, 0%)";
+        break;
     }
 
     // Desktop viewport bounds checking (only for non-mobile)
@@ -291,7 +273,7 @@ export function TourOverlay() {
           className="pointer-events-auto"
         >
           <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className={`${isMobile ? "p-3" : "p"}`}>
+            <CardContent className={`${isMobile ? "p-4" : "p-4"}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
