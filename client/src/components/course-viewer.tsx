@@ -89,10 +89,10 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: -20 }}
       transition={{ duration: 0.3 }}
-      className="max-w-4xl mx-auto"
+      className="max-w-4xl mx-auto px-2 lg:px-0"
     >
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-6 lg:mb-8">
         <Button
           variant="ghost"
           onClick={onBack}
@@ -103,32 +103,32 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
           Voltar para Cursos
         </Button>
 
-        <div className="flex items-start justify-between mb-6">
+        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between mb-4 lg:mb-6">
           <div className="flex-1">
-            <div className="flex items-center gap-3 mb-2">
-              <span className="text-3xl">{course.icon}</span>
-              <h1 className="text-3xl font-bold" data-testid="text-course-title">
+            <div className="flex items-center gap-2 lg:gap-3 mb-2">
+              <span className="text-2xl lg:text-3xl">{course.icon}</span>
+              <h1 className="text-xl lg:text-3xl font-bold" data-testid="text-course-title">
                 {course.title}
               </h1>
             </div>
-            <p className="text-gray-400 text-lg mb-4" data-testid="text-course-description">
+            <p className="text-gray-400 text-sm lg:text-lg mb-3 lg:mb-4" data-testid="text-course-description">
               {course.description}
             </p>
             
-            <div className="flex items-center gap-4 flex-wrap">
-              <Badge variant="secondary" className={course.color}>
+            <div className="flex items-center gap-2 lg:gap-4 flex-wrap">
+              <Badge variant="secondary" className={`${course.color} text-xs lg:text-sm`}>
                 {course.difficulty === 'beginner' && 'Iniciante'}
                 {course.difficulty === 'intermediate' && 'Intermediário'}  
                 {course.difficulty === 'advanced' && 'Avançado'}
               </Badge>
               
-              <div className="flex items-center gap-1 text-gray-400">
-                <Clock className="w-4 h-4" />
+              <div className="flex items-center gap-1 text-gray-400 text-xs lg:text-sm">
+                <Clock className="w-3 h-3 lg:w-4 lg:h-4" />
                 <span>{course.estimatedTime}</span>
               </div>
               
-              <div className="flex items-center gap-1 text-gray-400">
-                <BookOpen className="w-4 h-4" />
+              <div className="flex items-center gap-1 text-gray-400 text-xs lg:text-sm">
+                <BookOpen className="w-3 h-3 lg:w-4 lg:h-4" />
                 <span>{course.lessons.length} lições</span>
               </div>
               
@@ -143,12 +143,12 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
         </div>
 
         {/* Progress */}
-        <div className="mb-6">
+        <div className="mb-4 lg:mb-6">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-sm text-gray-400">
+            <span className="text-xs lg:text-sm text-gray-400">
               Progresso do Curso
             </span>
-            <span className="text-sm font-medium">
+            <span className="text-xs lg:text-sm font-medium">
               {completedLessons.size}/{course.lessons.length} lições
             </span>
           </div>
@@ -161,8 +161,8 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
       </div>
 
       {/* Lessons List */}
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold mb-4">Lições do Curso</h2>
+      <div className="space-y-3 lg:space-y-4">
+        <h2 className="text-lg lg:text-xl font-semibold mb-3 lg:mb-4">Lições do Curso</h2>
         
         {course.lessons.map((lesson, index) => {
           const isCompleted = completedLessons.has(lesson.id);
@@ -175,7 +175,7 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: index * 0.05 }}
             >
-              <Card className={`p-4 border transition-all ${
+              <Card className={`p-3 lg:p-4 border transition-all ${
                 isLocked 
                   ? 'border-gray-600 opacity-50' 
                   : isCompleted 
@@ -184,8 +184,8 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
               }`}>
                 <CardContent className="p-0">
                   <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-4 flex-1">
-                      <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                    <div className="flex items-center gap-3 lg:gap-4 flex-1">
+                      <div className={`w-6 h-6 lg:w-8 lg:h-8 rounded-full flex items-center justify-center ${
                         isCompleted 
                           ? 'bg-green-500 text-white' 
                           : isLocked
@@ -200,14 +200,14 @@ export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
                       </div>
                       
                       <div className="flex-1">
-                        <h3 className={`font-semibold ${
+                        <h3 className={`text-sm lg:text-base font-semibold ${
                           isLocked ? 'text-gray-400' : 'text-white'
                         }`} data-testid={`text-lesson-title-${index}`}>
                           {lesson.title}
                         </h3>
                         
-                        <div className="flex items-center gap-4 mt-1">
-                          <div className="flex items-center gap-1 text-gray-400 text-sm">
+                        <div className="flex items-center gap-2 lg:gap-4 mt-1">
+                          <div className="flex items-center gap-1 text-gray-400 text-xs lg:text-sm">
                             <Clock className="w-3 h-3" />
                             <span>{lesson.duration}</span>
                           </div>
