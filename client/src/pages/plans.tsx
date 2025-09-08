@@ -8,7 +8,7 @@ import { UsageIndicator } from "@/components/UsageIndicator";
 import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format, addDays, differenceInDays, differenceInHours } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { calculateDaysRemaining, formatDaysRemaining, getPlanStatus } from "@/utils/plan-utils";
@@ -18,27 +18,28 @@ export default function Plans() {
   const [, setLocation] = useLocation();
   const { user, loading, refreshUser } = useAuth();
   const { t } = useLanguage();
+  const queryClient = useQueryClient();
 
-  // Force page refresh when navigating to /plans
+  // Refresh user data and invalidate plan cache when component mounts
   useEffect(() => {
-    // Check if this is a navigation (not a page refresh)
-    const isNavigation = !sessionStorage.getItem('plans-page-visited');
-    
-    if (isNavigation) {
-      // Mark that we've visited this page in this session
-      sessionStorage.setItem('plans-page-visited', 'true');
-      
-      // Force page refresh after a small delay to ensure proper loading
-      setTimeout(() => {
-        window.location.reload();
-      }, 100);
-    }
-    
-    // Cleanup when component unmounts (user navigates away)
-    return () => {
-      sessionStorage.removeItem('plans-page-visited');
+    const refreshData = async () => {
+      try {
+        // Refresh user data to get latest planId from backend
+        await refreshUser();
+        
+        // Invalidate plan-related queries to force refetch
+        queryClient.invalidateQueries({ queryKey: ["/api/plans"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/usage/status"] });
+      } catch (error) {
+        console.log("Failed to refresh plan data:", error);
+      }
     };
-  }, []);
+
+    // Only refresh if user is loaded and we have a user
+    if (!loading && user) {
+      refreshData();
+    }
+  }, [refreshUser, queryClient, loading, user]);
 
   // Helper function to get correct cycle days based on plan data
   const getCycleDays = (plan: any): number => {
@@ -62,9 +63,11 @@ export default function Plans() {
   };
 
   // Fetch user's current plan data - moved before early returns
-  const { data: currentPlan, isLoading: planLoading } = useQuery({
+  const { data: currentPlan, isLoading: planLoading, refetch: refetchPlan } = useQuery({
     queryKey: ["/api/plans", user?.planId],
     enabled: !!user?.planId && !loading,
+    staleTime: 0, // Always consider data stale to force checks
+    cacheTime: 1000 * 60, // Keep cache for 1 minute
   });
 
   if (loading) {
