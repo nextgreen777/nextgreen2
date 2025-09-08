@@ -110,8 +110,9 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
   {
     id: 'course-completion',
     title: 'Parabéns! Tour Completo 🎉',
-    content: 'Você completou o tour pela plataforma! Agora você conhece todas as funcionalidades. Continue explorando e boa sorte nos seus trades!',
+    content: 'Você completou o tour pela plataforma! Agora você conhece todas as funcionalidades. O curso "Como Usar a Plataforma" foi marcado como concluído. Continue explorando e boa sorte nos seus trades!',
     page: '/learning',
+    target: '[data-testid="button-start-course-0"]',
     position: 'bottom'
   }
 ];
