@@ -1,7 +1,7 @@
 import { TourStep } from '@/contexts/tour-context';
 
 // Function to get translated tour steps
-export const getPlatformTourSteps = (t: (key: string) => string): TourStep[] => [
+export const getPlatformTourSteps = (t: (key: string) => string, isMobile?: boolean): TourStep[] => [
   {
     id: 'welcome',
     title: t('tour.welcome.title'),
@@ -14,8 +14,8 @@ export const getPlatformTourSteps = (t: (key: string) => string): TourStep[] => 
     title: t('tour.sidebar.title'),
     content: t('tour.sidebar.content'),
     page: '/dashboard',
-    target: '[data-testid="mobile-menu-button"]',
-    position: 'bottom',
+    target: isMobile ? '#mobile-menu-button' : '[data-testid="desktop-sidebar"]',
+    position: isMobile ? 'bottom' : 'right',
     waitForElement: true
   },
   {

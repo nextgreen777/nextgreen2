@@ -4,6 +4,7 @@ import { TourOverlay } from '@/components/tour-overlay';
 import { getPlatformTourSteps } from '@/lib/tour-steps';
 import { translate } from '@/lib/i18n';
 import { markCourseCompleted } from '@/lib/mini-courses';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export interface TourStep {
   id: string;
@@ -126,6 +127,7 @@ export function TourProvider({ children }: TourProviderProps) {
 // Component to handle first login tour
 function FirstLoginTourHandler() {
   const { startTour } = useContext(TourContext)!;
+  const isMobile = useIsMobile();
   
   useEffect(() => {
     // Listen for first login tour event
@@ -139,7 +141,7 @@ function FirstLoginTourHandler() {
         const t = (key: string) => translate(key, savedLanguage);
         
         // Start platform tour with completion callback
-        startTour(getPlatformTourSteps(t), () => {
+        startTour(getPlatformTourSteps(t, isMobile), () => {
           // Mark platform course as completed when tour finishes
           markCourseCompleted('platform-basics', userId);
           

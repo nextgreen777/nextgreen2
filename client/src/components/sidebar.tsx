@@ -273,6 +273,7 @@ export function Sidebar() {
     <>
       {/* Desktop Sidebar - Always thin, hover to expand */}
       <div 
+        data-testid="desktop-sidebar"
         className={`hidden lg:block surface-2 h-screen fixed left-0 top-0 overflow-visible z-30 transition-all duration-300 ease-in-out ${
           isExpanded ? 'w-64' : 'w-16'
         }`}

@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useLanguage } from "@/hooks/use-language";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { MINI_COURSES, MiniCourse, getCourseProgress, markCourseCompleted } from "@/lib/mini-courses";
 import { useTour } from "@/contexts/tour-context";
 import { getPlatformTourSteps } from "@/lib/tour-steps";
@@ -22,6 +23,7 @@ export default function LearningCenter() {
   const { user } = useAuth();
   const { t } = useLanguage();
   const { toast } = useToast();
+  const isMobile = useIsMobile();
   
   // Safely get tour context - add fallback to prevent crashes
   let startTour: ((steps: any[], onComplete?: () => void) => void) | null = null;
@@ -101,7 +103,7 @@ export default function LearningCenter() {
     }
 
     // Start the platform tour and mark course as completed when it ends
-    startTour(getPlatformTourSteps(t), () => {
+    startTour(getPlatformTourSteps(t, isMobile), () => {
       // This callback runs when the tour completes
       if (user?.id) {
         markCourseCompleted('platform-basics', user.id);
