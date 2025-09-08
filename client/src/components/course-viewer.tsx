@@ -12,12 +12,14 @@ import { useToast } from "@/hooks/use-toast";
 interface CourseViewerProps {
   course: MiniCourse;
   onBack: () => void;
+  userId?: string;
 }
 
-export function CourseViewer({ course, onBack }: CourseViewerProps) {
+export function CourseViewer({ course, onBack, userId }: CourseViewerProps) {
   const [currentLessonIndex, setCurrentLessonIndex] = useState<number | null>(null);
   const [completedLessons, setCompletedLessons] = useState<Set<string>>(() => {
-    const saved = localStorage.getItem(`completed-lessons-${course.id}`);
+    if (!userId) return new Set();
+    const saved = localStorage.getItem(`completed-lessons-${userId}-${course.id}`);
     return new Set(saved ? JSON.parse(saved) : []);
   });
   const { toast } = useToast();
@@ -29,17 +31,19 @@ export function CourseViewer({ course, onBack }: CourseViewerProps) {
   };
 
   const handleLessonComplete = (lessonId: string) => {
+    if (!userId) return;
+    
     const newCompleted = new Set(completedLessons);
     newCompleted.add(lessonId);
     setCompletedLessons(newCompleted);
     
-    // Save to localStorage
-    localStorage.setItem(`completed-lessons-${course.id}`, JSON.stringify(Array.from(newCompleted)));
-    saveCourseProgress(course.id, newCompleted.size);
+    // Save to localStorage with userId isolation
+    localStorage.setItem(`completed-lessons-${userId}-${course.id}`, JSON.stringify(Array.from(newCompleted)));
+    saveCourseProgress(course.id, newCompleted.size, userId);
     
     // Check if course is completed
     if (newCompleted.size === course.lessons.length) {
-      markCourseCompleted(course.id);
+      markCourseCompleted(course.id, userId);
       toast({
         title: "🎉 Parabéns!",
         description: `Você concluiu o curso "${course.title}"!`,

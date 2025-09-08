@@ -400,22 +400,24 @@ O maior inimigo do trader não é o mercado, é sua própria mente.
   }
 ];
 
-// Função para obter progresso do curso (simulada, pode ser implementada com backend)
-export function getCourseProgress(courseId: string): number {
-  // Simular progresso salvo no localStorage
-  const saved = localStorage.getItem(`course-progress-${courseId}`);
+// Função para obter progresso do curso (isolado por usuário)
+export function getCourseProgress(courseId: string, userId?: string): number {
+  if (!userId) return 0;
+  const saved = localStorage.getItem(`course-progress-${userId}-${courseId}`);
   return saved ? parseInt(saved) : 0;
 }
 
-// Função para salvar progresso
-export function saveCourseProgress(courseId: string, lessonIndex: number): void {
-  localStorage.setItem(`course-progress-${courseId}`, lessonIndex.toString());
+// Função para salvar progresso (isolado por usuário)
+export function saveCourseProgress(courseId: string, lessonIndex: number, userId?: string): void {
+  if (!userId) return;
+  localStorage.setItem(`course-progress-${userId}-${courseId}`, lessonIndex.toString());
 }
 
-// Função para marcar curso como concluído  
-export function markCourseCompleted(courseId: string): void {
+// Função para marcar curso como concluído (isolado por usuário)
+export function markCourseCompleted(courseId: string, userId?: string): void {
+  if (!userId) return;
   const course = MINI_COURSES.find(c => c.id === courseId);
   if (course) {
-    localStorage.setItem(`course-progress-${courseId}`, course.lessons.length.toString());
+    localStorage.setItem(`course-progress-${userId}-${courseId}`, course.lessons.length.toString());
   }
 }

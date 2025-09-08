@@ -48,6 +48,7 @@ export default function LearningCenter() {
             <CourseViewer
               course={selectedCourse}
               onBack={() => setSelectedCourse(null)}
+              userId={user?.id}
             />
           </div>
         </div>
