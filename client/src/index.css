@@ -170,6 +170,34 @@
 
 /* Mobile Select Fixes */
 @media (max-width: 768px) {
+  /* Native HTML select fixes */
+  select {
+    font-size: 16px !important;
+    min-height: 44px !important;
+    padding: 12px !important;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #1f2937 !important;
+    border: 1px solid #4b5563 !important;
+    color: white !important;
+    border-radius: 8px;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 16px;
+    padding-right: 40px !important;
+  }
+
+  select option {
+    background-color: #1f2937 !important;
+    color: white !important;
+    padding: 12px;
+    font-size: 16px;
+  }
+
   /* Ensure select components are touchable */
   [role="combobox"],
   [data-radix-select-trigger] {
@@ -203,8 +231,26 @@
   }
 
   /* Prevent zoom on focus for inputs and selects */
-  select, input, textarea {
+  input, textarea {
     font-size: 16px !important;
+  }
+
+  /* Fix for small containers with selects */
+  .min-w-0 select {
+    min-width: 120px !important;
+  }
+
+  /* Calendar and filter selects specific fixes */
+  [data-testid^="select-"] {
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Improve button spacing on mobile */
+  button {
+    min-height: 44px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
 }
 
