@@ -141,7 +141,7 @@ export default function LearningCenter() {
                     <h3 className="text-xl font-semibold mb-6">📚 Mini Cursos Estruturados</h3>
                     <div className="grid md:grid-cols-2 gap-6">
                       {MINI_COURSES.map((course, index) => {
-                        const progress = getCourseProgress(course.id);
+                        const progress = getCourseProgress(course.id, user?.id);
                         const progressPercent = (progress / course.lessons.length) * 100;
                         
                         return (
