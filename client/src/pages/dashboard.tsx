@@ -218,7 +218,7 @@ export default function Dashboard() {
             </div>
             
             {/* KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" data-testid="stats-overview">
               {kpiCards.map((kpi, index) => (
                 <motion.div
                   key={kpi.title}
@@ -245,7 +245,7 @@ export default function Dashboard() {
 
             
             {/* Trading Types */}
-            <div className="grid md:grid-cols-2 gap-6 mb-8">
+            <div className="grid md:grid-cols-2 gap-6 mb-8" data-testid="recent-analyses">
               {tradingTools.map((tool, index) => (
                 <motion.div
                   key={tool.title}

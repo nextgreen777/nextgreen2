@@ -136,7 +136,7 @@ export default function LearningCenter() {
                   transition={{ duration: 0.3 }}
                 >
                   {/* Mini Courses Grid */}
-                  <div className="mb-8">
+                  <div className="mb-8" data-testid="mini-courses-section">
                     <h3 className="text-xl font-semibold mb-6">📚 Mini Cursos Estruturados</h3>
                     <div className="grid md:grid-cols-2 gap-6">
                       {MINI_COURSES.map((course, index) => {

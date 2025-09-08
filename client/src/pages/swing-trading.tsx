@@ -321,7 +321,7 @@ export default function SwingTrading() {
                   </div>
                   
                   {/* Chart Upload */}
-                  <div className="w-full">
+                  <div className="w-full" data-testid="upload-section">
                     {activeTab === "setup" && (
                       <ChartUpload
                         onFileSelect={handleFileSelect}
@@ -345,12 +345,14 @@ export default function SwingTrading() {
 
       {/* Analysis Modal */}
       {analysisResult && (
-        <AnalysisModal
-          isOpen={showAnalysisModal}
-          onClose={() => setShowAnalysisModal(false)}
-          analysis={analysisResult}
-          chartImage={chartPreview || undefined}
-        />
+        <div data-testid="analysis-results">
+          <AnalysisModal
+            isOpen={showAnalysisModal}
+            onClose={() => setShowAnalysisModal(false)}
+            analysis={analysisResult}
+            chartImage={chartPreview || undefined}
+          />
+        </div>
       )}
 
       {/* Upgrade Modal */}

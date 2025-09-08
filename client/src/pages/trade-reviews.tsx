@@ -187,7 +187,7 @@ export default function TradeReviews() {
             <FinancialDisclaimer />
             
             {/* Trade Analysis Section */}
-            <Card className="border border-border p-4 lg:p-6 mb-6">
+            <Card className="border border-border p-4 lg:p-6 mb-6" data-testid="trade-form">
               <CardContent className="p-0">
                 <h3 className="text-lg lg:text-xl font-semibold mb-4 flex items-center">
                   <Search className="w-5 h-5 mr-2 text-primary" />
@@ -215,14 +215,14 @@ export default function TradeReviews() {
                       value={tradeDescription}
                       onChange={(e) => setTradeDescription(e.target.value)}
                       className="resize-none mb-4 text-sm lg:text-base"
-                      data-testid="textarea-trade-description"
+                      data-testid="comment-textarea"
                     />
                     
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <Label htmlFor="trade-direction">Direção da Operação</Label>
                         <Select value={tradeDirection} onValueChange={setTradeDirection}>
-                          <SelectTrigger data-testid="select-trade-direction">
+                          <SelectTrigger data-testid="direction-select">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
