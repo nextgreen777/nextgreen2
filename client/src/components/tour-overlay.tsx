@@ -104,13 +104,12 @@ export function TourOverlay() {
     if (isMobile) {
       return {
         bottom: margin,
-        left: "50%",
-        transform: "translateX(-50%)",
+        left: margin,
+        right: margin,
         width: `calc(100% - ${margin * 2}px)`,
-        maxWidth: "400px",
-        minWidth: "280px", // força largura mínima
-        margin: 0, // remove qualquer margin herdada
-        boxSizing: "border-box", // garante cálculo correto da width
+        maxWidth: "100%",
+        transform: "none", // remove centralização que estava empurrando pro lado
+        boxSizing: "border-box",
       };
     }
 
