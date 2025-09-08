@@ -104,10 +104,10 @@ export function TourOverlay() {
     if (isMobile) {
       return {
         bottom: margin,
-        left: margin,
-        right: margin,
-        width: `calc(100% - ${margin * 2}px)`,
-        maxWidth: "100%",
+        left: margin * 2,
+        right: margin * 2,
+        width: `calc(100% - ${margin * 4}px)`,
+        maxWidth: "85%",
         transform: "none", // remove centralização que estava empurrando pro lado
         boxSizing: "border-box",
       };
@@ -269,10 +269,10 @@ export function TourOverlay() {
           className="pointer-events-auto"
         >
           <Card className={`border border-border bg-background/95 backdrop-blur ${isMobile ? 'shadow-xl rounded-lg' : ''}`}>
-            <CardContent className={`${isMobile ? 'p-4' : 'p-6'}`}>
+            <CardContent className={`${isMobile ? 'p-2' : 'p-6'}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1">
                   <MapPin className="w-4 h-4 text-primary" />
                   <Badge variant="secondary" className={`${isMobile ? 'text-sm px-3 py-1' : 'text-xs'}`}>
                     {currentStep + 1} de {steps.length}
@@ -304,27 +304,24 @@ export function TourOverlay() {
 
               {/* Navigation */}
               <div
-                className={`flex justify-between items-center ${isMobile ? 'mt-5 gap-3' : 'mt-4'}`}
+                className={`flex justify-between items-center ${isMobile ? 'mt-3 gap-1' : 'mt-4'}`}
               >
                 <Button
                   variant="outline"
-                  size={isMobile ? "sm" : "sm"}
+                  size="sm"
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className={`flex items-center gap-1 ${isMobile ? "h-9 px-3 text-sm min-w-[80px]" : "h-8 px-2 text-xs"}`}
+                  className={`flex items-center gap-1 ${isMobile ? 'h-7 px-2 text-xs min-w-[45px]' : 'h-8 px-2 text-xs'}`}
                 >
-                  <ChevronLeft
-                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
-                  />
-                  {!isMobile && <span className="text-xs">Anterior</span>}
-                  {isMobile && <span className="text-sm">Anterior</span>}
+                  <ChevronLeft className="w-3 h-3" />
+                  <span className="text-xs">{isMobile ? 'Ant' : 'Anterior'}</span>
                 </Button>
 
-                <div className={`flex ${isMobile ? 'gap-2 justify-center' : 'gap-1'}`}>
+                <div className={`flex ${isMobile ? 'gap-1 justify-center' : 'gap-1'}`}>
                   {steps.map((_, index) => (
                     <div
                       key={index}
-                      className={`${isMobile ? 'w-3 h-3' : 'w-2 h-2'} rounded-full transition-colors ${
+                      className={`${isMobile ? 'w-2 h-2' : 'w-2 h-2'} rounded-full transition-colors ${
                         index === currentStep ? 'bg-primary' : 'bg-gray-600'
                       }`}
                     />
@@ -332,27 +329,16 @@ export function TourOverlay() {
                 </div>
 
                 <Button
-                  size={isMobile ? "sm" : "sm"}
+                  size="sm"
                   onClick={nextStep}
-                  className={`flex items-center gap-1 ${isMobile ? "h-9 px-3 text-sm min-w-[80px]" : "h-8 px-2 text-xs"}`}
+                  className={`flex items-center gap-1 ${isMobile ? 'h-7 px-2 text-xs min-w-[45px]' : 'h-8 px-2 text-xs'}`}
                 >
-                  {!isMobile && (
-                    <span className="text-xs">
-                      {currentStep === steps.length - 1
-                        ? "Finalizar"
-                        : "Próximo"}
-                    </span>
-                  )}
-                  {isMobile && (
-                    <span className="text-sm">
-                      {currentStep === steps.length - 1
-                        ? "Finalizar"
-                        : "Próximo"}
-                    </span>
-                  )}
-                  <ChevronRight
-                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
-                  />
+                  <span className="text-xs">
+                    {currentStep === steps.length - 1
+                      ? (isMobile ? "Fim" : "Finalizar")
+                      : (isMobile ? "Próx" : "Próximo")}
+                  </span>
+                  <ChevronRight className="w-3 h-3" />
                 </Button>
               </div>
             </CardContent>
