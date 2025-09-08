@@ -158,8 +158,22 @@ export default function Journal() {
       }
       
       const dayData = tradesByDay.get(dayKey);
-      dayData.totalInvestment += parseFloat(trade.investmentAmount || "0");
-      dayData.totalProfit += parseFloat(trade.result || "0");
+      const investment = parseFloat(trade.investmentAmount || "0");
+      const result = parseFloat(trade.result || "0");
+      
+      // Debug apenas para trades com perda
+      if (result < 0) {
+        console.log('💔 LOSS processado:', {
+          asset: trade.asset,
+          outcome: trade.outcome,
+          investment,
+          result,
+          date: dayKey
+        });
+      }
+      
+      dayData.totalInvestment += investment;
+      dayData.totalProfit += result;
       dayData.tradeCount += 1;
     });
 
@@ -175,6 +189,7 @@ export default function Journal() {
     return sortedDays.map((dayData, index) => {
       cumulativeInvestment += dayData.totalInvestment;
       cumulativeProfit += dayData.totalProfit;
+      
       
       // Format date intelligently based on selected filter
       let formattedDate = '';
@@ -215,16 +230,25 @@ export default function Journal() {
           break;
       }
       
-      const lucroMaisInvestimento = cumulativeProfit + cumulativeInvestment;
+      // Nova lógica para "Lucro + Investimento" considerando prejuízos
+      let lucroMaisInvestimento;
       
-      // Debug para verificar valores negativos
-      if (lucroMaisInvestimento < 0) {
-        console.log('🔍 Valor negativo encontrado:', {
+      // Se há prejuízo acumulado significativo (maior que 50% do investimento), mostrar como negativo
+      const investmentLossRatio = Math.abs(cumulativeProfit) / cumulativeInvestment;
+      
+      if (cumulativeProfit < 0 && investmentLossRatio > 0.5) {
+        // Para grandes perdas: mostrar apenas o prejuízo (como sugerido pelo usuário)
+        lucroMaisInvestimento = cumulativeProfit;
+        console.log('🔴 Prejuízo significativo detectado:', {
           date: formattedDate,
+          investmentLossRatio: (investmentLossRatio * 100).toFixed(1) + '%',
           cumulativeProfit,
           cumulativeInvestment,
           lucroMaisInvestimento
         });
+      } else {
+        // Cálculo normal: lucro + investimento
+        lucroMaisInvestimento = cumulativeProfit + cumulativeInvestment;
       }
       
       return {
@@ -508,6 +532,10 @@ export default function Journal() {
                               <stop offset="5%" stopColor="#10B981" stopOpacity={0.8}/>
                               <stop offset="95%" stopColor="#10B981" stopOpacity={0.1}/>
                             </linearGradient>
+                            <linearGradient id="colorLucroNegativo" x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="5%" stopColor="#EF4444" stopOpacity={0.8}/>
+                              <stop offset="95%" stopColor="#EF4444" stopOpacity={0.1}/>
+                            </linearGradient>
                           </defs>
                           <CartesianGrid strokeDasharray="3 3" stroke="#374151" />
                           <XAxis 
@@ -593,9 +621,16 @@ export default function Journal() {
                               <Area 
                                 type="monotone" 
                                 dataKey="lucroMaisInvestimento" 
-                                stroke="#10B981" 
+                                stroke={(() => {
+                                  // Verifica se há valores negativos no dataset
+                                  const hasNegativeValues = chartData.some(d => d.lucroMaisInvestimento < 0);
+                                  return hasNegativeValues ? "#EF4444" : "#10B981"; // Vermelho se negativo, verde se positivo
+                                })()} 
                                 strokeWidth={2}
-                                fill="url(#colorLucro)"
+                                fill={(() => {
+                                  const hasNegativeValues = chartData.some(d => d.lucroMaisInvestimento < 0);
+                                  return hasNegativeValues ? "url(#colorLucroNegativo)" : "url(#colorLucro)";
+                                })()}
                                 dot={false}
                               />
                             </>
@@ -615,9 +650,15 @@ export default function Journal() {
                                 <Area 
                                   type="monotone" 
                                   dataKey="lucro" 
-                                  stroke="#10B981" 
+                                  stroke={(() => {
+                                    const hasNegativeValues = chartData.some(d => d.lucro < 0);
+                                    return hasNegativeValues ? "#EF4444" : "#10B981";
+                                  })()} 
                                   strokeWidth={2}
-                                  fill="url(#colorLucro)"
+                                  fill={(() => {
+                                    const hasNegativeValues = chartData.some(d => d.lucro < 0);
+                                    return hasNegativeValues ? "url(#colorLucroNegativo)" : "url(#colorLucro)";
+                                  })()}
                                   dot={false}
                                 />
                               )}
