@@ -149,14 +149,8 @@ export default function Dashboard() {
       value: isLoadingTrades ? "..." : (tradesError as any)?.status === 403 ? "Premium" : `R$ ${totalPnL.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: Activity,
       color: totalPnL >= 0 ? "text-green-500" : "text-red-500"
-    },
-    {
-      title: t("dashboard.lessonsCompleted"),
-      value: isLoadingStats ? "..." : ((statistics as any)?.monthlyAnalyses || 0).toString(),
-      icon: GraduationCap,
-      color: "text-primary"
     }
-  ];
+  ].filter(kpi => kpi.title !== t("dashboard.lessonsCompleted"));
 
   const tradingTools = [
     {
