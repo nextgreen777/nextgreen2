@@ -87,29 +87,52 @@ export function TourOverlay() {
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
     const viewportHeight = window.innerHeight;
-    const tooltipWidth = isMobile ? Math.min(viewportWidth - 24, 270) : 400; // smaller width for mobile
-    const tooltipHeight = isMobile ? 220 : 200; // reduced height on mobile
-    const margin = isMobile ? 8 : 20; // very small margins on mobile
+    const tooltipWidth = isMobile ? Math.min(viewportWidth - 32, 250) : 400; // even smaller for mobile
+    const tooltipHeight = isMobile ? 180 : 200; // much smaller height on mobile
+    const margin = isMobile ? 16 : 20; // safe margins on mobile
     
     let position = step.position || 'bottom';
     let top = 0;
     let left = 0;
     let transform = '';
     
-    // Force bottom position for mobile to avoid clipping
+    // Simplified mobile positioning - always safe and visible
     if (isMobile) {
-      position = 'bottom';
-      // Center horizontally with safe positioning
-      top = Math.min(rect.bottom + margin, viewportHeight - tooltipHeight - margin);
-      left = viewportWidth / 2;
-      transform = 'translate(-50%, 0%)';
+      // Position more to the left on mobile for better visibility
+      left = Math.min(viewportWidth * 0.4, tooltipWidth / 2 + margin);
       
-      // If bottom doesn't fit, try top
-      if (top + tooltipHeight > viewportHeight - margin) {
+      // For mobile, prefer fixed positioning in safe areas
+      const safeAreaTop = Math.max(margin, 60); // avoid notch/status bar  
+      const safeAreaBottom = viewportHeight - Math.max(margin, 80); // avoid home indicator
+      
+      // Try to position near the target but stay within safe area
+      if (rect.bottom + margin + tooltipHeight <= safeAreaBottom) {
+        // Bottom position works
+        position = 'bottom';
+        top = rect.bottom + margin;
+        transform = 'translate(-50%, 0%)';
+      } else if (rect.top - margin - tooltipHeight >= safeAreaTop) {
+        // Top position works
         position = 'top';
-        top = Math.max(rect.top - margin, margin + tooltipHeight);
+        top = rect.top - margin;
         transform = 'translate(-50%, -100%)';
+      } else {
+        // Neither works, center vertically in safe area
+        position = 'center';
+        top = safeAreaTop + (safeAreaBottom - safeAreaTop - tooltipHeight) / 2;
+        transform = 'translate(-50%, 0%)';
       }
+      
+      // Debug log
+      console.log('Mobile positioning:', { 
+        position, 
+        top, 
+        left, 
+        transform, 
+        tooltipHeight, 
+        viewportHeight, 
+        targetRect: rect 
+      });
     } else {
       // Desktop positioning logic
       switch (position) {
@@ -141,63 +164,64 @@ export function TourOverlay() {
       }
     }
     
-    // Check if tooltip would go outside viewport and adjust
-    
-    // Check horizontal bounds
-    if (position === 'left' && left - tooltipWidth < margin) {
-      // Switch to right if there's space
-      if (rect.right + margin + tooltipWidth < viewportWidth - margin) {
-        position = 'right';
-        left = rect.right + margin;
-        transform = 'translate(0%, -50%)';
-      } else {
-        // Force to bottom/top with centered position
+    // Desktop viewport bounds checking (only for non-mobile)
+    if (!isMobile) {
+      // Check horizontal bounds
+      if (position === 'left' && left - tooltipWidth < margin) {
+        // Switch to right if there's space
+        if (rect.right + margin + tooltipWidth < viewportWidth - margin) {
+          position = 'right';
+          left = rect.right + margin;
+          transform = 'translate(0%, -50%)';
+        } else {
+          // Force to bottom/top with centered position
+          position = 'bottom';
+          top = rect.bottom + margin;
+          left = Math.max(margin + tooltipWidth/2, Math.min(viewportWidth - margin - tooltipWidth/2, rect.left + rect.width / 2));
+          transform = 'translate(-50%, 0%)';
+        }
+      } else if (position === 'right' && left + tooltipWidth > viewportWidth - margin) {
+        // Switch to left if there's space
+        if (rect.left - margin - tooltipWidth > margin) {
+          position = 'left';
+          left = rect.left - margin;
+          transform = 'translate(-100%, -50%)';
+        } else {
+          // Force to bottom/top with centered position
+          position = 'bottom';
+          top = rect.bottom + margin;
+          left = Math.max(margin + tooltipWidth/2, Math.min(viewportWidth - margin - tooltipWidth/2, rect.left + rect.width / 2));
+          transform = 'translate(-50%, 0%)';
+        }
+      }
+      
+      // Check vertical bounds for horizontal positions
+      if ((position === 'left' || position === 'right') && top - tooltipHeight/2 < margin) {
+        top = margin + tooltipHeight/2;
+      } else if ((position === 'left' || position === 'right') && top + tooltipHeight/2 > viewportHeight - margin) {
+        top = viewportHeight - margin - tooltipHeight/2;
+      }
+      
+      // Final bounds check for centered positions
+      if (position === 'top' || position === 'bottom') {
+        const halfWidth = tooltipWidth / 2;
+        if (left - halfWidth < margin) {
+          left = margin + halfWidth;
+        } else if (left + halfWidth > viewportWidth - margin) {
+          left = viewportWidth - margin - halfWidth;
+        }
+      }
+      
+      // Check if top/bottom positions would go outside viewport
+      if (position === 'top' && top - tooltipHeight < margin) {
         position = 'bottom';
         top = rect.bottom + margin;
-        left = Math.max(margin + tooltipWidth/2, Math.min(viewportWidth - margin - tooltipWidth/2, rect.left + rect.width / 2));
-        transform = 'translate(-50%, 0%)';
+        transform = transform.replace('-100%', '0%');
+      } else if (position === 'bottom' && top + tooltipHeight > viewportHeight - margin) {
+        position = 'top';
+        top = rect.top - margin;
+        transform = transform.replace('0%', '-100%');
       }
-    } else if (position === 'right' && left + tooltipWidth > viewportWidth - margin) {
-      // Switch to left if there's space
-      if (rect.left - margin - tooltipWidth > margin) {
-        position = 'left';
-        left = rect.left - margin;
-        transform = 'translate(-100%, -50%)';
-      } else {
-        // Force to bottom/top with centered position
-        position = 'bottom';
-        top = rect.bottom + margin;
-        left = Math.max(margin + tooltipWidth/2, Math.min(viewportWidth - margin - tooltipWidth/2, rect.left + rect.width / 2));
-        transform = 'translate(-50%, 0%)';
-      }
-    }
-    
-    // Check vertical bounds for horizontal positions
-    if ((position === 'left' || position === 'right') && top - tooltipHeight/2 < margin) {
-      top = margin + tooltipHeight/2;
-    } else if ((position === 'left' || position === 'right') && top + tooltipHeight/2 > viewportHeight - margin) {
-      top = viewportHeight - margin - tooltipHeight/2;
-    }
-    
-    // Final bounds check for centered positions
-    if (position === 'top' || position === 'bottom') {
-      const halfWidth = tooltipWidth / 2;
-      if (left - halfWidth < margin) {
-        left = margin + halfWidth;
-      } else if (left + halfWidth > viewportWidth - margin) {
-        left = viewportWidth - margin - halfWidth;
-      }
-    }
-    
-    // Check if top/bottom positions would go outside viewport
-    if (position === 'top' && top - tooltipHeight < margin) {
-      position = 'bottom';
-      top = rect.bottom + margin;
-      transform = transform.replace('-100%', '0%');
-    } else if (position === 'bottom' && top + tooltipHeight > viewportHeight - margin) {
-      position = 'top';
-      top = rect.top - margin;
-      transform = transform.replace('0%', '-100%');
     }
     
     return { top, left, transform };
@@ -233,15 +257,15 @@ export function TourOverlay() {
           style={{
             position: 'fixed',
             zIndex: 9999,
-            maxWidth: isMobile ? `${Math.min(window.innerWidth - 24, 270)}px` : '400px',
-            minWidth: isMobile ? '250px' : '320px',
-            width: isMobile ? `${Math.min(window.innerWidth - 24, 270)}px` : 'auto',
+            maxWidth: isMobile ? `${Math.min(window.innerWidth - 32, 250)}px` : '400px',
+            minWidth: isMobile ? '200px' : '320px',
+            width: isMobile ? `${Math.min(window.innerWidth - 32, 250)}px` : 'auto',
             ...getTooltipPosition()
           }}
           className="pointer-events-auto"
         >
           <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className={`${isMobile ? 'p-4' : 'p-4'}`}>
+            <CardContent className={`${isMobile ? 'p-3' : 'p-4'}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
