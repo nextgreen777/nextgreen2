@@ -151,15 +151,15 @@ export default function LearningCenter() {
         </div>
         
         {/* Main Content */}
-        <div className="p-4 lg:p-6 lg:pl-20">
+        <div className="p-4 lg:p-6 lg:pl-20 ml-0 lg:ml-0">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
           >
-            <div className="mb-8">
-              <h2 className="text-3xl font-bold mb-2">{t("nav.learning")}</h2>
-              <p className="text-gray-400 mb-6">
+            <div className="mb-6 lg:mb-8">
+              <h2 className="text-2xl lg:text-3xl font-bold mb-2">{t("nav.learning")}</h2>
+              <p className="text-gray-400 mb-4 lg:mb-6 text-sm lg:text-base">
                 {t("learning.description")}
               </p>
               
@@ -171,9 +171,9 @@ export default function LearningCenter() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3 }}
             >
-              <div className="mb-8" data-testid="mini-courses-section">
-                <h3 className="text-xl font-semibold mb-6">📚 Mini Cursos Estruturados</h3>
-                <div className="grid md:grid-cols-2 gap-6">
+              <div className="mb-6 lg:mb-8" data-testid="mini-courses-section">
+                <h3 className="text-lg lg:text-xl font-semibold mb-4 lg:mb-6">📚 Mini Cursos Estruturados</h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 lg:gap-6">
                   {MINI_COURSES.map((course, index) => {
                     const progress = getCourseProgress(course.id, user?.id);
                     const progressPercent = (progress / course.lessons.length) * 100;
@@ -185,13 +185,13 @@ export default function LearningCenter() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.4, delay: index * 0.1 }}
                       >
-                        <Card className="p-6 border border-border hover:border-gray-500 transition-all cursor-pointer group" onClick={() => handleCourseClick(course)}>
+                        <Card className="p-4 lg:p-6 border border-border hover:border-gray-500 transition-all cursor-pointer group" onClick={() => handleCourseClick(course)}>
                           <CardContent className="p-0">
                             <div className="flex items-start justify-between mb-4">
-                              <div className="flex items-center gap-3">
-                                <span className="text-3xl">{course.icon}</span>
+                              <div className="flex items-center gap-2 lg:gap-3">
+                                <span className="text-2xl lg:text-3xl">{course.icon}</span>
                                 <div>
-                                  <h4 className="font-semibold group-hover:text-primary transition-colors" data-testid={`text-course-title-${index}`}>
+                                  <h4 className="text-sm lg:text-base font-semibold group-hover:text-primary transition-colors" data-testid={`text-course-title-${index}`}>
                                     {course.title}
                                   </h4>
                                   <Badge variant="secondary" className={`mt-1 ${course.color}`}>
@@ -210,7 +210,7 @@ export default function LearningCenter() {
                               )}
                             </div>
                             
-                            <p className="text-gray-400 text-sm mb-4" data-testid={`text-course-description-${index}`}>
+                            <p className="text-gray-400 text-xs lg:text-sm mb-3 lg:mb-4" data-testid={`text-course-description-${index}`}>
                               {course.description}
                             </p>
                             
