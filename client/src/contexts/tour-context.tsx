@@ -135,6 +135,11 @@ function FirstLoginTourHandler() {
         startTour(PLATFORM_TOUR_STEPS, () => {
           // Mark platform course as completed when tour finishes
           markCourseCompleted('platform-basics', userId);
+          
+          // Dispatch event to notify that the tour was completed
+          window.dispatchEvent(new CustomEvent('tourCompleted', {
+            detail: { courseId: 'platform-basics', userId }
+          }));
         });
       }
     };

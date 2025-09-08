@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { BookOpen, Clock, Award, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -33,6 +33,29 @@ export default function LearningCenter() {
     startTour = null;
   }
   const [selectedCourse, setSelectedCourse] = useState<MiniCourse | null>(null);
+
+  // Listen for tour completion event
+  useEffect(() => {
+    const handleTourCompleted = (event: CustomEvent) => {
+      const { courseId, userId } = event.detail;
+      
+      // Only show notification for platform-basics course
+      if (courseId === 'platform-basics' && userId === user?.id) {
+        setTimeout(() => {
+          toast({
+            title: "🎉 Curso Concluído!",
+            description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
+          });
+        }, 0);
+      }
+    };
+
+    window.addEventListener('tourCompleted', handleTourCompleted as EventListener);
+    
+    return () => {
+      window.removeEventListener('tourCompleted', handleTourCompleted as EventListener);
+    };
+  }, [user?.id, toast]);
 
   if (!user) {
     setLocation("/");
@@ -82,13 +105,11 @@ export default function LearningCenter() {
       // This callback runs when the tour completes
       if (user?.id) {
         markCourseCompleted('platform-basics', user.id);
-        // Defer toast call to avoid render-phase warning
-        setTimeout(() => {
-          toast({
-            title: "🎉 Curso Concluído!",
-            description: "Você terminou o curso 'Como Usar a Plataforma' com sucesso!",
-          });
-        }, 0);
+        
+        // Dispatch event to notify that the tour was completed
+        window.dispatchEvent(new CustomEvent('tourCompleted', {
+          detail: { courseId: 'platform-basics', userId: user.id }
+        }));
       }
     });
     
