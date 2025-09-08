@@ -31,8 +31,20 @@ export function TourOverlay() {
 
   const step = getCurrentStep();
 
+  // Elements that should not be highlighted on mobile
+  const mobileSkipHighlight = [
+    'scalping-nav',
+    'trade-comment', 
+    'trade-direction',
+    'trade-reviews-nav',
+    'recent-analyses'
+  ];
+
+  // Check if current step should skip highlighting on mobile
+  const shouldSkipHighlight = isMobile && step && mobileSkipHighlight.includes(step.id);
+
   useEffect(() => {
-    if (!isActive || !step?.target) {
+    if (!isActive || !step?.target || shouldSkipHighlight) {
       setTargetElement(null);
       return;
     }
@@ -282,8 +294,8 @@ export function TourOverlay() {
           style={{ zIndex: 9997 }}
         />
 
-        {/* Element Highlight with pulse effect */}
-        {targetElement && (
+        {/* Element Highlight with pulse effect - only show if not skipping highlight */}
+        {targetElement && !shouldSkipHighlight && (
           <>
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
