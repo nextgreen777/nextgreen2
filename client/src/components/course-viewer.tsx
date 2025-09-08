@@ -16,9 +16,10 @@ interface CourseViewerProps {
 
 export function CourseViewer({ course, onBack }: CourseViewerProps) {
   const [currentLessonIndex, setCurrentLessonIndex] = useState<number | null>(null);
-  const [completedLessons, setCompletedLessons] = useState<Set<string>>(
-    new Set(JSON.parse(localStorage.getItem(`completed-lessons-${course.id}`) || "[]"))
-  );
+  const [completedLessons, setCompletedLessons] = useState<Set<string>>(() => {
+    const saved = localStorage.getItem(`completed-lessons-${course.id}`);
+    return new Set(saved ? JSON.parse(saved) : []);
+  });
   const { toast } = useToast();
 
   const progress = (completedLessons.size / course.lessons.length) * 100;
@@ -33,7 +34,7 @@ export function CourseViewer({ course, onBack }: CourseViewerProps) {
     setCompletedLessons(newCompleted);
     
     // Save to localStorage
-    localStorage.setItem(`completed-lessons-${course.id}`, JSON.stringify([...newCompleted]));
+    localStorage.setItem(`completed-lessons-${course.id}`, JSON.stringify(Array.from(newCompleted)));
     saveCourseProgress(course.id, newCompleted.size);
     
     // Check if course is completed
