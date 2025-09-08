@@ -83,40 +83,106 @@ export function TourOverlay() {
     if (!targetElement) return { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' };
     
     const rect = targetElement.getBoundingClientRect();
-    const position = step.position || 'bottom';
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const tooltipWidth = 400; // max-width defined in style
+    const tooltipHeight = 200; // estimated height
+    const margin = 20;
     
+    let position = step.position || 'bottom';
+    let top = 0;
+    let left = 0;
+    let transform = '';
+    
+    // Calculate initial position based on preferred position
     switch (position) {
       case 'top':
-        return {
-          top: rect.top - 20,
-          left: rect.left + rect.width / 2,
-          transform: 'translate(-50%, -100%)'
-        };
+        top = rect.top - margin;
+        left = rect.left + rect.width / 2;
+        transform = 'translate(-50%, -100%)';
+        break;
       case 'bottom':
-        return {
-          top: rect.bottom + 20,
-          left: rect.left + rect.width / 2,
-          transform: 'translate(-50%, 0%)'
-        };
+        top = rect.bottom + margin;
+        left = rect.left + rect.width / 2;
+        transform = 'translate(-50%, 0%)';
+        break;
       case 'left':
-        return {
-          top: rect.top + rect.height / 2,
-          left: rect.left - 20,
-          transform: 'translate(-100%, -50%)'
-        };
+        top = rect.top + rect.height / 2;
+        left = rect.left - margin;
+        transform = 'translate(-100%, -50%)';
+        break;
       case 'right':
-        return {
-          top: rect.top + rect.height / 2,
-          left: rect.right + 20,
-          transform: 'translate(0%, -50%)'
-        };
+        top = rect.top + rect.height / 2;
+        left = rect.right + margin;
+        transform = 'translate(0%, -50%)';
+        break;
       default:
-        return {
-          top: rect.bottom + 20,
-          left: rect.left + rect.width / 2,
-          transform: 'translate(-50%, 0%)'
-        };
+        top = rect.bottom + margin;
+        left = rect.left + rect.width / 2;
+        transform = 'translate(-50%, 0%)';
+        break;
     }
+    
+    // Check if tooltip would go outside viewport and adjust
+    
+    // Check horizontal bounds
+    if (position === 'left' && left - tooltipWidth < margin) {
+      // Switch to right if there's space
+      if (rect.right + margin + tooltipWidth < viewportWidth - margin) {
+        position = 'right';
+        left = rect.right + margin;
+        transform = 'translate(0%, -50%)';
+      } else {
+        // Force to bottom/top with centered position
+        position = 'bottom';
+        top = rect.bottom + margin;
+        left = Math.max(margin + tooltipWidth/2, Math.min(viewportWidth - margin - tooltipWidth/2, rect.left + rect.width / 2));
+        transform = 'translate(-50%, 0%)';
+      }
+    } else if (position === 'right' && left + tooltipWidth > viewportWidth - margin) {
+      // Switch to left if there's space
+      if (rect.left - margin - tooltipWidth > margin) {
+        position = 'left';
+        left = rect.left - margin;
+        transform = 'translate(-100%, -50%)';
+      } else {
+        // Force to bottom/top with centered position
+        position = 'bottom';
+        top = rect.bottom + margin;
+        left = Math.max(margin + tooltipWidth/2, Math.min(viewportWidth - margin - tooltipWidth/2, rect.left + rect.width / 2));
+        transform = 'translate(-50%, 0%)';
+      }
+    }
+    
+    // Check vertical bounds for horizontal positions
+    if ((position === 'left' || position === 'right') && top - tooltipHeight/2 < margin) {
+      top = margin + tooltipHeight/2;
+    } else if ((position === 'left' || position === 'right') && top + tooltipHeight/2 > viewportHeight - margin) {
+      top = viewportHeight - margin - tooltipHeight/2;
+    }
+    
+    // Final bounds check for centered positions
+    if (position === 'top' || position === 'bottom') {
+      const halfWidth = tooltipWidth / 2;
+      if (left - halfWidth < margin) {
+        left = margin + halfWidth;
+      } else if (left + halfWidth > viewportWidth - margin) {
+        left = viewportWidth - margin - halfWidth;
+      }
+    }
+    
+    // Check if top/bottom positions would go outside viewport
+    if (position === 'top' && top - tooltipHeight < margin) {
+      position = 'bottom';
+      top = rect.bottom + margin;
+      transform = transform.replace('-100%', '0%');
+    } else if (position === 'bottom' && top + tooltipHeight > viewportHeight - margin) {
+      position = 'top';
+      top = rect.top - margin;
+      transform = transform.replace('0%', '-100%');
+    }
+    
+    return { top, left, transform };
   };
 
   return (
