@@ -138,7 +138,7 @@ export function Sidebar() {
       )}
       
       {/* Navigation */}
-      <nav className="flex-1">
+      <nav role="navigation" className="flex-1">
         <ExpandedSidebarSection title={t("nav.tradingTools")} items={getTradingTools(t)} />
         <ExpandedSidebarSection title={t("nav.analysisLearning")} items={getAnalysisTools(t)} />
         <ExpandedSidebarSection title={t("nav.account")} items={getAccountTools(t)} />

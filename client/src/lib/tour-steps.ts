@@ -93,7 +93,7 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
     id: 'scalping-nav',
     title: 'Análise de Scalping',
     content: 'A seção de Scalping é similar ao Swing Trading, mas focada em operações de alta frequência e timeframes menores.',
-    page: '/scalping',
+    page: '/scalp-trading',
     target: '[data-testid="upload-section"]',
     position: 'bottom',
     waitForElement: true
@@ -102,7 +102,7 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
     id: 'learning-center-nav',
     title: 'Centro de Aprendizagem',
     content: 'Por último, temos o Centro de Aprendizagem com mini cursos estruturados e tópicos rápidos para seu desenvolvimento.',
-    page: '/learning-center',
+    page: '/learning',
     target: '[data-testid="mini-courses-section"]',
     position: 'bottom',
     waitForElement: true
@@ -111,7 +111,7 @@ export const PLATFORM_TOUR_STEPS: TourStep[] = [
     id: 'course-completion',
     title: 'Parabéns! Tour Completo 🎉',
     content: 'Você completou o tour pela plataforma! Agora você conhece todas as funcionalidades. Continue explorando e boa sorte nos seus trades!',
-    page: '/learning-center',
+    page: '/learning',
     position: 'bottom'
   }
 ];
