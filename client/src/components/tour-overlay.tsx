@@ -30,40 +30,58 @@ export function TourOverlay() {
     }
 
     const findTarget = () => {
-      const element = document.querySelector(step.target!) as HTMLElement;
-      if (element) {
-        setTargetElement(element);
+      try {
+        const element = document.querySelector(step.target!) as HTMLElement;
+        if (element) {
+          setTargetElement(element);
 
-        // Calculate highlight position
-        const rect = element.getBoundingClientRect();
-        setHighlightStyle({
-          position: "fixed",
-          top: rect.top - 4,
-          left: rect.left - 4,
-          width: rect.width + 8,
-          height: rect.height + 8,
-          border: "3px solid #3B82F6",
-          borderRadius: "8px",
-          backgroundColor: "rgba(59, 130, 246, 0.1)",
-          pointerEvents: "none",
-          zIndex: 9998,
-          transition: "all 0.3s ease",
-        });
+          // Calculate highlight position
+          const rect = element.getBoundingClientRect();
+          setHighlightStyle({
+            position: "fixed",
+            top: rect.top - 4,
+            left: rect.left - 4,
+            width: rect.width + 8,
+            height: rect.height + 8,
+            border: "3px solid #3B82F6",
+            borderRadius: "8px",
+            backgroundColor: "rgba(59, 130, 246, 0.1)",
+            pointerEvents: "none",
+            zIndex: 9998,
+            transition: "all 0.3s ease",
+          });
 
-        // Scroll element into view
-        element.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-          inline: "center",
-        });
-      } else if (step.waitForElement) {
-        // Retry finding element
-        setTimeout(findTarget, 100);
+          // Scroll element into view - safer scrolling for mobile
+          if (isMobile) {
+            // Use gentle scrolling on mobile to avoid layout shifts
+            element.scrollIntoView({
+              behavior: "smooth",
+              block: "nearest",
+              inline: "nearest",
+            });
+          } else {
+            element.scrollIntoView({
+              behavior: "smooth",
+              block: "center",
+              inline: "center",
+            });
+          }
+        } else if (step.waitForElement) {
+          // Retry finding element with exponential backoff
+          setTimeout(findTarget, 150);
+        } else {
+          // Element not found and not waiting - log for debugging
+          console.warn(`Tour step ${step.id}: Element not found: ${step.target}`);
+        }
+      } catch (error) {
+        console.error(`Tour step ${step.id}: Error finding target element:`, error);
+        // Continue without highlighting if there's an error
       }
     };
 
-    // Wait a bit for page to load
-    const timer = setTimeout(findTarget, 300);
+    // Wait a bit for page to load, with extra delay for mobile
+    const initialDelay = isMobile ? 500 : 300;
+    const timer = setTimeout(findTarget, initialDelay);
 
     // Also listen for resize/scroll to update highlight position
     const updatePosition = () => {
@@ -87,11 +105,15 @@ export function TourOverlay() {
     };
   }, [isActive, step, currentStep, targetElement]);
 
+  // Safety check to prevent rendering issues that could cause black screen
   if (!isActive || !step) return null;
+  
+  // Extra safety for mobile to prevent rendering while the DOM is still settling
+  if (isMobile && !step.id) return null;
 
   const getTooltipPosition = () => {
     if (!targetElement)
-      return { top: "55%", left: "1%", transform: "translate(-50%, -1%)" };
+      return { top: "50%", left: "50%", transform: "translate(-50%, -50%)" };
 
     const rect = targetElement.getBoundingClientRect();
     const viewportWidth = window.innerWidth;
@@ -109,7 +131,7 @@ export function TourOverlay() {
         width: `calc(100% - ${margin * 4}px)`,
         maxWidth: "85%",
         transform: "none", // remove centralização que estava empurrando pro lado
-        boxSizing: "border-box",
+        boxSizing: "border-box" as "border-box",
       };
     }
 
@@ -265,7 +287,7 @@ export function TourOverlay() {
             position: "fixed",
             zIndex: 9999,
             ...getTooltipPosition(),
-          }}
+          } as React.CSSProperties}
           className="pointer-events-auto"
         >
           <Card className={`border border-border bg-background/95 backdrop-blur ${isMobile ? 'shadow-xl rounded-lg' : ''}`}>

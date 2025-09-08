@@ -40,6 +40,7 @@ export function TourProvider({ children }: TourProviderProps) {
   const [steps, setSteps] = useState<TourStep[]>([]);
   const [onCompleteCallback, setOnCompleteCallback] = useState<(() => void) | null>(null);
   const [, setLocation] = useLocation();
+  const isMobile = useIsMobile();
 
   const startTour = (tourSteps: TourStep[], onComplete?: () => void) => {
     setSteps(tourSteps);
@@ -75,7 +76,8 @@ export function TourProvider({ children }: TourProviderProps) {
     
     // Execute step action if exists
     if (nextStepData?.action) {
-      setTimeout(nextStepData.action, 500); // Delay to allow page load
+      const actionDelay = isMobile ? 800 : 500; // Extra delay for mobile
+      setTimeout(nextStepData.action, actionDelay); 
     }
   };
 
