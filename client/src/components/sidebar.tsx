@@ -145,12 +145,6 @@ export function Sidebar() {
       
       {/* Bottom Section */}
       <div className="pt-6 border-t border-gray-700">
-        {/* Language Switcher */}
-        <div className={`mb-4 transition-all duration-200 ${
-          isExpanded ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}>
-          <LanguageSwitcher />
-        </div>
         
         {/* Logout Button */}
         <button
@@ -263,9 +257,6 @@ export function Sidebar() {
       </nav>
       
       <div className="mt-8 pt-6 border-t border-gray-700">
-        <div className="mb-4">
-          <LanguageSwitcher />
-        </div>
         <button
           onClick={handleLogout}
           className="w-full text-left px-3 py-2.5 rounded-lg hover:bg-gray-700 transition-colors text-gray-400 flex items-center"

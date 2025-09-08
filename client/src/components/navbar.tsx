@@ -34,41 +34,76 @@ export function Navbar({ onLogin, onSignup }: NavbarProps) {
           />
         </div>
         
-        <div className="hidden md:flex items-center space-x-8">
-          <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">
-            {t("nav.pricing")}
-          </a>
-          <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
-            {t("nav.faq")}
-          </a>
-          {user ? (
-            <Button 
-              onClick={handleDashboard}
-              variant="outline"
-              data-testid="button-dashboard"
-            >
-              {t("nav.dashboard")}
-            </Button>
-          ) : (
-            <>
-              <button 
-                onClick={onLogin}
-                className="text-gray-300 hover:text-white transition-colors"
-                data-testid="button-login"
-              >
-                {t("auth.login")}
-              </button>
+        <div className="flex items-center space-x-4">
+          {/* Desktop Menu */}
+          <div className="hidden md:flex items-center space-x-8">
+            <a href="#pricing" className="text-gray-300 hover:text-white transition-colors">
+              {t("nav.pricing")}
+            </a>
+            <a href="#faq" className="text-gray-300 hover:text-white transition-colors">
+              {t("nav.faq")}
+            </a>
+            {user ? (
               <Button 
-                onClick={onSignup}
-                data-testid="button-signup"
+                onClick={handleDashboard}
+                variant="outline"
+                data-testid="button-dashboard"
               >
-                {t("auth.signup")}
+                {t("nav.dashboard")}
               </Button>
-            </>
-          )}
-        </div>
+            ) : (
+              <>
+                <button 
+                  onClick={onLogin}
+                  className="text-gray-300 hover:text-white transition-colors"
+                  data-testid="button-login"
+                >
+                  {t("auth.login")}
+                </button>
+                <Button 
+                  onClick={onSignup}
+                  data-testid="button-signup"
+                >
+                  {t("auth.signup")}
+                </Button>
+              </>
+            )}
+          </div>
 
-        <LanguageSwitcher />
+          {/* Mobile Menu */}
+          <div className="md:hidden flex items-center space-x-3">
+            {user ? (
+              <Button 
+                onClick={handleDashboard}
+                variant="outline"
+                size="sm"
+                data-testid="button-dashboard-mobile"
+              >
+                {t("nav.dashboard")}
+              </Button>
+            ) : (
+              <>
+                <button 
+                  onClick={onLogin}
+                  className="text-gray-300 hover:text-white transition-colors text-sm"
+                  data-testid="button-login-mobile"
+                >
+                  {t("auth.login")}
+                </button>
+                <Button 
+                  onClick={onSignup}
+                  size="sm"
+                  data-testid="button-signup-mobile"
+                >
+                  {t("auth.signup")}
+                </Button>
+              </>
+            )}
+          </div>
+
+          {/* Language Switcher - visible on both desktop and mobile */}
+          <LanguageSwitcher />
+        </div>
       </div>
     </nav>
   );
