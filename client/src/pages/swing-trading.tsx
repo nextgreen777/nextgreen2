@@ -58,8 +58,7 @@ export default function SwingTrading() {
       return response.json();
     },
     onSuccess: (data) => {
-      // Increment request count immediately for UI feedback
-      incrementRequestCount();
+      // Request count is incremented automatically by the backend
       
       // Convert binary options response to analysis format
       if (data.success && data.pair) {

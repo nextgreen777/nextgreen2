@@ -347,6 +347,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         riskReward: "2.5"
       });
 
+      // Increment request count after successful analysis
+      if (user?.id) {
+        await storage.updateUser(user.id, {
+          requestsUsed: (user.requestsUsed || 0) + 1
+        });
+      }
+
       res.json({
         success: true,
         pair: analysis.pair,
