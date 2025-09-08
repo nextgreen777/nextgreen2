@@ -269,7 +269,7 @@ export function TourOverlay() {
           className="pointer-events-auto"
         >
           <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className="p-4 text-[16px] text-left ml-[-195px] mr-[-195px]">
+            <CardContent className={`${isMobile ? 'p-3' : 'p-4'}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -303,20 +303,19 @@ export function TourOverlay() {
               </div>
 
               {/* Navigation */}
-              <div className="flex justify-between items-center">
+              <div className={`flex justify-between items-center ${isMobile ? 'mt-4' : ''}`}>
                 <Button
                   variant="outline"
                   size={isMobile ? "sm" : "sm"}
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className={`flex items-center gap-1 ${isMobile ? "h-8 px-2 text-xs" : ""}`}
+                  className={`flex items-center gap-1 ${isMobile ? 'h-9 px-3 text-sm min-w-[80px]' : 'h-8 px-2 text-xs'}`}
                 >
                   <ChevronLeft
-                    className={`${isMobile ? "w-3 h-3" : "w-3 h-3"}`}
+                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
                   />
-                  <span className={isMobile ? "text-xs" : "text-xs"}>
-                    Anterior
-                  </span>
+                  {!isMobile && <span className="text-xs">Anterior</span>}
+                  {isMobile && <span className="text-sm">Anterior</span>}
                 </Button>
 
                 <div className={`flex ${isMobile ? "gap-1.5" : "gap-1"}`}>
@@ -333,13 +332,12 @@ export function TourOverlay() {
                 <Button
                   size={isMobile ? "sm" : "sm"}
                   onClick={nextStep}
-                  className={`flex items-center gap-1 ${isMobile ? "h-8 px-2 text-xs" : ""}`}
+                  className={`flex items-center gap-1 ${isMobile ? 'h-9 px-3 text-sm min-w-[80px]' : 'h-8 px-2 text-xs'}`}
                 >
-                  <span className={isMobile ? "text-xs" : "text-xs"}>
-                    {currentStep === steps.length - 1 ? "Finalizar" : "Próximo"}
-                  </span>
+                  {!isMobile && <span className="text-xs">{currentStep === steps.length - 1 ? "Finalizar" : "Próximo"}</span>}
+                  {isMobile && <span className="text-sm">{currentStep === steps.length - 1 ? "Finalizar" : "Próximo"}</span>}
                   <ChevronRight
-                    className={`${isMobile ? "w-3 h-3" : "w-3 h-3"}`}
+                    className={`${isMobile ? "w-4 h-4" : "w-3 h-3"}`}
                   />
                 </Button>
               </div>
