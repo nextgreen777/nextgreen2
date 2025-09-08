@@ -212,6 +212,7 @@ export default function LearningCenter() {
                                 <Button
                                   size="sm"
                                   className="w-full"
+                                  onClick={() => setSelectedCourse(course)}
                                   data-testid={`button-start-course-${index}`}
                                 >
                                   {progressPercent === 0 ? 'Iniciar Curso' : progressPercent === 100 ? 'Revisar' : 'Continuar'}
