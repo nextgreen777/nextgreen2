@@ -206,10 +206,15 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
             <div className="bg-gradient-to-br from-green-900/20 to-green-800/20 border border-green-700/30 rounded-lg p-3 sm:p-4 space-y-3">
               <h4 className="font-semibold text-sm sm:text-base text-white flex items-center gap-2">
                 <Clock className="w-4 h-4 text-green-400" />
-                Opções Martin Gale
+                Timeframe & Martin Gale
               </h4>
               
               <div className="space-y-2">
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400">Timeframe (Expiração):</span>
+                  <span className="font-mono text-yellow-400 font-bold">1MIN</span>
+                </div>
+                
                 <div className="flex justify-between items-center">
                   <span className="text-gray-400">Martin Gale 1:</span>
                   <span className="font-mono text-green-400 font-bold">
@@ -240,7 +245,7 @@ export function AnalysisModal({ isOpen, onClose, analysis, chartImage }: Analysi
               </div>
               
               <div className="text-xs text-gray-400 italic">
-                * Martin Gale 1: +1 minuto após entrada | Martin Gale 2: +2 minutos após entrada
+                * Timeframe: Tempo de expiração da operação | Martin Gale: Horários alternativos após entrada
               </div>
             </div>
 
