@@ -48,9 +48,22 @@ export function TourProvider({ children }: TourProviderProps) {
     setIsActive(true);
     setOnCompleteCallback(onComplete || null);
     
-    // Navigate to first step's page
+    // Navigate to first step's page with safety check
     if (tourSteps[0]) {
-      setLocation(tourSteps[0].page);
+      try {
+        setLocation(tourSteps[0].page);
+      } catch (error) {
+        console.warn('Tour startup navigation error:', error);
+        // Fallback: try again after a delay
+        setTimeout(() => {
+          try {
+            setLocation(tourSteps[0].page);
+          } catch (retryError) {
+            console.error('Tour startup failed:', retryError);
+            endTour();
+          }
+        }, 500);
+      }
     }
   };
 

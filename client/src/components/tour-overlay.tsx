@@ -136,11 +136,16 @@ export function TourOverlay() {
     };
   }, [isActive, step, currentStep, targetElement]);
 
-  // Safety check to prevent rendering issues that could cause black screen
+  // Enhanced safety checks to prevent black screen issues
   if (!isActive || !step) return null;
 
   // Extra safety for mobile to prevent rendering while the DOM is still settling
   if (isMobile && !step.id) return null;
+  
+  // Additional safety check for swing trading steps on mobile
+  if (isMobile && step.page === '/swing-trading' && document.readyState !== 'complete') {
+    return null;
+  }
 
   const getTooltipPosition = () => {
     if (!targetElement)
