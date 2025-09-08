@@ -118,7 +118,7 @@ export const learningProgress = pgTable("learning_progress", {
 export const pendingPurchases = pgTable("pending_purchases", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   // Customer info from webhook
-  customerEmail: text("customer_email").notNull().unique(),
+  customerEmail: text("customer_email").notNull(),
   customerName: text("customer_name").notNull(),
   customerDocument: text("customer_document"),
   customerPhone: text("customer_phone"),

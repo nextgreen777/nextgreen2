@@ -74,7 +74,7 @@ function mapProductToPlan(products: KirvanoWebhookPayload['products'], planName?
   // Se não encontrou pelo nome do plano, analisa os produtos
   for (const product of products) {
     const productName = product.name.toLowerCase();
-    const offerName = product.offer_name.toLowerCase();
+    const offerName = (product.offer_name || '').toLowerCase();
     
     // Verifica por palavras-chave nos produtos
     if (productName.includes('mensal') || offerName.includes('mensal') || 
