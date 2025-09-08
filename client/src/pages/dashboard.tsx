@@ -111,7 +111,7 @@ export default function Dashboard() {
   // Calculate real P&L from trade journal
   const calculateJournalPnL = () => {
     // If there's a 403 error, don't try to calculate - user doesn't have journal access
-    if (tradesError?.response?.status === 403) return 0;
+    if ((tradesError as any)?.status === 403) return 0;
     if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
     return trades.reduce((total: number, trade: any) => {
       const result = parseFloat(trade.result || '0') || 0;
@@ -122,7 +122,7 @@ export default function Dashboard() {
   // Calculate real win rate from trade journal
   const calculateJournalWinRate = () => {
     // If there's a 403 error, don't try to calculate - user doesn't have journal access
-    if (tradesError?.response?.status === 403) return 0;
+    if ((tradesError as any)?.status === 403) return 0;
     if (!trades || !Array.isArray(trades) || trades.length === 0) return 0;
     const wins = trades.filter((trade: any) => trade.outcome === 'win').length;
     return Math.round((wins / trades.length) * 100);
@@ -140,13 +140,13 @@ export default function Dashboard() {
     },
     {
       title: t("dashboard.winRate"),
-      value: isLoadingTrades ? "..." : tradesError?.response?.status === 403 ? "Premium" : `${winRate}%`,
+      value: isLoadingTrades ? "..." : (tradesError as any)?.status === 403 ? "Premium" : `${winRate}%`,
       icon: TrendingUp,
       color: "text-green-500"
     },
     {
       title: t("dashboard.profitFactor"),
-      value: isLoadingTrades ? "..." : tradesError?.response?.status === 403 ? "Premium" : `R$ ${totalPnL.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+      value: isLoadingTrades ? "..." : (tradesError as any)?.status === 403 ? "Premium" : `R$ ${totalPnL.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       icon: Activity,
       color: totalPnL >= 0 ? "text-green-500" : "text-red-500"
     },
