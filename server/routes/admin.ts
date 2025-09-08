@@ -107,6 +107,37 @@ adminRouter.patch("/users/:userId/status", async (req, res) => {
   }
 });
 
+// Delete user
+adminRouter.delete("/users/:userId", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    // Check if user exists first
+    const user = await storage.getUser(userId);
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    // Prevent deletion of admin users
+    if (user.role === "ADMIN") {
+      return res.status(403).json({ error: "Cannot delete admin users" });
+    }
+
+    const deleted = await storage.deleteUser(userId);
+
+    if (!deleted) {
+      return res.status(500).json({ error: "Failed to delete user" });
+    }
+
+    res.json({ 
+      message: "User deleted successfully"
+    });
+  } catch (error) {
+    console.error("Error deleting user:", error);
+    res.status(500).json({ error: "Failed to delete user" });
+  }
+});
+
 // Get all plans
 adminRouter.get("/plans", async (req, res) => {
   try {
