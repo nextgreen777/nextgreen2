@@ -259,30 +259,75 @@ export function TourOverlay() {
   return (
     <AnimatePresence>
       <div className="fixed inset-0 z-50 pointer-events-none">
-        {/* Dark Overlay */}
+        {/* Dark Overlay with gradient */}
         <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.7 }}
+          animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="absolute inset-0 bg-black pointer-events-auto"
+          transition={{ duration: 0.4, ease: "easeInOut" }}
+          className="absolute inset-0 bg-gradient-to-br from-black/80 via-black/85 to-black/90 pointer-events-auto backdrop-blur-sm"
           style={{ zIndex: 9997 }}
         />
 
-        {/* Element Highlight */}
+        {/* Element Highlight with pulse effect */}
         {targetElement && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.3 }}
-            style={highlightStyle}
-          />
+          <>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ 
+                opacity: [0, 1, 0.8, 1], 
+                scale: [0.9, 1, 1.02, 1],
+              }}
+              transition={{ 
+                duration: 0.8, 
+                ease: "easeOut",
+                times: [0, 0.3, 0.7, 1]
+              }}
+              style={highlightStyle}
+            />
+            {/* Pulse ring animation */}
+            <motion.div
+              initial={{ opacity: 0, scale: 1 }}
+              animate={{ 
+                opacity: [0, 0.6, 0], 
+                scale: [1, 1.08, 1.15] 
+              }}
+              transition={{ 
+                duration: 2, 
+                repeat: Infinity,
+                ease: "easeOut"
+              }}
+              style={{
+                ...highlightStyle,
+                border: "2px solid #3B82F6",
+                backgroundColor: "transparent",
+              }}
+            />
+          </>
         )}
 
         {/* Tooltip */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: 20 }}
+          initial={{ 
+            opacity: 0, 
+            y: isMobile ? 30 : 20, 
+            scale: 0.95 
+          }}
+          animate={{ 
+            opacity: 1, 
+            y: 0, 
+            scale: 1 
+          }}
+          exit={{ 
+            opacity: 0, 
+            y: isMobile ? 30 : 20, 
+            scale: 0.95 
+          }}
+          transition={{
+            duration: 0.5,
+            ease: [0.23, 1, 0.32, 1], // Custom easing curve
+            scale: { duration: 0.3 }
+          }}
           style={{
             position: "fixed",
             zIndex: 9999,
@@ -290,79 +335,104 @@ export function TourOverlay() {
           } as React.CSSProperties}
           className="pointer-events-auto"
         >
-          <Card className={`border border-border bg-background/95 backdrop-blur ${isMobile ? 'shadow-xl rounded-lg' : ''}`}>
-            <CardContent className={`${isMobile ? 'p-2' : 'p-6'}`}>
+          <Card className={`border border-border/50 bg-gradient-to-br from-background/98 via-background/96 to-background/94 backdrop-blur-md shadow-2xl ${isMobile ? 'rounded-2xl border-2 border-primary/20' : 'rounded-xl'}`}>
+            <CardContent className={`${isMobile ? 'p-4' : 'p-6'}`}>
               {/* Header */}
-              <div className="flex items-start justify-between mb-3">
-                <div className="flex items-center gap-1">
-                  <MapPin className="w-4 h-4 text-primary" />
-                  <Badge variant="secondary" className={`${isMobile ? 'text-sm px-3 py-1' : 'text-xs'}`}>
+              <div className="flex items-start justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <div className={`${isMobile ? 'w-8 h-8' : 'w-6 h-6'} rounded-full bg-gradient-to-br from-primary to-blue-600 flex items-center justify-center`}>
+                    <MapPin className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'} text-white`} />
+                  </div>
+                  <Badge variant="secondary" className={`bg-primary/20 text-primary border-primary/30 ${isMobile ? 'text-sm px-3 py-1 font-medium' : 'text-xs'}`}>
                     {currentStep + 1} de {steps.length}
                   </Badge>
                 </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
+                <motion.button
                   onClick={endTour}
-                  className={`${isMobile ? 'h-8 w-8' : 'h-6 w-6'} p-0 hover:bg-red-500/20 flex-shrink-0`}
+                  whileHover={{ scale: 1.1 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`${isMobile ? 'h-9 w-9' : 'h-7 w-7'} rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 flex items-center justify-center transition-all duration-200 flex-shrink-0 group`}
                 >
-                  <X className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'}`} />
-                </Button>
+                  <X className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'} text-red-400 group-hover:text-red-300`} />
+                </motion.button>
               </div>
 
               {/* Content */}
-              <div className={`${isMobile ? "mb-4" : "mb-4"}`}>
+              <motion.div 
+                className={`${isMobile ? "mb-5" : "mb-4"}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.3 }}
+              >
                 <h3
-                  className={`font-semibold text-white mb-2 ${isMobile ? 'text-base font-bold' : 'text-sm'}`}
+                  className={`font-bold text-transparent bg-gradient-to-r from-white to-gray-200 bg-clip-text mb-3 ${isMobile ? 'text-lg leading-tight' : 'text-base'}`}
                 >
                   {step.title}
                 </h3>
                 <p
-                  className={`text-gray-300 ${isMobile ? 'text-sm leading-relaxed' : 'text-sm leading-snug'}`}
+                  className={`text-gray-300 ${isMobile ? 'text-base leading-relaxed font-medium' : 'text-sm leading-relaxed'}`}
                 >
                   {step.content}
                 </p>
-              </div>
+              </motion.div>
 
               {/* Navigation */}
-              <div
-                className={`flex justify-between items-center ${isMobile ? 'mt-3 gap-1' : 'mt-4'}`}
+              <motion.div
+                className={`flex justify-between items-center ${isMobile ? 'mt-4 gap-2' : 'mt-4'}`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3, duration: 0.3 }}
               >
-                <Button
-                  variant="outline"
-                  size="sm"
+                <motion.button
                   onClick={prevStep}
                   disabled={currentStep === 0}
-                  className={`flex items-center gap-1 ${isMobile ? 'h-7 px-2 text-xs min-w-[45px]' : 'h-8 px-2 text-xs'}`}
+                  whileHover={{ scale: currentStep === 0 ? 1 : 1.05 }}
+                  whileTap={{ scale: currentStep === 0 ? 1 : 0.95 }}
+                  className={`flex items-center gap-2 ${isMobile ? 'h-10 px-4 min-w-[80px]' : 'h-8 px-3'} rounded-full border transition-all duration-200 font-medium ${
+                    currentStep === 0 
+                      ? 'border-gray-600 text-gray-500 bg-gray-800/50 cursor-not-allowed' 
+                      : 'border-gray-500 text-gray-300 bg-gray-800/70 hover:bg-gray-700/70 hover:border-gray-400'
+                  }`}
                 >
-                  <ChevronLeft className="w-3 h-3" />
-                  <span className="text-xs">{isMobile ? 'Ant' : 'Anterior'}</span>
-                </Button>
+                  <ChevronLeft className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'}`} />
+                  <span className={`${isMobile ? 'text-sm' : 'text-xs'}`}>{isMobile ? 'Anterior' : 'Anterior'}</span>
+                </motion.button>
 
-                <div className={`flex ${isMobile ? 'gap-1 justify-center' : 'gap-1'}`}>
+                <div className={`flex ${isMobile ? 'gap-2 justify-center' : 'gap-1 justify-center'} items-center`}>
                   {steps.map((_, index) => (
-                    <div
+                    <motion.div
                       key={index}
-                      className={`${isMobile ? 'w-2 h-2' : 'w-2 h-2'} rounded-full transition-colors ${
-                        index === currentStep ? 'bg-primary' : 'bg-gray-600'
+                      initial={{ scale: 0.5 }}
+                      animate={{ 
+                        scale: index === currentStep ? 1.2 : 1,
+                        backgroundColor: index === currentStep ? '#3B82F6' : index < currentStep ? '#10B981' : '#6B7280'
+                      }}
+                      transition={{ duration: 0.3, ease: "easeOut" }}
+                      className={`${isMobile ? 'w-3 h-3' : 'w-2 h-2'} rounded-full transition-all duration-300 ${
+                        index === currentStep 
+                          ? 'ring-2 ring-primary/30 shadow-lg shadow-primary/20' 
+                          : index < currentStep
+                          ? 'bg-green-500'
+                          : 'bg-gray-600'
                       }`}
                     />
                   ))}
                 </div>
 
-                <Button
-                  size="sm"
+                <motion.button
                   onClick={nextStep}
-                  className={`flex items-center gap-1 ${isMobile ? 'h-7 px-2 text-xs min-w-[45px]' : 'h-8 px-2 text-xs'}`}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`flex items-center gap-2 ${isMobile ? 'h-10 px-4 min-w-[80px]' : 'h-8 px-3'} rounded-full bg-gradient-to-r from-primary to-blue-600 text-white font-medium transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-primary/25`}
                 >
-                  <span className="text-xs">
+                  <span className={`${isMobile ? 'text-sm' : 'text-xs'}`}>
                     {currentStep === steps.length - 1
-                      ? (isMobile ? "Fim" : "Finalizar")
-                      : (isMobile ? "Próx" : "Próximo")}
+                      ? (isMobile ? "Finalizar" : "Finalizar")
+                      : (isMobile ? "Próximo" : "Próximo")}
                   </span>
-                  <ChevronRight className="w-3 h-3" />
-                </Button>
-              </div>
+                  <ChevronRight className={`${isMobile ? 'w-4 h-4' : 'w-3 h-3'}`} />
+                </motion.button>
+              </motion.div>
             </CardContent>
           </Card>
 
