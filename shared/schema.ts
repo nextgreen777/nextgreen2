@@ -51,6 +51,7 @@ export const users = pgTable("users", {
   planExpiresAt: timestamp("plan_expires_at"), // When current plan expires
   chatMessagesToday: integer("chat_messages_today").default(0), // Daily chat messages count
   lastChatDate: timestamp("last_chat_date"), // Last date user sent chat message
+  isFirstLogin: boolean("is_first_login").default(true), // Track if user has completed first login
   createdAt: timestamp("created_at").defaultNow(),
 });
 

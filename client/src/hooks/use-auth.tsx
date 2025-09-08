@@ -1,5 +1,8 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { apiRequest } from "@/lib/queryClient";
+import { useTour } from "@/contexts/tour-context";
+import { PLATFORM_TOUR_STEPS } from "@/lib/tour-steps";
+import { markCourseCompleted } from "@/lib/mini-courses";
 
 interface User {
   id: string;
@@ -17,6 +20,7 @@ interface User {
   planStartDate?: string | Date | null;
   requestsUsed?: number;
   cycleStartDate?: string | Date | null;
+  isFirstLogin?: boolean;
 }
 
 interface AuthContextType {
@@ -36,6 +40,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const { startTour } = useTour();
 
   useEffect(() => {
     // Check for saved auth in localStorage
@@ -66,6 +71,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem("screenTrade:auth", JSON.stringify(authData));
       // Remove old format
       localStorage.removeItem("screenTrade:user");
+
+      // Start platform tour automatically if it's the user's first login
+      if (data.isFirstLogin && data.user?.id) {
+        // Small delay to ensure everything is loaded
+        setTimeout(() => {
+          startTour(PLATFORM_TOUR_STEPS, () => {
+            // Mark platform course as completed when tour finishes
+            markCourseCompleted('platform-basics', data.user.id);
+          });
+        }, 1000);
+      }
     } catch (error) {
       throw new Error("Invalid credentials");
     }

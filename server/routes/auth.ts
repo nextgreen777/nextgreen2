@@ -113,14 +113,27 @@ authRouter.post("/login", async (req, res) => {
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
+    // Check if it's the user's first login
+    const isFirstLogin = result.user.isFirstLogin || false;
+
+    // If it's first login, mark as completed
+    if (isFirstLogin) {
+      try {
+        await storage.updateUser(result.user.id, { isFirstLogin: false });
+        result.user.isFirstLogin = false; // Update the local object
+      } catch (error) {
+        console.error("Error updating first login flag:", error);
+      }
+    }
+
     // Log real login activity
     activityLogger.logActivity(
       'LOGIN',
       result.user.id,
-      `Login realizado com sucesso`,
+      `Login realizado com sucesso${isFirstLogin ? ' (primeiro login)' : ''}`,
       req.ip || 'Unknown',
       req.get('User-Agent') || 'Unknown',
-      { email: result.user.email }
+      { email: result.user.email, isFirstLogin }
     );
 
     // Track user activity immediately after login
@@ -130,12 +143,14 @@ authRouter.post("/login", async (req, res) => {
     res.json({
       message: "Login successful",
       token: result.token,
+      isFirstLogin,
       user: {
         id: result.user.id,
         email: result.user.email,
         name: result.user.name,
         role: result.user.role,
-        planId: result.user.planId
+        planId: result.user.planId,
+        isFirstLogin
       }
     });
   } catch (error) {
