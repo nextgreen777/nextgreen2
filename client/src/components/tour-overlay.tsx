@@ -104,9 +104,10 @@ export function TourOverlay() {
     if (isMobile) {
       return {
         bottom: margin,
-        left: '50%',
-        transform: 'translateX(-50%)',
-        width: tooltipWidth
+        left: "50%",
+        transform: "translateX(-50%)",
+        width: `calc(100% - ${margin * 2}px)`,
+        maxWidth: "400px",
       };
     }
 
@@ -261,13 +262,6 @@ export function TourOverlay() {
           style={{
             position: "fixed",
             zIndex: 9999,
-            maxWidth: isMobile
-              ? `${Math.min(window.innerWidth - 32, 250)}px`
-              : "400px",
-            minWidth: isMobile ? "200px" : "320px",
-            width: isMobile
-              ? `${Math.min(window.innerWidth - 32, 250)}px`
-              : "auto",
             ...getTooltipPosition(),
           }}
           className="pointer-events-auto"
