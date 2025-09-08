@@ -129,13 +129,7 @@ export default function LearningCenter() {
       }
     });
     
-    // Defer toast call to avoid render-phase warning
-    setTimeout(() => {
-      toast({
-        title: "🚀 Tour da Plataforma Iniciado!",
-        description: "Siga as instruções para explorar todos os recursos",
-      });
-    }, 0);
+    // Removed toast notification when tour starts to avoid interrupting the tour experience
   };
 
   const handleCourseClick = (course: MiniCourse) => {
