@@ -269,7 +269,7 @@ export function TourOverlay() {
           className="pointer-events-auto"
         >
           <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className="p-6 ml-[-195px] mr-[-195px]">
+            <CardContent className={`${isMobile ? 'p-6' : 'p-6'}`}>
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
@@ -282,7 +282,7 @@ export function TourOverlay() {
                   variant="ghost"
                   size="sm"
                   onClick={endTour}
-                  className={`${isMobile ? "h-6 w-6" : "h-6 w-6"} p-0 hover:bg-red-500/20`}
+                  className={`${isMobile ? "h-60 w-6" : "h-60 w-60"} p-0 hover:bg-red-500/20`}
                 >
                   <X className={`${isMobile ? "w-3 h-3" : "w-3 h-3"}`} />
                 </Button>
