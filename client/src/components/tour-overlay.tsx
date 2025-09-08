@@ -269,7 +269,7 @@ export function TourOverlay() {
           className="pointer-events-auto"
         >
           <Card className="border border-border bg-background/95 backdrop-blur">
-            <CardContent className={`${isMobile ? "p-4" : "p-4"}`}>
+            <CardContent className="p-4 text-[16px] text-left ml-[-195px] mr-[-195px]">
               {/* Header */}
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-2">
