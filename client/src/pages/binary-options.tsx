@@ -58,11 +58,11 @@ export default function BinaryOptions() {
     onSuccess: (data) => {
       setSignalResult(data);
       if (data.success) {
-        toast({
-          title: "Análise Concluída!",
-          description: `Sinal gerado para ${data.pair}`,
-          variant: "default",
-        });
+        // toast({
+        //   title: "Análise Concluída!",
+        //   description: `Sinal gerado para ${data.pair}`,
+        //   variant: "default",
+        // });
         
         // Invalidate queries to refresh data
         queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user?.id}`] });

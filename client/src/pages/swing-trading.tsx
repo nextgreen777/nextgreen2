@@ -89,10 +89,10 @@ export default function SwingTrading() {
         setActiveTab("history");
       }, 2000); // Show history after modal is closed
       
-      toast({
-        title: "Análise Concluída",
-        description: "Sua análise foi salva no histórico!",
-      });
+      // toast({
+      //   title: "Análise Concluída",
+      //   description: "Sua análise foi salva no histórico!",
+      // });
       queryClient.invalidateQueries({ queryKey: [`/api/analyses/${user?.id}`] });
       queryClient.invalidateQueries({ queryKey: [`/api/statistics/${user?.id}`] });
       queryClient.invalidateQueries({ queryKey: ['/api/usage/status'] });
