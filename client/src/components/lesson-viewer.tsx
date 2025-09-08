@@ -1,0 +1,283 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { ArrowLeft, CheckCircle, ChevronLeft, ChevronRight, Award, AlertCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { Lesson } from "@/lib/mini-courses";
+import { useToast } from "@/hooks/use-toast";
+import ReactMarkdown from 'react-markdown';
+
+interface LessonViewerProps {
+  lesson: Lesson;
+  courseTitle: string;
+  lessonNumber: number;
+  totalLessons: number;
+  isCompleted: boolean;
+  onComplete: () => void;
+  onNext?: () => void;
+  onPrev?: () => void;
+  onBack: () => void;
+}
+
+export function LessonViewer({
+  lesson,
+  courseTitle,
+  lessonNumber,
+  totalLessons,
+  isCompleted,
+  onComplete,
+  onNext,
+  onPrev,
+  onBack
+}: LessonViewerProps) {
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
+  const [quizCompleted, setQuizCompleted] = useState(false);
+  const [showExplanation, setShowExplanation] = useState(false);
+  const { toast } = useToast();
+
+  const progress = (lessonNumber / totalLessons) * 100;
+
+  const handleCompleteLesson = () => {
+    if (!isCompleted) {
+      onComplete();
+      toast({
+        title: "✅ Lição Concluída!",
+        description: `Você terminou "${lesson.title}"`,
+      });
+    }
+  };
+
+  const handleQuizSubmit = () => {
+    if (selectedAnswer === null || !lesson.quiz) return;
+    
+    setQuizCompleted(true);
+    setShowExplanation(true);
+    
+    const isCorrect = selectedAnswer === lesson.quiz.correctAnswer;
+    
+    if (isCorrect) {
+      toast({
+        title: "🎉 Resposta Correta!",
+        description: "Você dominou este conceito!",
+      });
+    } else {
+      toast({
+        title: "❌ Resposta Incorreta",
+        description: "Revise o conteúdo e tente novamente.",
+        variant: "destructive"
+      });
+    }
+    
+    // Auto-complete lesson if quiz is correct
+    if (isCorrect && !isCompleted) {
+      setTimeout(handleCompleteLesson, 1000);
+    }
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, x: 20 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ duration: 0.3 }}
+      className="max-w-4xl mx-auto"
+    >
+      {/* Header */}
+      <div className="mb-6">
+        <Button
+          variant="ghost"
+          onClick={onBack}
+          className="mb-4 text-gray-400 hover:text-white"
+          data-testid="button-back-to-course"
+        >
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Voltar para o Curso
+        </Button>
+
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <p className="text-sm text-gray-400 mb-1">{courseTitle}</p>
+            <h1 className="text-2xl font-bold" data-testid="text-lesson-title">
+              {lesson.title}
+            </h1>
+          </div>
+          
+          <div className="text-right">
+            <p className="text-sm text-gray-400">
+              Lição {lessonNumber} de {totalLessons}
+            </p>
+            {isCompleted && (
+              <Badge variant="default" className="bg-green-500/20 text-green-400 mt-1">
+                <CheckCircle className="w-3 h-3 mr-1" />
+                Concluída
+              </Badge>
+            )}
+          </div>
+        </div>
+
+        {/* Progress Bar */}
+        <div className="mb-6">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-gray-400">Progresso da Lição</span>
+            <span className="text-sm font-medium">{Math.round(progress)}%</span>
+          </div>
+          <Progress value={progress} className="h-2" />
+        </div>
+
+        {/* Lesson Meta */}
+        <div className="flex items-center gap-4 mb-6">
+          <Badge variant="outline" className="text-xs">
+            {lesson.type === 'text' && 'Leitura'}
+            {lesson.type === 'video' && 'Vídeo'}
+            {lesson.type === 'interactive' && 'Interativo'}
+          </Badge>
+          
+          <div className="text-sm text-gray-400">
+            ⏱️ {lesson.duration}
+          </div>
+          
+          {lesson.quiz && (
+            <Badge variant="outline" className="text-xs">
+              📝 Inclui Quiz
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Content */}
+      <Card className="mb-6 border border-border">
+        <CardContent className="p-6 lg:p-8">
+          <div className="prose prose-invert max-w-none">
+            <ReactMarkdown
+              components={{
+                h1: ({ children }) => <h1 className="text-3xl font-bold mb-6 text-white">{children}</h1>,
+                h2: ({ children }) => <h2 className="text-2xl font-semibold mt-8 mb-4 text-white">{children}</h2>,
+                h3: ({ children }) => <h3 className="text-xl font-semibold mt-6 mb-3 text-white">{children}</h3>,
+                p: ({ children }) => <p className="mb-4 text-gray-300 leading-relaxed">{children}</p>,
+                ul: ({ children }) => <ul className="mb-4 space-y-2">{children}</ul>,
+                li: ({ children }) => <li className="text-gray-300 ml-4">{children}</li>,
+                strong: ({ children }) => <strong className="text-white font-semibold">{children}</strong>,
+                code: ({ children }) => <code className="bg-gray-800 px-2 py-1 rounded text-green-400 text-sm">{children}</code>,
+                pre: ({ children }) => <pre className="bg-gray-800 p-4 rounded-lg overflow-x-auto mb-4">{children}</pre>,
+                blockquote: ({ children }) => <blockquote className="border-l-4 border-primary pl-4 my-4 text-gray-400 italic">{children}</blockquote>
+              }}
+            >
+              {lesson.content}
+            </ReactMarkdown>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Quiz Section */}
+      {lesson.quiz && (
+        <Card className="mb-6 border border-border">
+          <CardContent className="p-6">
+            <div className="flex items-center gap-2 mb-4">
+              <AlertCircle className="w-5 h-5 text-blue-400" />
+              <h3 className="text-lg font-semibold">Quiz de Verificação</h3>
+            </div>
+            
+            <p className="mb-6 text-gray-300">{lesson.quiz.question}</p>
+            
+            <div className="space-y-3 mb-6">
+              {lesson.quiz.options.map((option, index) => (
+                <label
+                  key={index}
+                  className={`block p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                    selectedAnswer === index
+                      ? 'border-primary bg-primary/10'
+                      : 'border-gray-600 hover:border-gray-500'
+                  } ${
+                    quizCompleted
+                      ? index === lesson.quiz!.correctAnswer
+                        ? 'border-green-500 bg-green-500/10'
+                        : selectedAnswer === index && index !== lesson.quiz!.correctAnswer
+                        ? 'border-red-500 bg-red-500/10'
+                        : 'opacity-60'
+                      : ''
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="quiz-answer"
+                    value={index}
+                    checked={selectedAnswer === index}
+                    onChange={() => setSelectedAnswer(index)}
+                    disabled={quizCompleted}
+                    className="sr-only"
+                  />
+                  <div className="flex items-center gap-3">
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
+                      selectedAnswer === index ? 'border-primary bg-primary' : 'border-gray-400'
+                    }`}>
+                      {selectedAnswer === index && (
+                        <div className="w-2 h-2 rounded-full bg-white" />
+                      )}
+                    </div>
+                    <span className="text-gray-300">{option}</span>
+                  </div>
+                </label>
+              ))}
+            </div>
+            
+            {!quizCompleted ? (
+              <Button
+                onClick={handleQuizSubmit}
+                disabled={selectedAnswer === null}
+                className="w-full"
+                data-testid="button-submit-quiz"
+              >
+                Verificar Resposta
+              </Button>
+            ) : (
+              showExplanation && (
+                <div className="p-4 rounded-lg bg-blue-500/10 border border-blue-500/30">
+                  <h4 className="font-semibold text-blue-400 mb-2">Explicação:</h4>
+                  <p className="text-gray-300">{lesson.quiz.explanation}</p>
+                </div>
+              )
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Action Buttons */}
+      <div className="flex items-center justify-between">
+        <Button
+          variant="outline"
+          onClick={onPrev}
+          disabled={!onPrev}
+          data-testid="button-prev-lesson"
+        >
+          <ChevronLeft className="w-4 h-4 mr-1" />
+          Anterior
+        </Button>
+
+        <div className="flex items-center gap-3">
+          {!isCompleted && (
+            <Button
+              onClick={handleCompleteLesson}
+              variant="default"
+              data-testid="button-complete-lesson"
+            >
+              <Award className="w-4 h-4 mr-2" />
+              Marcar como Concluída
+            </Button>
+          )}
+          
+          <Button
+            onClick={onNext}
+            disabled={!onNext}
+            data-testid="button-next-lesson"
+          >
+            Próxima
+            <ChevronRight className="w-4 h-4 ml-1" />
+          </Button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
