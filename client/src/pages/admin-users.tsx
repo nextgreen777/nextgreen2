@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
-import { Users, UserCheck, UserX, Edit, Search, Plus, Filter } from "lucide-react";
+import { Users, UserCheck, UserX, Edit, Search, Plus, Filter, Trash2 } from "lucide-react";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { calculateDaysRemaining, getPlanStatus } from "@/utils/plan-utils";
 
@@ -41,6 +41,8 @@ export default function AdminUsers() {
   const [loading, setLoading] = useState(true);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
   const [isUserDialogOpen, setIsUserDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+  const [userToDelete, setUserToDelete] = useState<User | null>(null);
   const [editForm, setEditForm] = useState({ name: "", email: "", phone: "", planId: "", password: "" });
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "suspended">("all");
@@ -190,6 +192,36 @@ export default function AdminUsers() {
       password: "",
     });
     setIsUserDialogOpen(true);
+  };
+
+  const handleDeleteUser = (user: User) => {
+    setUserToDelete(user);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDeleteUser = async () => {
+    if (!userToDelete) return;
+
+    try {
+      await apiRequest(`/api/admin/users/${userToDelete.id}`, {
+        method: "DELETE",
+      });
+
+      toast({
+        title: "Sucesso",
+        description: "Usuário excluído com sucesso",
+      });
+
+      setIsDeleteDialogOpen(false);
+      setUserToDelete(null);
+      fetchData();
+    } catch (error: any) {
+      toast({
+        title: "Erro",
+        description: error.message || "Erro ao excluir usuário",
+        variant: "destructive",
+      });
+    }
   };
 
   // Filter users based on search and filters
@@ -410,6 +442,16 @@ export default function AdminUsers() {
                                     <UserCheck className="w-3 h-3" />
                                   )}
                                 </Button>
+                                {user.role !== "ADMIN" && (
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => handleDeleteUser(user)}
+                                    className="h-8 w-8 p-0"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                )}
                               </div>
                             </TableCell>
                           </TableRow>
@@ -464,6 +506,16 @@ export default function AdminUsers() {
                                 <UserCheck className="w-3 h-3" />
                               )}
                             </Button>
+                            {user.role !== "ADMIN" && (
+                              <Button
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => handleDeleteUser(user)}
+                                className="h-8 w-8 p-0"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </Button>
+                            )}
                           </div>
                         </div>
                         
@@ -579,6 +631,48 @@ export default function AdminUsers() {
                   className="bg-primary hover:bg-primary/90"
                 >
                   {selectedUser ? "Atualizar" : "Criar"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+        {/* Delete Confirmation Dialog */}
+        <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <DialogContent className="bg-gray-800 border-gray-700 text-white max-w-md">
+            <DialogHeader>
+              <DialogTitle className="text-red-400">Confirmar Exclusão</DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <p className="text-gray-300">
+                Tem certeza que deseja excluir permanentemente o usuário <strong>{userToDelete?.name}</strong>?
+              </p>
+              <p className="text-sm text-gray-400">
+                Esta ação irá remover todos os dados do usuário, incluindo:
+              </p>
+              <ul className="text-sm text-gray-400 list-disc list-inside space-y-1">
+                <li>Análises de gráfico</li>
+                <li>Diário de trading</li>
+                <li>Progresso educacional</li>
+                <li>Todos os dados pessoais</li>
+              </ul>
+              <p className="text-sm text-red-400 font-medium">
+                Esta ação não pode ser desfeita!
+              </p>
+              <div className="flex justify-end space-x-2 pt-4">
+                <Button
+                  variant="outline"
+                  onClick={() => setIsDeleteDialogOpen(false)}
+                  className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                >
+                  Cancelar
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={confirmDeleteUser}
+                  className="bg-red-600 hover:bg-red-700"
+                >
+                  Excluir Permanentemente
                 </Button>
               </div>
             </div>
