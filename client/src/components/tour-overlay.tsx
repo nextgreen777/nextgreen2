@@ -20,6 +20,14 @@ export function TourOverlay() {
   const [targetElement, setTargetElement] = useState<HTMLElement | null>(null);
   const [highlightStyle, setHighlightStyle] = useState<React.CSSProperties>({});
   const isMobile = useIsMobile();
+  
+  // Enhanced touch feedback for mobile
+  const handleMobileVibration = (intensity: 'light' | 'medium' = 'light') => {
+    if (isMobile && 'vibrate' in navigator) {
+      const vibrationPattern = intensity === 'light' ? 10 : 25;
+      navigator.vibrate(vibrationPattern);
+    }
+  };
 
   const step = getCurrentStep();
 
@@ -122,15 +130,15 @@ export function TourOverlay() {
     const tooltipWidth = isMobile ? viewportWidth - margin * 2 : 400; // Force full safe width on mobile
     const tooltipHeight = isMobile ? 180 : 200;
 
-    // Mobile: Always use bottom-sheet style positioning (more stable)
+    // Mobile: Enhanced bottom-sheet style positioning with better spacing
     if (isMobile) {
       return {
-        bottom: margin,
-        left: margin * 2,
-        right: margin * 2,
-        width: `calc(100% - ${margin * 4}px)`,
-        maxWidth: "85%",
-        transform: "none", // remove centralização que estava empurrando pro lado
+        bottom: margin + 10, // Extra spacing from bottom
+        left: margin,
+        right: margin,
+        width: `calc(100% - ${margin * 2}px)`,
+        maxWidth: "95%", // Better utilization of mobile space
+        transform: "none", 
         boxSizing: "border-box" as "border-box",
       };
     }
@@ -348,7 +356,10 @@ export function TourOverlay() {
                   </Badge>
                 </div>
                 <motion.button
-                  onClick={endTour}
+                  onClick={() => {
+                    handleMobileVibration('medium');
+                    endTour();
+                  }}
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.95 }}
                   className={`${isMobile ? 'h-9 w-9' : 'h-7 w-7'} rounded-full bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 flex items-center justify-center transition-all duration-200 flex-shrink-0 group`}
@@ -384,7 +395,12 @@ export function TourOverlay() {
                 transition={{ delay: 0.3, duration: 0.3 }}
               >
                 <motion.button
-                  onClick={prevStep}
+                  onClick={() => {
+                    if (currentStep > 0) {
+                      handleMobileVibration('light');
+                      prevStep();
+                    }
+                  }}
                   disabled={currentStep === 0}
                   whileHover={{ scale: currentStep === 0 ? 1 : 1.05 }}
                   whileTap={{ scale: currentStep === 0 ? 1 : 0.95 }}
@@ -420,7 +436,10 @@ export function TourOverlay() {
                 </div>
 
                 <motion.button
-                  onClick={nextStep}
+                  onClick={() => {
+                    handleMobileVibration('light');
+                    nextStep();
+                  }}
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                   className={`flex items-center gap-2 ${isMobile ? 'h-10 px-4 min-w-[80px]' : 'h-8 px-3'} rounded-full bg-gradient-to-r from-primary to-blue-600 text-white font-medium transition-all duration-200 shadow-lg hover:shadow-xl hover:shadow-primary/25`}
